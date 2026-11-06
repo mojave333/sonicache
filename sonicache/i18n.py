@@ -12,6 +12,8 @@ __all__ = ["ENGLISH", "LANGUAGES", "language", "resolve", "set_language", "t"]
 
 # Russian → English. The window has its own copy of its lines in web/i18n.js.
 ENGLISH.update({
+    "В iTunes": "To iTunes",
+    "Загружать напрямую в медиатеку iTunes": "Download directly to iTunes library",
     # Command line
     "Скачивание альбомов, синглов и треков по ссылке из Spotify, Apple Music, "
     "Deezer, YouTube, SoundCloud, Last.fm и сайтов вроде Bandcamp.":

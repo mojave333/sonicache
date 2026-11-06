@@ -123,6 +123,12 @@ function renderSettings() {
   folder.setAttribute("aria-label", t("Папка для музыки: {folder}", { folder: settings.folder }));
   $("#threads").textContent = settings.threads;
   $("#music-folder").textContent = settings.folder;
+  const itunesBtn = $("#music-folder-itunes");
+  if (itunesBtn) {
+    itunesBtn.hidden = !state.itunesFolder;
+    const isItunes = Boolean(state.itunesFolder && settings.folder === state.itunesFolder);
+    itunesBtn.classList.toggle("on", isItunes);
+  }
   renderLibraryFolders();
   $("#cookies").value = settings.cookies_browser;
   $("#rate").value = String(settings.rate_limit);

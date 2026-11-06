@@ -260,6 +260,12 @@ class TestFavourites:
         assert api.set_favourite("C:/Music/B", False) == ["C:/Music/A"]
         assert api.init()["favourites"] == ["C:/Music/A"]
 
+    def test_init_reports_itunes_folder(self, monkeypatch):
+        monkeypatch.setattr(gui, "find_itunes_folder", lambda: Path("/mock/iTunes/AutoAdd"))
+        data = gui.Api().init()
+        assert data["itunes_folder"] == str(Path("/mock/iTunes/AutoAdd"))
+
+
     def test_a_broken_file_is_no_favourites(self):
         (gui.logs.data_dir()).mkdir(parents=True, exist_ok=True)
         (gui.logs.data_dir() / libraryscan.FAVOURITES_FILE).write_text("{ not json", encoding="utf-8")

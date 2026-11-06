@@ -86,6 +86,7 @@ const ORDER_LABELS = {
 
 const state = {
   settings: null,
+  itunesFolder: "",
   problems: [],
   view: "download",
   jobs: new Map(),
@@ -323,6 +324,7 @@ function boot() {
 async function init() {
   const data = await api().init();
   state.settings = data.settings;
+  state.itunesFolder = data.itunes_folder || "";
   state.traySupported = Boolean(data.tray);
   state.library.view = data.settings.library_view === "list" ? "list" : "grid";
   state.problems = data.problems;

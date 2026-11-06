@@ -393,6 +393,8 @@ const TRANSLATIONS = {
   "несколько секунд": "a few seconds",
   "{progress} · ещё {eta}": "{progress} · {eta} left",
   "Папка для музыки": "Music folder",
+  "В iTunes": "To iTunes",
+  "Загружать напрямую в медиатеку iTunes": "Download directly to iTunes library",
   "Другие папки с музыкой": "Other music folders",
   "Библиотека покажет музыку и из этих папок. Файлы остаются там, где лежат":
     "The library shows the music in these folders too. The files stay where they are",

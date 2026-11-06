@@ -30,6 +30,26 @@ function bindUi() {
   };
   $("#folder").addEventListener("click", chooseMusicFolder);
   $("#music-folder-change").addEventListener("click", chooseMusicFolder);
+  $("#music-folder-itunes")?.addEventListener("click", () => {
+    if (!state.itunesFolder) return;
+    const patch = { folder: state.itunesFolder };
+    if (state.settings.format === "opus") {
+      patch.format = "mp3";
+    }
+    const mediaDir = state.itunesFolder.replace(/[\\/]+[^\\/]+$/, "");
+    const currentLib = state.settings.library_folders || [];
+    const needed = [];
+    if (state.settings.folder && state.settings.folder !== state.itunesFolder && !currentLib.includes(state.settings.folder)) {
+      needed.push(state.settings.folder);
+    }
+    if (mediaDir && mediaDir !== state.itunesFolder && !currentLib.includes(mediaDir)) {
+      needed.push(mediaDir);
+    }
+    if (needed.length) {
+      patch.library_folders = [...currentLib, ...needed];
+    }
+    updateSettings(patch);
+  });
   $("#library-folder-add").addEventListener("click", async () => {
     const folder = await api().choose_folder("");
     const known = libraryFolders();

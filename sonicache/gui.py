@@ -31,7 +31,7 @@ from .i18n import LANGUAGES, set_language, t
 from .libraryscan import _favourites, _seen
 from .mediaserver import _CoverServer
 from .prefs import _adopt_former_settings, _normalize
-from .system import _system_dark
+from .system import _system_dark, find_itunes_folder
 
 WEBVIEW2_SETUP_URL = "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
 
@@ -106,6 +106,7 @@ class Api(Window, Downloads, Catalogue, Library, Player, Devices):
             "frameless": FRAMELESS,  # the page draws the window's buttons and edges
             "language": set_language(settings["language"]),  # "system" resolved to ru or en
             "settings": settings,
+            "itunes_folder": str(find_itunes_folder() or ""),
             "problems": Downloader(Options(DEFAULT_OUTPUT_DIR)).environment_problems(),
             "history": self._history,
             "watched": self.watched(),

@@ -257,3 +257,29 @@ class TestSystemTheme:
     def test_a_missing_command_is_simply_quiet(self, monkeypatch):
         monkeypatch.setattr(shutil, "which", lambda name: None)
         assert system._ask(["gsettings", "get", "x", "y"]) == ""
+
+
+class TestFindItunesFolder:
+    def test_returns_none_when_no_itunes_folder_exists(self, tmp_path):
+        assert system.find_itunes_folder(home=tmp_path) is None
+
+    def test_finds_windows_itunes_folder_english(self, tmp_path):
+        target = tmp_path / "Music" / "iTunes" / "iTunes Media" / "Automatically Add to iTunes"
+        target.mkdir(parents=True)
+        assert system.find_itunes_folder(home=tmp_path) == target
+
+    def test_finds_windows_itunes_folder_russian(self, tmp_path):
+        target = tmp_path / "Music" / "iTunes" / "iTunes Media" / "Автоматически добавлять в iTunes"
+        target.mkdir(parents=True)
+        assert system.find_itunes_folder(home=tmp_path) == target
+
+    def test_finds_apple_music_windows(self, tmp_path):
+        target = tmp_path / "Music" / "Apple Music" / "Media" / "Automatically Add to Apple Music"
+        target.mkdir(parents=True)
+        assert system.find_itunes_folder(home=tmp_path) == target
+
+    def test_finds_macos_apple_music(self, tmp_path):
+        target = tmp_path / "Music" / "Music" / "Media.localized" / "Automatically Add to Music.localized"
+        target.mkdir(parents=True)
+        assert system.find_itunes_folder(home=tmp_path) == target
+
