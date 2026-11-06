@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import urllib.error
 import urllib.parse
@@ -48,6 +49,26 @@ MARKER_NAME = ".sonicache.json"
 # new one when the album is downloaded again
 FORMER_MARKER_NAME = ".trackhound.json"
 MARKER_NAMES = (MARKER_NAME, FORMER_MARKER_NAME)
+
+
+def _is_itunes_folder(folder: Path | str) -> bool:
+    """Whether a folder is or sits inside an iTunes / Apple Music auto-add folder."""
+    names = {
+        "automatically add to itunes",
+        "автоматически добавлять в itunes",
+        "automatically add to apple music",
+        "автоматически добавлять в apple music",
+        "automatically add to music.localized",
+        "automatically add to music",
+    }
+    parts = {part.casefold() for part in Path(folder).parts}
+    return bool(parts & names)
+
+
+def _staging_folder() -> Path:
+    staging = Path(tempfile.gettempdir()) / "sonicache_staging"
+    staging.mkdir(parents=True, exist_ok=True)
+    return staging
 
 
 def _default_output_dir() -> Path:
@@ -265,10 +286,10 @@ class Downloader:
         cover = None
         if not self.options.dry_run:
             folder.mkdir(parents=True, exist_ok=True)
-            if not single:
+            if not single and not _is_itunes_folder(folder):
                 _write_marker(folder, album, link)
             cover = self._fetch_cover(album.cover_url)
-            if cover and not single and not (folder / "cover.jpg").exists():
+            if cover and not single and not _is_itunes_folder(folder) and not (folder / "cover.jpg").exists():
                 (folder / "cover.jpg").write_bytes(cover)
 
         lock = threading.Lock()
@@ -327,6 +348,7 @@ class Downloader:
                 return "skipped", label
 
         stem = f"_part_{track.id}"
+        work_folder = _staging_folder() if _is_itunes_folder(folder) else folder
         direct = _direct_match(track)
         if not self.options.dry_run:
             with self._clock_lock:
@@ -379,7 +401,7 @@ class Downloader:
             retry = False  # a source after the first one that refused
             while True:
                 try:
-                    path = self._fetch(match, folder, stem, track, source, retry)
+                    path = self._fetch(match, work_folder, stem, track, source, retry)
                     break
                 except DownloadCancelled:
                     raise
@@ -392,14 +414,15 @@ class Downloader:
                     self.log(t("! {label}: не скачалось с {source} ({error}), "
                                "пробую другой источник", label=label,
                                source=source or t("исходной ссылки"), error=_error_text(e)))
-                    _clear_partials(folder, stem)
+                    _clear_partials(work_folder, stem)
                     match, source = following, t(SOURCE_NAMES.get(following.source, "")) or album.service
                     retry = True
             self._step(track, "finish")
             words = lyrics.find(track, album) if self.options.lyrics else None
             _write_tags(path, album, track, cover, words.plain if words else "")
-            os.replace(path, target)
-            if words and words.synced:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(path), str(target))
+            if words and words.synced and not _is_itunes_folder(folder):
                 _write_lrc(target, words.synced)
         except DownloadCancelled:
             self._track_event(track, "cancel")
@@ -411,7 +434,7 @@ class Downloader:
             return "failed", f"{label}: {message}", Failure(track, code, message)
         finally:
             if not self.options.dry_run:
-                _clear_partials(folder, stem)
+                _clear_partials(work_folder, stem)
         self._paths[track.id] = target
         self.log(f"✓ {target.name}" + ("" if match.source == "song" else f"  ({source})"))
         self._track_event(track, "done", source=source)
@@ -427,6 +450,7 @@ class Downloader:
         if not self.options.replaygain or self.options.dry_run or self.stop_event.is_set():
             return
         paths = [self._paths[track.id] for track in tracks if track.id in self._paths]
+        paths = [p for p in paths if p.exists()]
         if not paths:
             return
         if not self.ffmpeg:
@@ -811,7 +835,10 @@ def _write_marker(folder: Path, album: Album, link: str) -> None:
 
 def _clear_partials(folder: Path, stem: str) -> None:
     for leftover in folder.glob(f"{stem}.*"):
-        leftover.unlink(missing_ok=True)
+        try:
+            leftover.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 # yt-dlp explains itself in English and at length; these cases have a short answer

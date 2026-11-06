@@ -671,3 +671,21 @@ class TestCookieOptions:
                 options.proxy, options.replaygain, options.cookies_file) == (
             "firefox", "title", "nested", 100, "proxy", True, "")
 
+
+
+class TestItunesAutoAdd:
+    def test_is_itunes_folder_recognition(self):
+        assert downloader._is_itunes_folder(downloader.Path('/Music/iTunes/iTunes Media/Automatically Add to iTunes'))
+        assert downloader._is_itunes_folder(downloader.Path(r'C:\Music\iTunes\iTunes Media\Автоматически добавлять в iTunes\Artist - Album'))
+        assert downloader._is_itunes_folder(downloader.Path(r'C:\Music\Apple Music\Media\Automatically Add to Apple Music'))
+        assert not downloader._is_itunes_folder(downloader.Path(r'C:\Music\Daft Punk - Discovery'))
+
+    def test_no_marker_or_cover_written_to_itunes_folder(self, tmp_path, monkeypatch):
+        itunes_folder = tmp_path / 'iTunes' / 'iTunes Media' / 'Automatically Add to iTunes' / 'Daft Punk - Discovery'
+        itunes_folder.mkdir(parents=True)
+        loader = downloader.Downloader(Options(itunes_folder))
+        monkeypatch.setattr(loader, '_fetch_cover', lambda url: b'\xff\xd8\xff')
+        monkeypatch.setattr(loader, '_process', lambda *a, **k: ('ok', 't'))
+        loader._download_tracks(album(), [Track(id='1', title='T', artists='A', duration=10, track_number=1)], itunes_folder, False, 'https://link.test')
+        assert not (itunes_folder / downloader.MARKER_NAME).exists()
+        assert not (itunes_folder / 'cover.jpg').exists()

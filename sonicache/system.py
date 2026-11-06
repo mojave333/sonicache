@@ -300,6 +300,19 @@ def _ask(command: list[str]) -> str:
         return ""
     return result.stdout.strip()
 
+def is_itunes_folder(folder: Path | str) -> bool:
+    """Whether a folder is or sits inside an iTunes / Apple Music auto-add folder."""
+    names = {
+        "automatically add to itunes",
+        "автоматически добавлять в itunes",
+        "automatically add to apple music",
+        "автоматически добавлять в apple music",
+        "automatically add to music.localized",
+        "automatically add to music",
+    }
+    parts = {part.casefold() for part in Path(folder).parts}
+    return bool(parts & names)
+
 def find_itunes_folder(home: Path | None = None) -> Path | None:
     """Finds the auto-add folder for iTunes or Apple Music if present."""
     base = home or Path.home()
