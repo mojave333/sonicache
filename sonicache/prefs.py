@@ -106,6 +106,7 @@ def _normalize(settings: dict) -> dict:
         "folder_name": (settings.get("folder_name")
                         if settings.get("folder_name") in FOLDER_NAMES else "flat"),
         "replaygain": bool(settings.get("replaygain", False)),
+        "itunes_sync": bool(settings.get("itunes_sync", False)),
         # Lyrics from LRCLIB into the tags, synced ones into an .lrc beside the track
         "lyrics": bool(settings.get("lyrics", True)),
         # Closing the window leaves the program in the tray while it has work (Windows)

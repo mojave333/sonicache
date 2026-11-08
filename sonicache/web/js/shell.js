@@ -20,6 +20,22 @@ function bindUi() {
   bindSwitch($("#tray"), (on) => updateSettings({ tray: on }));
   bindSwitch($("#notify"), (on) => updateSettings({ notify: on }));
   bindSwitch($("#discord"), (on) => updateSettings({ discord: on }));
+  bindSwitch($("#itunes-sync"), (on) => {
+    const patch = { itunes_sync: on };
+    if (on) {
+      if (state.settings.format === "opus") {
+        patch.format = "mp3";
+      }
+      if (state.itunesFolder) {
+        const mediaDir = state.itunesFolder.replace(/[\\/]+[^\\/]+$/, "");
+        const currentLib = state.settings.library_folders || [];
+        if (mediaDir && !currentLib.includes(mediaDir) && mediaDir !== state.settings.folder) {
+          patch.library_folders = [...currentLib, mediaDir];
+        }
+      }
+    }
+    updateSettings(patch);
+  });
   bindSettingsNav();
   radioGroup($("#formats"), "data-format", (format) => updateSettings({ format }));
   darkMedia.addEventListener("change", applyTheme);

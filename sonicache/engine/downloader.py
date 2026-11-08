@@ -71,6 +71,64 @@ def _staging_folder() -> Path:
     return staging
 
 
+def find_itunes_folder(home: Path | None = None) -> Path | None:
+    """Finds the auto-add folder for iTunes or Apple Music if present."""
+    base = home or Path.home()
+    music_dirs = [base / "Music", base / "Музыка"]
+
+    for music in music_dirs:
+        # iTunes on Windows / older macOS
+        itunes_media = music / "iTunes" / "iTunes Media"
+        if itunes_media.is_dir():
+            for name in ("Automatically Add to iTunes", "Автоматически добавлять в iTunes"):
+                candidate = itunes_media / name
+                if candidate.is_dir():
+                    return candidate
+
+        # Apple Music on Windows
+        am_media = music / "Apple Music" / "Media"
+        if am_media.is_dir():
+            for name in ("Automatically Add to Apple Music", "Автоматически добавлять в Apple Music"):
+                candidate = am_media / name
+                if candidate.is_dir():
+                    return candidate
+
+        # Apple Music on macOS
+        mac_media = music / "Music" / "Media.localized"
+        if mac_media.is_dir():
+            candidate = mac_media / "Automatically Add to Music.localized"
+            if candidate.is_dir():
+                return candidate
+        mac_media_plain = music / "Music" / "Media"
+        if mac_media_plain.is_dir():
+            candidate = mac_media_plain / "Automatically Add to Music"
+            if candidate.is_dir():
+                return candidate
+
+    return None
+
+
+def _copy_to_itunes(target: Path, itunes_dir: Path | None = None,
+                    log: Callable[[str], None] | None = None) -> bool:
+    """Safely copies a finished track into the iTunes auto-add folder."""
+    dest_dir = itunes_dir or find_itunes_folder()
+    if not dest_dir or not dest_dir.is_dir():
+        return False
+    try:
+        staging_dir = _staging_folder()
+        staged = staging_dir / f"_itunes_{target.name}"
+        shutil.copy2(target, staged)
+        dest = dest_dir / target.name
+        shutil.move(str(staged), str(dest))
+        if log:
+            log(t("→ Скопировано в iTunes: {name}", name=target.name))
+        return True
+    except Exception as e:
+        if log:
+            log(t("! Не удалось скопировать в iTunes: {error}", error=e))
+        return False
+
+
 def _default_output_dir() -> Path:
     """~/Music/Sonicache, or the folder under the program's former name for
     whoever has music in it already and no folder under the new one."""
@@ -147,6 +205,8 @@ class Options:
     # A cookies.txt file to take YouTube cookies from instead, for a machine with
     # no browser (a server); it is preferred to cookies_browser.
     cookies_file: str = ""
+    # Send a copy of finished tracks to the iTunes auto-add folder
+    itunes_sync: bool = False
 
 
 @dataclass
@@ -424,6 +484,9 @@ class Downloader:
             shutil.move(str(path), str(target))
             if words and words.synced and not _is_itunes_folder(folder):
                 _write_lrc(target, words.synced)
+            if (self.options.itunes_sync and not _is_itunes_folder(folder)
+                    and target.suffix.lower() in (".mp3", ".m4a")):
+                _copy_to_itunes(target, log=self.log)
         except DownloadCancelled:
             self._track_event(track, "cancel")
             return None

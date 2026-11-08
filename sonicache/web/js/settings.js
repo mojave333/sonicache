@@ -111,6 +111,11 @@ function renderSettings() {
   syncSwitch($("#tray"), settings.tray);
   syncSwitch($("#notify"), settings.notify);
   syncSwitch($("#discord"), settings.discord);
+  const itunesSyncSetting = $("#itunes-sync-setting");
+  if (itunesSyncSetting) {
+    itunesSyncSetting.hidden = !state.itunesFolder;
+  }
+  syncSwitch($("#itunes-sync"), Boolean(settings.itunes_sync));
   renderPlayerSettings();
   $("#tray-setting").hidden = !state.traySupported; // the notification area is Windows' own
   syncRadios($("#language"), "data-language", settings.language);

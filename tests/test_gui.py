@@ -48,6 +48,7 @@ class TestNormalize:
             "track_name": "auto",
             "folder_name": "flat",
             "replaygain": False,
+            "itunes_sync": False,
             "lyrics": True,
             "tray": True,
             "notify": True,

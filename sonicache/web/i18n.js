@@ -395,6 +395,10 @@ const TRANSLATIONS = {
   "Папка для музыки": "Music folder",
   "В iTunes": "To iTunes",
   "Загружать напрямую в медиатеку iTunes": "Download directly to iTunes library",
+  "Дублировать в iTunes": "Copy to iTunes",
+  "→ Скопировано в iTunes: {name}": "→ Copied to iTunes: {name}",
+  "! Не удалось скопировать в iTunes: {error}": "! Failed to copy to iTunes: {error}",
+  "Сохранять треки в папку для музыки и отправлять копию в медиатеку iTunes": "Keep tracks in your music folder and send a copy to iTunes library",
   "Другие папки с музыкой": "Other music folders",
   "Библиотека покажет музыку и из этих папок. Файлы остаются там, где лежат":
     "The library shows the music in these folders too. The files stay where they are",

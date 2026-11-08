@@ -300,52 +300,5 @@ def _ask(command: list[str]) -> str:
         return ""
     return result.stdout.strip()
 
-def is_itunes_folder(folder: Path | str) -> bool:
-    """Whether a folder is or sits inside an iTunes / Apple Music auto-add folder."""
-    names = {
-        "automatically add to itunes",
-        "автоматически добавлять в itunes",
-        "automatically add to apple music",
-        "автоматически добавлять в apple music",
-        "automatically add to music.localized",
-        "automatically add to music",
-    }
-    parts = {part.casefold() for part in Path(folder).parts}
-    return bool(parts & names)
-
-def find_itunes_folder(home: Path | None = None) -> Path | None:
-    """Finds the auto-add folder for iTunes or Apple Music if present."""
-    base = home or Path.home()
-    music_dirs = [base / "Music", base / "Музыка"]
-
-    for music in music_dirs:
-        # iTunes on Windows / older macOS
-        itunes_media = music / "iTunes" / "iTunes Media"
-        if itunes_media.is_dir():
-            for name in ("Automatically Add to iTunes", "Автоматически добавлять в iTunes"):
-                candidate = itunes_media / name
-                if candidate.is_dir():
-                    return candidate
-
-        # Apple Music on Windows
-        am_media = music / "Apple Music" / "Media"
-        if am_media.is_dir():
-            for name in ("Automatically Add to Apple Music", "Автоматически добавлять в Apple Music"):
-                candidate = am_media / name
-                if candidate.is_dir():
-                    return candidate
-
-        # Apple Music on macOS
-        mac_media = music / "Music" / "Media.localized"
-        if mac_media.is_dir():
-            candidate = mac_media / "Automatically Add to Music.localized"
-            if candidate.is_dir():
-                return candidate
-        mac_media_plain = music / "Music" / "Media"
-        if mac_media_plain.is_dir():
-            candidate = mac_media_plain / "Automatically Add to Music"
-            if candidate.is_dir():
-                return candidate
-
-    return None
+from .engine.downloader import _is_itunes_folder as is_itunes_folder, find_itunes_folder
 

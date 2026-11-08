@@ -162,7 +162,8 @@ class Downloads:
                           settings["threads"], settings["dry_run"], settings["cookies_browser"],
                           settings["track_name"], settings["folder_name"],
                           settings["rate_limit"], settings["proxy"], settings["replaygain"],
-                          lyrics=settings.get("lyrics", True))
+                          lyrics=settings.get("lyrics", True),
+                          itunes_sync=settings.get("itunes_sync", False))
         with self._lock:
             self._job_counter += 1
             job = self._job_counter

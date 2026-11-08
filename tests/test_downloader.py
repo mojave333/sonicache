@@ -689,3 +689,22 @@ class TestItunesAutoAdd:
         loader._download_tracks(album(), [Track(id='1', title='T', artists='A', duration=10, track_number=1)], itunes_folder, False, 'https://link.test')
         assert not (itunes_folder / downloader.MARKER_NAME).exists()
         assert not (itunes_folder / 'cover.jpg').exists()
+
+    def test_copy_to_itunes_copies_staged_file(self, tmp_path):
+        itunes_dir = tmp_path / 'iTunes' / 'iTunes Media' / 'Automatically Add to iTunes'
+        itunes_dir.mkdir(parents=True)
+        track_file = tmp_path / 'Music' / '01. Song.mp3'
+        track_file.parent.mkdir(parents=True)
+        track_file.write_text('audio content', encoding='utf-8')
+        
+        ok = downloader._copy_to_itunes(track_file, itunes_dir=itunes_dir)
+        assert ok is True
+        assert (itunes_dir / '01. Song.mp3').exists()
+        assert (itunes_dir / '01. Song.mp3').read_text(encoding='utf-8') == 'audio content'
+        assert track_file.exists()
+
+    def test_copy_to_itunes_fails_gracefully_if_no_folder(self, tmp_path):
+        track_file = tmp_path / 'Music' / '01. Song.mp3'
+        track_file.parent.mkdir(parents=True)
+        track_file.write_text('audio content', encoding='utf-8')
+        assert downloader._copy_to_itunes(track_file, itunes_dir=tmp_path / 'nonexistent') is False

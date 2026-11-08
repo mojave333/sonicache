@@ -14,6 +14,10 @@ __all__ = ["ENGLISH", "LANGUAGES", "language", "resolve", "set_language", "t"]
 ENGLISH.update({
     "В iTunes": "To iTunes",
     "Загружать напрямую в медиатеку iTunes": "Download directly to iTunes library",
+    "Дублировать в iTunes": "Copy to iTunes",
+    "→ Скопировано в iTunes: {name}": "→ Copied to iTunes: {name}",
+    "! Не удалось скопировать в iTunes: {error}": "! Failed to copy to iTunes: {error}",
+    "Сохранять треки в папку для музыки и отправлять копию в медиатеку iTunes": "Keep tracks in your music folder and send a copy to iTunes library",
     # Command line
     "Скачивание альбомов, синглов и треков по ссылке из Spotify, Apple Music, "
     "Deezer, YouTube, SoundCloud, Last.fm и сайтов вроде Bandcamp.":
