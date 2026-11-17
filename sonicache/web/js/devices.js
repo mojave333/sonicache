@@ -232,7 +232,7 @@ function renderDeviceSide() {
   foldDevices();
   renderSyncHead();
   // What the lists offer comes from the library and the playlists, which may be read only now
-  const shown = `${state.library.items.length}|${state.playlists.items.length}`;
+  const shown = `${state.library.items.length}|${(state.playlists.items || []).length}`;
   if (id && shown !== state.devices.shown) renderDeviceChoice();
 }
 

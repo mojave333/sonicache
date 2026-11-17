@@ -11,7 +11,7 @@ async function loadPlaylists(force = false) {
   list.loading = true;
   let items;
   try {
-    items = await api().playlists();
+    items = (await api().playlists()) || [];
   } catch (error) {
     console.error(error);
     items = list.items;

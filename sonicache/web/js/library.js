@@ -970,10 +970,13 @@ function createLibraryRow(item, download = null) {
 }
 
 async function showLibraryCover(element) {
+  const cover = $(".cover", element);
+  if (!cover || cover.hidden) return;
   const path = element.dataset.cover || element.dataset.path;
+  if (!path) return;
   if (!state.covers.has(path)) state.covers.set(path, api().cover(path));
   const src = await state.covers.get(path);
-  if (src) loadCover($(".cover", element), src);
+  if (src) loadCover(cover, src);
 }
 
 // Where every cover of the library is, asked for in one call rather than one
@@ -1007,8 +1010,12 @@ function showBackdrop(page, src) {
 }
 
 function loadCover(cover, src) {
-  if (!src) return;
+  if (!src || !cover) return;
   const image = $("img", cover);
+  if (!image) return;
+  if (image.dataset.src === src && !image.hidden) return;
+  image.dataset.src = src;
+  image.decoding = "async";
   image.addEventListener("load", () => { image.hidden = false; }, { once: true });
   image.src = src;
 }

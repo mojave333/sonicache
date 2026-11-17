@@ -7,11 +7,8 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- The icons are Phosphor's (phosphoricons.com, 2.1.1; MIT: LICENSE-phosphor-icons.txt beside this page), each an
-       outline filled in on a grid of 256: the regular weight for the window, and further down the filled one
-       for the player. A few are kept as lines because their parts move: the tick, the bars of the loudness. -->
+  <!-- Phosphor icons (2.1.1; MIT: LICENSE-phosphor-icons.txt) + classic iTunes 16px symbols (#it-*) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <!-- The window's own buttons are the system's signs, not the set's: thin lines on their own grid -->
     <symbol id="i-win-min" viewBox="0 0 24 24"><path d="M6 12h12" fill="none" stroke-width="1.6"/></symbol>
     <symbol id="i-win-max" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke-width="1.6"/></symbol>
     <symbol id="i-win-restore" viewBox="0 0 24 24"><rect x="5" y="9" width="10" height="10" rx="2" fill="none" stroke-width="1.6"/><path d="M9 9V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2" fill="none" stroke-width="1.6"/></symbol>
@@ -32,8 +29,7 @@
     <symbol id="i-check" viewBox="0 0 256 256"><path d="M40 144l56 56L224 72" fill="none" style="stroke-width:calc(16px + var(--icon-weight))"/></symbol>
     <symbol id="i-x" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></symbol>
     <symbol id="i-alert" viewBox="0 0 256 256"><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/></symbol>
-    <symbol id="i-heart" viewBox="0 0 256 256"><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z" style="display:var(--icon-line, inline)"/><path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z" stroke="none" style="display:var(--icon-full, none)"/></symbol>
-    <!-- Stop is the filled weight, as a player's stop is: the outlined square was read as a checkbox -->
+    <symbol id="i-heart" viewBox="0 0 256 256"><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,104.15,128,214.8Z" style="display:var(--icon-line, inline)"/><path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z" stroke="none" style="display:var(--icon-full, none)"/></symbol>
     <symbol id="i-stop" viewBox="0 0 256 256"><path d="M216,56V200a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40H200A16,16,0,0,1,216,56Z" stroke="none"/></symbol>
     <symbol id="i-sun" viewBox="0 0 256 256"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></symbol>
     <symbol id="i-moon" viewBox="0 0 256 256"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></symbol>
@@ -65,7 +61,6 @@
     <symbol id="i-retry" viewBox="0 0 256 256"><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></symbol>
     <symbol id="i-full" viewBox="0 0 256 256"><path d="M216,48V88a8,8,0,0,1-16,0V56H168a8,8,0,0,1,0-16h40A8,8,0,0,1,216,48ZM88,200H56V168a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H88a8,8,0,0,0,0-16Zm120-40a8,8,0,0,0-8,8v32H168a8,8,0,0,0,0,16h40a8,8,0,0,0,8-8V168A8,8,0,0,0,208,160ZM88,40H48a8,8,0,0,0-8,8V88a8,8,0,0,0,16,0V56H88a8,8,0,0,0,0-16Z"/></symbol>
     <symbol id="i-full-exit" viewBox="0 0 256 256"><path d="M152,96V48a8,8,0,0,1,16,0V88h40a8,8,0,0,1,0,16H160A8,8,0,0,1,152,96ZM96,152H48a8,8,0,0,0,0,16H88v40a8,8,0,0,0,16,0V160A8,8,0,0,0,96,152Zm112,0H160a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V168h40a8,8,0,0,0,0-16ZM96,40a8,8,0,0,0-8,8V88H48a8,8,0,0,0,0,16H96a8,8,0,0,0,8-8V48A8,8,0,0,0,96,40Z"/></symbol>
-    <!-- The player's own: filled, as Spotify and Apple Music draw theirs -->
     <symbol id="i-prev" viewBox="0 0 256 256"><path d="M208,47.88V208.12a16,16,0,0,1-24.43,13.43L64,146.77V216a8,8,0,0,1-16,0V40a8,8,0,0,1,16,0v69.23L183.57,34.45A15.95,15.95,0,0,1,208,47.88Z" stroke="none"/></symbol>
     <symbol id="i-play" viewBox="0 0 256 256"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z" stroke="none"/></symbol>
     <symbol id="i-pause" viewBox="0 0 256 256"><path d="M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z" stroke="none"/></symbol>
@@ -79,67 +74,170 @@
     <symbol id="i-eq" viewBox="0 0 256 256"><path d="M80,96a8,8,0,0,1-8,8H24a8,8,0,0,1,0-16H72A8,8,0,0,1,80,96Zm72,24H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16Zm32-48h48a8,8,0,0,0,0-16H184a8,8,0,0,0,0,16ZM72,120H24a8,8,0,0,0-8,8v64a8,8,0,0,0,8,8H72a8,8,0,0,0,8-8V128A8,8,0,0,0,72,120ZM232,88H184a8,8,0,0,0-8,8v96a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V96A8,8,0,0,0,232,88Zm-80,64H104a8,8,0,0,0-8,8v32a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V160A8,8,0,0,0,152,152Z" stroke="none"/></symbol>
     <symbol id="i-repeat" viewBox="0 0 256 256"><path d="M24,128A72.08,72.08,0,0,1,96,56h96V40a8,8,0,0,1,13.66-5.66l24,24a8,8,0,0,1,0,11.32l-24,24A8,8,0,0,1,192,88V72H96a56.06,56.06,0,0,0-56,56,8,8,0,0,1-16,0Zm200-8a8,8,0,0,0-8,8,56.06,56.06,0,0,1-56,56H64V168a8,8,0,0,0-13.66-5.66l-24,24a8,8,0,0,0,0,11.32l24,24A8,8,0,0,0,64,216V200h96a72.08,72.08,0,0,0,72-72A8,8,0,0,0,224,120Z" stroke="none"/></symbol>
     <symbol id="i-repeat-one" viewBox="0 0 256 256"><path d="M24,128A72.08,72.08,0,0,1,96,56h96V40a8,8,0,0,1,13.66-5.66l24,24a8,8,0,0,1,0,11.32l-24,24A8,8,0,0,1,192,88V72H96a56.06,56.06,0,0,0-56,56,8,8,0,0,1-16,0Zm200-8a8,8,0,0,0-8,8,56.06,56.06,0,0,1-56,56H64V168a8,8,0,0,0-13.66-5.66l-24,24a8,8,0,0,0,0,11.32l24,24A8,8,0,0,0,64,216V200h96a72.08,72.08,0,0,0,72-72A8,8,0,0,0,224,120Zm-88,40a8,8,0,0,0,8-8V104a8,8,0,0,0-11.58-7.16l-16,8a8,8,0,1,0,7.16,14.31l4.42-2.21V152A8,8,0,0,0,136,160Z" stroke="none"/></symbol>
+
+    <!-- iTunes 9–10 16px symbols -->
+    <symbol id="it-note" viewBox="0 0 16 16"><path d="M13.6 1.1 6 2.8c-.4.1-.6.4-.6.8v7.3a2.6 2.6 0 1 0 1.3 2.2V6.6l6.2-1.4v4.3a2.6 2.6 0 1 0 1.3 2.2V1.7c0-.4-.3-.7-.6-.6z"/></symbol>
+    <symbol id="it-prev" viewBox="0 0 16 16"><path d="M2 3h2v10H2zM15 3v10L9.2 8.9V13L4.5 8 9.2 3v4.1z"/></symbol>
+    <symbol id="it-next" viewBox="0 0 16 16"><path d="M12 3h2v10h-2zM1 3l5.8 4.1V3l4.7 5-4.7 5V8.9L1 13z"/></symbol>
+    <symbol id="it-play" viewBox="0 0 16 16"><path d="M3.5 1.8v12.4c0 .5.5.8 1 .5l10-6.2c.4-.2.4-.8 0-1l-10-6.2c-.5-.3-1 0-1 .5z"/></symbol>
+    <symbol id="it-pause" viewBox="0 0 16 16"><path d="M3 2h3.6v12H3zM9.4 2H13v12H9.4z"/></symbol>
+    <symbol id="it-spk0" viewBox="0 0 16 16"><path d="M1.5 5.5h3L8.5 2v12l-4-3.5h-3z"/></symbol>
+    <symbol id="it-spk" viewBox="0 0 16 16"><path d="M1.5 5.5h3L8.5 2v12l-4-3.5h-3z"/><path d="M10.6 5.2a4 4 0 0 1 0 5.6l-.9-.9a2.8 2.8 0 0 0 0-3.8zM12.5 3.3a6.7 6.7 0 0 1 0 9.4l-.9-.9a5.4 5.4 0 0 0 0-7.6z"/></symbol>
+    <symbol id="it-list" viewBox="0 0 16 16"><path d="M1 2.5h14v2H1zM1 7h14v2H1zM1 11.5h14v2H1z"/></symbol>
+    <symbol id="it-grid" viewBox="0 0 16 16"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></symbol>
+    <symbol id="it-flow" viewBox="0 0 16 16"><path d="M5 3h6v10H5zM1 4.5l3 .8v5.4l-3 .8zM15 4.5l-3 .8v5.4l3 .8z"/></symbol>
+    <symbol id="it-mag" viewBox="0 0 16 16"><path d="M6.5 1a5.5 5.5 0 0 1 4.4 8.8l3.9 3.9-1.1 1.1-3.9-3.9A5.5 5.5 0 1 1 6.5 1zm0 1.6a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 0 0 0-7.8z"/></symbol>
+    <symbol id="it-person" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3.2"/><path d="M1.8 15c.4-3.5 3-5.4 6.2-5.4s5.8 1.9 6.2 5.4z"/></symbol>
+    <symbol id="it-tag" viewBox="0 0 16 16"><path d="M1 2.2V7l7.8 7.8c.4.4 1 .4 1.4 0l4.6-4.6c.4-.4.4-1 0-1.4L7 1H2.2C1.5 1 1 1.5 1 2.2zm3.2 1a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z"/></symbol>
+    <symbol id="it-heart" viewBox="0 0 16 16"><path d="M8 14.6S1 10.4 1 5.6A3.7 3.7 0 0 1 8 3.8a3.7 3.7 0 0 1 7 1.8c0 4.8-7 9-7 9z"/></symbol>
+    <symbol id="it-house" viewBox="0 0 16 16"><path d="M8 1.2 .8 7.6l.9 1L3 7.5V15h4v-4.5h2V15h4V7.5l1.3 1.1.9-1z"/></symbol>
+    <symbol id="it-bag" viewBox="0 0 16 16"><path d="M5 5V4a3 3 0 0 1 6 0v1h2.5l.8 10H1.7l.8-10zm1.4 0h3.2V4a1.6 1.6 0 0 0-3.2 0z"/></symbol>
+    <symbol id="it-dl" viewBox="0 0 16 16"><path d="M8 .8a7.2 7.2 0 1 1 0 14.4A7.2 7.2 0 0 1 8 .8zm-1 3.4v4.6L5 6.8l-1 1 4 4 4-4-1-1-2 2V4.2z"/></symbol>
+    <symbol id="it-ipod" viewBox="0 0 16 16"><path d="M4.5 .8h7c.8 0 1.4.6 1.4 1.4v11.6c0 .8-.6 1.4-1.4 1.4h-7c-.8 0-1.4-.6-1.4-1.4V2.2c0-.8.6-1.4 1.4-1.4zm.4 1.5v4.4h6.2V2.3zM8 8.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2zm0 1.7a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8z"/></symbol>
+    <symbol id="it-sd" viewBox="0 0 16 16"><path d="M5 1h7.6c.8 0 1.4.6 1.4 1.4v11.2c0 .8-.6 1.4-1.4 1.4H3.4c-.8 0-1.4-.6-1.4-1.4V4zm1.5 1.6v3h1.2v-3zm2.2 0v3h1.2v-3zm2.2 0v3h1.2v-3z"/></symbol>
+    <symbol id="it-wifi" viewBox="0 0 16 16"><path d="M8 11.3a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zM8 7.4c1.5 0 2.9.6 3.9 1.6l-1.1 1.1a4 4 0 0 0-5.6 0L4.1 9A5.5 5.5 0 0 1 8 7.4zm0-3.7c2.5 0 4.8 1 6.5 2.7l-1.1 1.1a7.6 7.6 0 0 0-10.8 0L1.5 6.4A9.2 9.2 0 0 1 8 3.7z"/></symbol>
+    <symbol id="it-gear" viewBox="0 0 16 16"><path d="M6.9.8h2.2l.4 2 1.3.6 1.7-1.2 1.6 1.6-1.2 1.7.6 1.3 2 .4v2.2l-2 .4-.6 1.3 1.2 1.7-1.6 1.6-1.7-1.2-1.3.6-.4 2H6.9l-.4-2-1.3-.6-1.7 1.2-1.6-1.6 1.2-1.7-.6-1.3-2-.4V6.9l2-.4.6-1.3-1.2-1.7 1.6-1.6 1.7 1.2 1.3-.6zM8 5.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z"/></symbol>
+    <symbol id="it-plist" viewBox="0 0 16 16"><path d="M1 2h11v1.6H1zm0 4h11v1.6H1zm0 4h6v1.6H1zm12.7-2.6v4.9a2 2 0 1 1-1.3-1.9V6.2l3.1.9v1.4z"/></symbol>
+    <symbol id="it-eject" viewBox="0 0 16 16"><path d="M8 2 2 9h12zM2 11h12v2.4H2z"/></symbol>
+    <symbol id="it-plus" viewBox="0 0 16 16"><path d="M7 2h2v5h5v2H9v5H7V9H2V7h5z"/></symbol>
+    <symbol id="it-shuffle" viewBox="0 0 16 16"><path d="M12 1.5 15.5 4 12 6.5V5h-1.3c-1.2 0-1.9.6-2.6 1.6L5.8 10c-.9 1.3-2.1 2-3.6 2H.5v-1.7h1.7c1 0 1.6-.4 2.2-1.3l2.3-3.4C7.7 4.2 8.9 3.3 10.7 3.3H12zM.5 3.3h1.7c1.5 0 2.6.7 3.4 1.8l-1 1.4C4 5.5 3.3 5 2.2 5H.5zM12 9.5l3.5 2.5-3.5 2.5V13h-1.3c-1.5 0-2.6-.7-3.4-1.8l1-1.4c.6 1 1.3 1.5 2.4 1.5H12z"/></symbol>
+    <symbol id="it-repeat" viewBox="0 0 16 16"><path d="M11.5 1 15 3.6l-3.5 2.6V4.5H4.3c-1 0-1.8.8-1.8 1.8v1.5H.8V6.3c0-1.9 1.6-3.5 3.5-3.5h7.2zM15.2 8.2v1.5c0 1.9-1.6 3.5-3.5 3.5H4.5V15L1 12.4l3.5-2.6v1.7h7.2c1 0 1.8-.8 1.8-1.8V8.2z"/></symbol>
+    <symbol id="it-art" viewBox="0 0 16 16"><path d="M1.5 2h13c.4 0 .7.3.7.7v10.6c0 .4-.3.7-.7.7h-13a.7.7 0 0 1-.7-.7V2.7c0-.4.3-.7.7-.7zm.9 1.5v7.7l3.5-3.7 2.7 2.8 1.6-1.5 3.4 3V3.5zm9 1a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z"/></symbol>
+    <symbol id="it-lyr" viewBox="0 0 16 16"><path d="M2 2h12v9H6l-3.5 3v-3H2zm2 2.5v1.3h8V4.5zm0 2.6v1.3h5.5V7.1z"/></symbol>
+    <symbol id="it-queue" viewBox="0 0 16 16"><path d="M1 2h14v1.6H1zm0 4h9v1.6H1zm0 4h9v1.6H1zm10.5-3.6L15.5 9l-4 2.6z"/></symbol>
+    <symbol id="it-eq" viewBox="0 0 16 16"><path d="M2 9h2.4v6H2zm0-8h2.4v5H2zm4.8 11h2.4v3H6.8zm0-11h2.4v8H6.8zm4.8 6h2.4v8h-2.4zm0-6h2.4v3h-2.4zM1 6.6h4.4V8H1zm4.8 3.5h4.4v1.4H5.8zm4.8-5h4.4v1.4h-4.4z"/></symbol>
+    <symbol id="it-la" viewBox="0 0 16 16"><path d="M11 1.5v13L3 8z"/></symbol>
+    <symbol id="it-ra" viewBox="0 0 16 16"><path d="M5 1.5v13L13 8z"/></symbol>
+    <symbol id="it-full" viewBox="0 0 16 16"><path d="M1 1h5v1.8H2.8V6H1zm9 0h5v5h-1.8V2.8H10zM1 10h1.8v3.2H6V15H1zm12.2 0H15v5h-5v-1.8h3.2z"/></symbol>
+    <symbol id="it-folder" viewBox="0 0 16 16"><path d="M1 3c0-.6.4-1 1-1h4l1.5 1.6H14c.6 0 1 .4 1 1V13c0 .6-.4 1-1 1H2c-.6 0-1-.4-1-1z"/></symbol>
+    <symbol id="it-globe" viewBox="0 0 16 16"><path d="M8 .8a7.2 7.2 0 1 1 0 14.4A7.2 7.2 0 0 1 8 .8zM2.5 7.2h2.6c.1-1.9.5-3.5 1.1-4.6A5.7 5.7 0 0 0 2.5 7.2zm4.1 0h2.8C9.2 4.6 8.5 2.4 8 2.4s-1.2 2.2-1.4 4.8zm4.3 0h2.6a5.7 5.7 0 0 0-3.7-4.6c.6 1.1 1 2.7 1.1 4.6zM2.5 8.8a5.7 5.7 0 0 0 3.7 4.6c-.6-1.1-1-2.7-1.1-4.6zm4.1 0c.2 2.6.9 4.8 1.4 4.8s1.2-2.2 1.4-4.8zm4.3 0c-.1 1.9-.5 3.5-1.1 4.6a5.7 5.7 0 0 0 3.7-4.6z"/></symbol>
+    <symbol id="it-check" viewBox="0 0 16 16"><path d="M8 .8a7.2 7.2 0 1 1 0 14.4A7.2 7.2 0 0 1 8 .8zm3.3 4L7 9.1 4.9 7 3.8 8.1 7 11.3l5.4-5.4z"/></symbol>
   </svg>
 
-  <!-- The window's own buttons, for a window without the system's frame (shown by the script on Windows) -->
-  <div id="window-controls" class="window-controls" hidden>
+  <!-- Window buttons for frameless mode (and shown in the top-right of the iTunes menu bar) -->
+  <div id="window-controls" class="window-controls">
     <button type="button" class="win-btn" id="win-min" title="Свернуть" aria-label="Свернуть"><svg class="icon" aria-hidden="true"><use href="#i-win-min"/></svg></button>
     <button type="button" class="win-btn" id="win-max" title="Развернуть" aria-label="Развернуть"><svg class="icon" aria-hidden="true"><use href="#i-win-max"/></svg></button>
     <button type="button" class="win-btn win-close" id="win-close" title="Закрыть" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
 
   <div class="app">
-    <!-- No strip across the top: as in Apple Music, the column and the page reach the window's top edge, the
-         window's buttons stand at the end of the page's own bar, and the window is held by the bare ground of that
-         band. No mark or name either: the program's name is on its taskbar button and in Alt+Tab, and the mark on the
-         welcome and in About. -->
+    <!-- ======= ВЕРХНЯЯ ПАНЕЛЬ iTunes (меню + алюминиевый тулбар с плеером и LCD) ======= -->
+    <header class="itunes-top" id="itunes-top">
+      <div class="itunes-menubar" id="itunes-menubar">
+        <div class="itunes-appicon" aria-hidden="true"><svg><use href="#it-note"/></svg></div>
+        <span class="m" data-itunes-menu="file">Файл</span>
+        <span class="m" data-itunes-menu="edit">Правка</span>
+        <span class="m" data-itunes-menu="view">Вид</span>
+        <span class="m" data-itunes-menu="controls">Управление</span>
+        <span class="m" data-view="download">Загрузка</span>
+        <span class="m" data-view="sync">Устройства</span>
+        <span class="m" data-view="settings">Настройки</span>
+        <span class="m" data-itunes-menu="help">Справка</span>
+      </div>
 
-    <!-- The sections, in a column at the side as a program has them. A wide window gives the column the library's
-         list and the devices too (the script moves them in from their pages); a narrower one keeps the sections'
-         icons only, and the lists go back to being the menus under the names in the library's and the sync's bars.
-         The settings take the column over with their subjects and a way back. -->
+      <div id="player" class="player itunes-toolbar">
+        <div class="player-controls itunes-transport">
+          <button type="button" class="icon-btn player-mode" id="player-shuffle" title="Играть вперемешку" aria-label="Играть вперемешку" aria-pressed="false" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-shuffle"/></svg></button>
+          <button type="button" class="round s icon-btn" id="player-prev" title="Предыдущий" aria-label="Предыдущий"><svg class="icon sm" aria-hidden="true"><use href="#i-prev"/></svg></button>
+          <button type="button" class="round l player-play" id="player-play" title="Слушать" aria-label="Слушать"><svg class="icon sm" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button type="button" class="round s icon-btn" id="player-next" title="Следующий" aria-label="Следующий"><svg class="icon sm" aria-hidden="true"><use href="#i-next"/></svg></button>
+          <button type="button" class="icon-btn player-mode" id="player-repeat" title="Повторять очередь" aria-label="Повторять очередь" aria-pressed="false" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-repeat"/></svg></button>
+          <div class="itunes-volume">
+            <button type="button" class="icon-btn vol-btn" id="player-mute" title="Без звука" aria-label="Без звука"><svg class="icon sm" aria-hidden="true"><use href="#i-volume"/></svg></button>
+            <input type="range" class="alu" id="player-volume" min="0" max="100" value="80" aria-label="Громкость">
+            <svg class="vol-hi" aria-hidden="true"><use href="#it-spk"/></svg>
+          </div>
+        </div>
+
+        <div class="player-centre itunes-lcd" id="itunes-lcd">
+          <button type="button" class="icon-btn lcd-side l" id="player-lyrics" title="Текст песни" aria-label="Текст песни" aria-pressed="false"><svg class="icon sm" aria-hidden="true"><use href="#it-lyr"/></svg></button>
+          <button type="button" class="player-track lcd-track" id="player-open" title="Сейчас играет">
+            <span class="player-cover cover" hidden><img alt="" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-note"/></svg></span>
+            <span class="player-names">
+              <span class="player-title" id="lcd-title">How to Disappear Completely</span>
+              <span class="player-artist" id="lcd-artist">Radiohead — Kid A</span>
+            </span>
+          </button>
+          <div class="player-seek lcd-prog">
+            <span class="player-time" id="player-time">2:14</span>
+            <div class="lcd-bar">
+              <input type="range" id="player-position" min="0" max="1000" value="380" step="1" aria-label="Позиция">
+            </div>
+            <span class="player-time" id="player-length">-3:42</span>
+          </div>
+          <button type="button" class="icon-btn lcd-side r" id="player-queue" title="Очередь (Q)" aria-label="Очередь" aria-pressed="false" aria-controls="queue-panel"><svg class="icon sm" aria-hidden="true"><use href="#it-queue"/></svg></button>
+        </div>
+
+        <div class="player-extra itunes-tools">
+          <div class="itunes-tool">
+            <div class="itunes-seg" id="itunes-view-seg" role="group" aria-label="Вид">
+              <button type="button" data-itunes-view="list" title="Список"><svg aria-hidden="true"><use href="#it-list"/></svg></button>
+              <button type="button" data-itunes-view="grid" class="on" title="Сетка"><svg aria-hidden="true"><use href="#it-grid"/></svg></button>
+              <button type="button" data-itunes-view="flow" title="Cover Flow"><svg aria-hidden="true"><use href="#it-flow"/></svg></button>
+            </div>
+            <label>Вид</label>
+          </div>
+          <div class="itunes-tool">
+            <div class="itunes-search">
+              <svg aria-hidden="true"><use href="#it-mag"/></svg>
+              <input id="itunes-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Поиск в медиатеке" aria-label="Поиск в медиатеке">
+            </div>
+            <label>Поиск</label>
+          </div>
+          <button type="button" class="icon-btn" id="player-eq" title="Эквалайзер" aria-label="Эквалайзер" aria-pressed="false" aria-controls="eq-panel" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-eq"/></svg></button>
+          <button type="button" class="icon-btn" id="player-stop" title="Закрыть плеер" aria-label="Закрыть плеер" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+          <button type="button" class="icon-btn" id="player-full" title="Во весь экран" aria-label="Во весь экран" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-full"/></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ======= СПИСОК ИСТОЧНИКОВ iTunes (Source List) ======= -->
     <nav class="side" id="side" aria-label="Разделы">
       <div class="side-pane" id="side-main">
-        <div class="side-views">
-          <button type="button" class="side-item side-view" data-view="home" title="Главная" aria-label="Главная">
-            <svg class="icon sm" aria-hidden="true"><use href="#i-house"/></svg><span class="side-name">Главная</span>
-          </button>
-          <button type="button" class="side-item side-view" data-view="download" title="Загрузка (Ctrl+1)" aria-label="Загрузка">
-            <svg class="icon sm" aria-hidden="true"><use href="#i-download"/></svg><span class="side-name">Загрузка</span>
-            <span id="download-ring" class="nav-ring" aria-hidden="true" hidden></span>
-          </button>
-          <button type="button" class="side-item side-view" data-view="search" title="Каталог (Ctrl+2)" aria-label="Каталог">
-            <svg class="icon sm" aria-hidden="true"><use href="#i-search"/></svg><span class="side-name">Каталог</span>
-          </button>
-          <!-- Only as icons: in a wide window the library's list and the devices stand for these two -->
-          <button type="button" class="side-item side-view rail-only" data-view="library" title="Библиотека (Ctrl+3)" aria-label="Библиотека">
-            <svg class="icon sm" aria-hidden="true"><use href="#i-library"/></svg><span class="side-name">Библиотека</span>
-          </button>
-          <!-- A device, not the turning arrows: those mean "refresh" everywhere else in the window -->
-          <button type="button" class="side-item side-view rail-only" data-view="sync" title="Синхронизация" aria-label="Синхронизация">
-            <svg class="icon sm" aria-hidden="true"><use href="#i-device-mobile"/></svg><span class="side-name">Синхронизация</span>
-          </button>
-        </div>
         <div class="side-lists">
           <div id="side-library"></div>
-          <!-- Synchronisation is a row, and the devices with the ways to a phone a list that unfolds under it, as
-               the genres do under theirs: open while a device is plugged in, the phone server is on or the page is
-               on screen, folded away otherwise. The list is moved in by the script in a wide window. -->
+          <div class="side-views">
+            <h4 class="side-head">Sonicache</h4>
+            <button type="button" class="side-item side-view" data-view="home" title="Главная" aria-label="Главная">
+              <svg class="i c-dark" aria-hidden="true"><use href="#it-house"/></svg><span class="side-name">Главная</span>
+            </button>
+            <button type="button" class="side-item side-view" data-view="search" title="Каталог (Ctrl+2)" aria-label="Каталог">
+              <svg class="i c-blue" aria-hidden="true"><use href="#it-bag"/></svg><span class="side-name">Каталог</span>
+            </button>
+            <button type="button" class="side-item side-view" data-view="download" title="Загрузка (Ctrl+1)" aria-label="Загрузка">
+              <svg class="i c-green" aria-hidden="true"><use href="#it-dl"/></svg><span class="side-name">Загрузки</span>
+              <span id="download-ring" class="nav-ring" aria-hidden="true" hidden></span>
+              <span id="download-badge" class="itunes-badge" hidden></span>
+            </button>
+            <button type="button" class="side-item side-view rail-only" data-view="library" title="Библиотека (Ctrl+3)" aria-label="Библиотека">
+              <svg class="i c-blue" aria-hidden="true"><use href="#it-note"/></svg><span class="side-name">Библиотека</span>
+            </button>
+            <button type="button" class="side-item side-view rail-only" data-view="sync" title="Синхронизация" aria-label="Синхронизация">
+              <svg class="i c-dark" aria-hidden="true"><use href="#it-ipod"/></svg><span class="side-name">Синхронизация</span>
+            </button>
+            <button type="button" class="side-item side-view" data-view="settings" title="Настройки (Ctrl+4)" aria-label="Настройки">
+              <svg class="i c-grey" aria-hidden="true"><use href="#it-gear"/></svg><span class="side-name">Настройки</span>
+              <span id="settings-dot" class="nav-dot" hidden></span>
+            </button>
+          </div>
           <div id="side-devices">
-            <button type="button" class="side-item" id="side-sync" data-view="sync">
+            <button type="button" class="side-item" id="side-sync" data-view="sync" hidden>
               <span class="side-name">Синхронизация</span>
             </button>
             <div id="side-device-list"></div>
           </div>
+          <div id="side-playlists-slot"></div>
         </div>
-        <div class="side-views side-foot">
-          <button type="button" class="side-item side-view" data-view="settings" title="Настройки (Ctrl+4)" aria-label="Настройки">
-            <svg class="icon sm" aria-hidden="true"><use href="#i-settings"/></svg><span class="side-name">Настройки</span>
-            <span id="settings-dot" class="nav-dot" hidden></span>
-          </button>
+        <div class="side-views side-foot" hidden></div>
+        <div class="itunes-artpane" id="itunes-artpane">
+          <div class="artpane-head" id="itunes-artpane-title">Сейчас исполняется</div>
+          <div class="artpane-body" id="itunes-artpane-body" title="Сейчас играет">
+            <img id="itunes-artpane-img" alt="" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#it-note"/></svg>
+          </div>
         </div>
       </div>
-      <!-- The settings' subjects are moved in under the way back in a wide window -->
       <div class="side-pane" id="side-settings" hidden>
         <div class="side-views">
           <button type="button" class="side-item" id="settings-back">
@@ -150,14 +248,35 @@
     </nav>
 
     <div class="main">
+      <!-- ======= ГЛАВНАЯ (Cover Flow + Таблица недавно добавленных) ======= -->
       <section id="view-home" class="view" aria-label="Главная" hidden>
-        <!-- A bar as every page has, so the window's buttons stand in a bar here too and what scrolls passes under the
-             bar, not under them. The greeting opens the page in large type; the bar is bare until it has scrolled
-             away, then it takes the greeting small and its line, as a page's name does in Apple Music -->
-        <div class="library-head home-head">
+        <div id="itunes-home-cf" class="itunes-cf-view">
+          <div class="cf" id="home-cf">
+            <div class="cf-stage" id="home-cf-stage"></div>
+            <div class="cf-cap"><b id="home-cf-title"></b><span id="home-cf-artist"></span></div>
+            <div class="cf-scroll">
+              <button type="button" class="arr" data-cf-step="-1" aria-label="Предыдущий"><svg><use href="#it-la"/></svg></button>
+              <div class="trk" id="home-cf-track"><div class="thumb" id="home-cf-thumb"></div></div>
+              <button type="button" class="arr" data-cf-step="1" aria-label="Следующий"><svg><use href="#it-ra"/></svg></button>
+            </div>
+            <button type="button" class="cf-full" id="home-cf-full" title="Во весь экран" aria-label="Во весь экран"><svg><use href="#it-full"/></svg></button>
+          </div>
+          <div class="itunes-splitter"></div>
+          <div class="itunes-table-wrap">
+            <table class="itunes-songs" id="home-cf-table">
+              <colgroup><col style="width:22px"><col style="width:32%"><col style="width:22%"><col style="width:56px"><col style="width:18%"><col style="width:66px"><col style="width:86px"><col style="width:120px"></colgroup>
+              <thead>
+                <tr><th></th><th>Альбом</th><th>Исполнитель</th><th class="num">Год</th><th>Жанр</th><th class="num">Треков</th><th class="num">Размер</th><th class="sorted desc">Добавлен</th></tr>
+              </thead>
+              <tbody id="home-cf-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="library-head home-head" hidden>
           <p class="settings-title home-greeting" aria-hidden="true"></p>
         </div>
-        <div class="home list-scroll">
+        <div class="home list-scroll" hidden>
           <h1 class="home-hello home-greeting"></h1>
           <header class="home-top" hidden>
             <div class="home-feature" role="group" aria-labelledby="home-feature-title">
@@ -198,69 +317,73 @@
         </div>
       </section>
 
+      <!-- ======= ЗАГРУЗКА ======= -->
       <section id="view-download" class="view" aria-label="Загрузка" hidden>
-        <form id="form" class="toolbar" novalidate>
-          <div class="field">
-            <svg class="icon sm" aria-hidden="true"><use href="#i-link"/></svg>
-            <input id="link" type="text" inputmode="url" autocomplete="off" spellcheck="false"
-                   placeholder="Ссылка на трек, альбом или плейлист — или «Исполнитель - Альбом»" aria-label="Ссылка"
-                   role="combobox" aria-autocomplete="list" aria-controls="suggest" aria-expanded="false">
-            <div id="suggest" class="menu suggest" role="listbox" aria-label="Найдено" hidden></div>
-            <button type="button" id="paste" class="icon-btn" title="Вставить из буфера обмена" aria-label="Вставить из буфера обмена">
-              <svg class="icon sm" aria-hidden="true"><use href="#i-clipboard"/></svg>
-            </button>
-          </div>
-          <div class="split">
-            <button type="button" id="profile" class="tool-btn" aria-haspopup="dialog" aria-expanded="false"
-                    title="Формат, папка и профили">
-              <span id="profile-name"></span>
-              <svg class="icon sm" aria-hidden="true"><use href="#i-chevron"/></svg>
-            </button>
-            <div id="profile-menu" class="menu target-menu" role="dialog" aria-label="Формат, папка и профили" hidden>
-              <p class="menu-label">Формат</p>
-              <div id="formats" class="segmented" role="radiogroup" aria-label="Формат">
-                <button type="button" role="radio" data-format="mp3">mp3</button>
-                <button type="button" role="radio" data-format="m4a">m4a</button>
-                <button type="button" role="radio" data-format="opus">opus</button>
+        <div class="itunes-dl-banner">
+          <h2 class="itunes-dl-title">Загрузка <small>Spotify · Apple Music · Deezer · YouTube · SoundCloud · Bandcamp · Last.fm</small></h2>
+          <form id="form" class="toolbar" novalidate>
+            <div class="field">
+              <svg class="icon sm" aria-hidden="true"><use href="#i-link"/></svg>
+              <input id="link" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+                     placeholder="Ссылка на трек, альбом или плейлист — или «Исполнитель - Альбом»" aria-label="Ссылка"
+                     role="combobox" aria-autocomplete="list" aria-controls="suggest" aria-expanded="false">
+              <div id="suggest" class="menu suggest" role="listbox" aria-label="Найдено" hidden></div>
+              <button type="button" id="paste" class="icon-btn" title="Вставить из буфера обмена" aria-label="Вставить из буфера обмена">
+                <svg class="icon sm" aria-hidden="true"><use href="#i-clipboard"/></svg>
+              </button>
+            </div>
+            <div class="split">
+              <button type="button" id="profile" class="tool-btn itunes-popup-btn" aria-haspopup="dialog" aria-expanded="false"
+                      title="Формат, папка и профили">
+                <span id="profile-name"></span>
+                <span class="popup-cap" aria-hidden="true">▲<br>▼</span>
+              </button>
+              <div id="profile-menu" class="menu target-menu" role="dialog" aria-label="Формат, папка и профили" hidden>
+                <p class="menu-label">Формат</p>
+                <div id="formats" class="segmented" role="radiogroup" aria-label="Формат">
+                  <button type="button" role="radio" data-format="mp3">mp3</button>
+                  <button type="button" role="radio" data-format="m4a">m4a</button>
+                  <button type="button" role="radio" data-format="opus">opus</button>
+                </div>
+                <p class="menu-label">Папка для музыки</p>
+                <button type="button" id="folder">
+                  <span id="folder-name" class="menu-name"></span><span class="menu-note">Изменить…</span>
+                </button>
+                <div class="menu-divider" role="separator"></div>
+                <p class="menu-label">Профили</p>
+                <div id="profile-list" role="menu" aria-label="Профили"></div>
               </div>
-              <p class="menu-label">Папка для музыки</p>
-              <button type="button" id="folder">
-                <span id="folder-name" class="menu-name"></span><span class="menu-note">Изменить…</span>
-              </button>
-              <div class="menu-divider" role="separator"></div>
-              <p class="menu-label">Профили</p>
-              <div id="profile-list" role="menu" aria-label="Профили"></div>
             </div>
-          </div>
-          <div class="split">
-            <button type="submit" id="submit" class="btn primary">
-              <span id="submit-label">Скачать</span>
-            </button>
-            <button type="button" id="mode" class="btn primary split-arrow" aria-haspopup="menu" aria-expanded="false" aria-label="Режим" title="Режим">
-              <svg class="icon sm" aria-hidden="true"><use href="#i-chevron"/></svg>
-            </button>
-            <div id="mode-menu" class="menu" role="menu" hidden>
-              <button type="button" role="menuitemradio" data-dry-run="false">
-                <svg class="icon sm check" aria-hidden="true"><use href="#i-check"/></svg>Скачать
+            <div class="split">
+              <button type="submit" id="submit" class="btn primary aqua">
+                <span id="submit-label">Скачать</span>
               </button>
-              <button type="button" role="menuitemradio" data-dry-run="true">
-                <svg class="icon sm check" aria-hidden="true"><use href="#i-check"/></svg>Только проверить, что найдётся
+              <button type="button" id="mode" class="btn primary split-arrow" aria-haspopup="menu" aria-expanded="false" aria-label="Режим" title="Режим">
+                <svg class="icon sm" aria-hidden="true"><use href="#i-chevron"/></svg>
               </button>
-              <div class="menu-divider" role="separator"></div>
-              <button type="button" role="menuitem" data-action="import">
-                Скачать список из файла…
-              </button>
+              <div id="mode-menu" class="menu" role="menu" hidden>
+                <button type="button" role="menuitemradio" data-dry-run="false">
+                  <svg class="icon sm check" aria-hidden="true"><use href="#i-check"/></svg>Скачать
+                </button>
+                <button type="button" role="menuitemradio" data-dry-run="true">
+                  <svg class="icon sm check" aria-hidden="true"><use href="#i-check"/></svg>Только проверить, что найдётся
+                </button>
+                <div class="menu-divider" role="separator"></div>
+                <button type="button" role="menuitem" data-action="import">
+                  Скачать список из файла…
+                </button>
+              </div>
             </div>
+          </form>
+          <p id="link-note" class="strip" role="status" hidden>
+            <span id="link-note-text"></span>
+          </p>
+          <p id="link-error" class="strip danger" role="alert" hidden>
+            <svg class="icon sm" aria-hidden="true"><use href="#i-alert"/></svg><span id="link-error-text"></span>
+          </p>
+          <div id="problems" class="strip warn" role="status" hidden>
+            <svg class="icon sm" aria-hidden="true"><use href="#i-alert"/></svg><ul id="problems-list"></ul>
           </div>
-        </form>
-        <p id="link-note" class="strip" role="status" hidden>
-          <span id="link-note-text"></span>
-        </p>
-        <p id="link-error" class="strip danger" role="alert" hidden>
-          <svg class="icon sm" aria-hidden="true"><use href="#i-alert"/></svg><span id="link-error-text"></span>
-        </p>
-        <div id="problems" class="strip warn" role="status" hidden>
-          <svg class="icon sm" aria-hidden="true"><use href="#i-alert"/></svg><ul id="problems-list"></ul>
         </div>
 
         <div class="list-head">
@@ -281,20 +404,24 @@
         </div>
       </section>
 
+      <!-- ======= КАТАЛОГ (в духе iTunes Store) ======= -->
       <section id="view-search" class="view" aria-label="Каталог" hidden>
-        <!-- The page's name, as every page's bar has it, and the Catalogue's own field, as the Download has its link
-             and the Library its filter -->
-        <div class="toolbar catalogue-bar">
-          <h1 class="settings-title">Каталог</h1>
+        <div class="toolbar catalogue-bar itunes-crumbs">
+          <div class="itunes-navbtns" aria-hidden="true">
+            <b id="store-nav-back"><svg><use href="#it-la"/></svg></b>
+            <b><svg><use href="#it-ra"/></svg></b>
+          </div>
+          <svg class="crumbs-home" aria-hidden="true"><use href="#it-house"/></svg>
+          <h1 class="settings-title crumbs-path">Каталог <span id="store-crumb-query"></span></h1>
           <div class="field" role="search">
             <svg class="icon sm" aria-hidden="true"><use href="#i-search"/></svg>
             <input id="search-input" type="search" autocomplete="off" spellcheck="false"
                    placeholder="Исполнитель, альбом или трек" aria-label="Поиск в каталоге">
           </div>
-          <!-- Only on the first screen, where it fetches the rows afresh; what a search found needs no such button -->
           <button type="button" id="search-refresh" class="tool-btn icon-only" title="Обновить подборки (F5)" aria-label="Обновить подборки">
             <svg class="icon sm" aria-hidden="true"><use href="#i-retry"/></svg>
           </button>
+          <span id="search-service" class="search-service"></span>
         </div>
         <div id="search-bar" class="search-bar" hidden>
           <div id="search-chips" class="chips" role="radiogroup" aria-label="Что показать">
@@ -303,7 +430,6 @@
             <button type="button" role="radio" data-search-filter="artists">Исполнители</button>
             <button type="button" role="radio" data-search-filter="tracks">Треки</button>
           </div>
-          <span id="search-service" class="search-service"></span>
         </div>
         <div class="library-body">
           <div class="list-scroll" id="search-scroll">
@@ -320,7 +446,6 @@
                 </div>
                 <div class="cards home-cards" id="home-fresh"></div>
               </section>
-              <!-- The chart's songs, a few to a column, as rows to download one by one -->
               <section class="search-section" id="home-tracks-section" hidden>
                 <div class="search-row-head">
                   <h3 class="search-head">Популярные треки <span class="search-note">чарт Deezer</span></h3>
@@ -349,26 +474,32 @@
                 <div class="cards home-cards" id="home-popular"></div>
               </section>
             </div>
-            <section class="search-section" id="search-best-section" hidden>
-              <h3 class="search-head">Лучший результат</h3>
-              <div class="search-best" id="search-best"></div>
-            </section>
-            <section class="search-section" id="search-library-section" hidden>
-              <h3 class="search-head">В вашей библиотеке</h3>
-              <div class="home-quick" id="search-library"></div>
-            </section>
-            <section class="search-section" id="search-artists-section" hidden>
-              <h3 class="search-head">Исполнители</h3>
-              <div class="cards artists search-artists" id="search-artists"></div>
-            </section>
-            <section class="search-section" id="search-albums-section" hidden>
-              <h3 class="search-head">Альбомы</h3>
-              <div class="cards" id="search-albums"></div>
-            </section>
-            <section class="search-section" id="search-tracks-section" hidden>
-              <h3 class="search-head">Треки</h3>
-              <ol class="rows search-tracks" id="search-tracks"></ol>
-            </section>
+            <div class="itunes-store-results" id="itunes-store-results">
+              <div class="itunes-store-main">
+                <section class="search-section" id="search-best-section" hidden>
+                  <h3 class="search-head">Лучший результат</h3>
+                  <div class="search-best" id="search-best"></div>
+                </section>
+                <section class="search-section" id="search-albums-section" hidden>
+                  <h3 class="search-head">Альбомы</h3>
+                  <div class="cards" id="search-albums"></div>
+                </section>
+                <section class="search-section" id="search-library-section" hidden>
+                  <h3 class="search-head">В вашей медиатеке</h3>
+                  <div class="home-quick cards" id="search-library"></div>
+                </section>
+              </div>
+              <aside class="itunes-store-side">
+                <section class="search-section" id="search-artists-section" hidden>
+                  <h3 class="search-head">Исполнители</h3>
+                  <div class="cards artists search-artists" id="search-artists"></div>
+                </section>
+                <section class="search-section" id="search-tracks-section" hidden>
+                  <h3 class="search-head">Популярные треки</h3>
+                  <ol class="rows search-tracks" id="search-tracks"></ol>
+                </section>
+              </aside>
+            </div>
           </div>
           <div id="search-page" class="library-page search-page" hidden>
             <button type="button" class="page-back" id="search-back">
@@ -388,8 +519,6 @@
               </div>
               <div class="artist-releases"></div>
             </div>
-            <!-- The same panel as an album of the library has: the cover on a wash of its own colours, and the tracklist
-                 scrolling under the title and the buttons -->
             <div class="album-page album-panel">
               <div class="album-side">
                 <img class="album-backdrop" alt="" aria-hidden="true" hidden>
@@ -413,31 +542,30 @@
         </div>
       </section>
 
+      <!-- ======= МЕДИАТЕКА ======= -->
       <section id="view-library" class="view" aria-label="Библиотека" hidden>
-        <!-- The library's own list: its views, its genres and its playlists. A wide window puts it in the column at
-             the side, under the sections; a narrower one opens it here as a menu under the name in the bar. -->
         <nav id="library-side" class="lib-side" aria-label="Библиотека">
-          <h4 class="side-head">Библиотека</h4>
-          <button type="button" class="side-item" data-side="albums"><span class="side-name">Альбомы</span><span class="side-n"></span></button>
-          <button type="button" class="side-item" data-side="favourites"><span class="side-name">Избранное</span><span class="side-n"></span></button>
-          <button type="button" class="side-item" data-side="tracks"><span class="side-name">Треки</span><span class="side-n"></span></button>
-          <button type="button" class="side-item" data-side="artists"><span class="side-name">Исполнители</span><span class="side-n"></span></button>
-          <button type="button" class="side-item" id="side-genres" aria-expanded="false" aria-controls="side-genre-list"><span class="side-name">Жанры</span><svg class="icon sm side-chevron" aria-hidden="true"><use href="#i-chevron"/></svg><span class="side-n"></span></button>
+          <h4 class="side-head">Медиатека</h4>
+          <button type="button" class="side-item" data-side="tracks"><svg class="i c-blue" aria-hidden="true"><use href="#it-note"/></svg><span class="side-name">Музыка</span><span class="side-n"></span></button>
+          <button type="button" class="side-item" data-side="albums"><svg class="i c-blue" aria-hidden="true"><use href="#it-grid"/></svg><span class="side-name">Альбомы</span><span class="side-n"></span></button>
+          <button type="button" class="side-item" data-side="artists"><svg class="i c-grey" aria-hidden="true"><use href="#it-person"/></svg><span class="side-name">Исполнители</span><span class="side-n"></span></button>
+          <button type="button" class="side-item" id="side-genres" aria-expanded="false" aria-controls="side-genre-list"><svg class="i c-orange" aria-hidden="true"><use href="#it-tag"/></svg><span class="side-name">Жанры</span><svg class="icon sm side-chevron" aria-hidden="true"><use href="#i-chevron"/></svg><span class="side-n"></span></button>
           <div id="side-genre-list" class="side-sub" hidden></div>
-          <!-- A new playlist is the plus by the heading, not a row of its own under the list -->
-          <div class="side-head-row">
-            <h4 class="side-head side-link" data-side="playlists" role="button" tabindex="0">Плейлисты</h4>
-            <button type="button" class="side-head-add" id="side-playlist-new" title="Новый плейлист" aria-label="Новый плейлист"><svg class="icon sm" aria-hidden="true"><use href="#i-plus"/></svg></button>
+          <button type="button" class="side-item" data-side="favourites"><svg class="i c-red" aria-hidden="true"><use href="#it-heart"/></svg><span class="side-name">Избранное</span><span class="side-n"></span></button>
+          <div id="side-playlists-box">
+            <div class="side-head-row">
+              <h4 class="side-head side-link" data-side="playlists" role="button" tabindex="0">Плейлисты</h4>
+              <button type="button" class="side-head-add" id="side-playlist-new" title="Новый плейлист" aria-label="Новый плейлист"><svg class="icon sm" aria-hidden="true"><use href="#i-plus"/></svg></button>
+            </div>
+            <div id="side-playlists"></div>
           </div>
-          <div id="side-playlists"></div>
         </nav>
-        <!-- One bar: what is on the screen and how much of it, then the order, the view, the filter and the buttons -->
+
         <div class="library-head">
           <div class="library-what">
             <button type="button" id="library-title" class="library-title" aria-haspopup="true" aria-expanded="false" aria-controls="library-side">
               <span id="library-title-name"></span><svg class="icon sm" aria-hidden="true"><use href="#i-chevron"/></svg>
             </button>
-            <!-- Beside the name: the genre the library is narrowed to, taken off by a click, and how much is shown -->
             <span class="library-note">
               <button type="button" id="library-genre" class="genre-chip" title="Показать все жанры" hidden>
                 <span></span><svg class="icon sm" aria-hidden="true"><use href="#i-x"/></svg>
@@ -445,6 +573,15 @@
               <span id="library-summary" class="library-summary"></span>
             </span>
           </div>
+
+          <div class="itunes-tabs" id="itunes-lib-tabs" role="tablist" aria-label="Раздел медиатеки">
+            <button type="button" data-lib-tab="albums" class="on">Альбомы</button>
+            <button type="button" data-lib-tab="artists">Исполнители</button>
+            <button type="button" data-lib-tab="tracks">Песни</button>
+            <button type="button" data-lib-tab="favourites">Избранное</button>
+            <button type="button" data-lib-tab="playlists">Плейлисты</button>
+          </div>
+
           <button type="button" id="library-again" class="tool-btn" title="Докачать недостающее" hidden>
             <svg class="icon sm" aria-hidden="true"><use href="#i-download"/></svg><span>Докачать недостающее</span>
           </button>
@@ -457,8 +594,6 @@
           <button type="button" id="playlist-import" class="tool-btn icon-only" hidden title="Открыть плейлист .m3u8 из другого плеера" aria-label="Открыть плейлист .m3u8">
             <svg class="icon sm" aria-hidden="true"><use href="#i-file-in"/></svg>
           </button>
-          <!-- One button for how the list is ordered: its menu offers what to sort by and which way.
-               The two selects stay, hidden, as what the script reads and sets. -->
           <div class="sort-wrap">
             <button type="button" id="library-sort-button" class="sort-button" aria-haspopup="menu" aria-expanded="false" aria-controls="library-sort-menu">
               <svg class="icon sm" aria-hidden="true"><use href="#i-sort"/></svg><span id="library-sort-label"></span><svg class="icon sm" aria-hidden="true"><use href="#i-chevron"/></svg>
@@ -467,18 +602,17 @@
             <select id="library-sort" hidden aria-label="Сортировка"></select>
             <select id="library-order" hidden aria-label="Порядок"></select>
           </div>
-          <div id="library-view" class="segmented small" role="radiogroup" aria-label="Вид">
+          <div id="library-view" class="segmented small" role="radiogroup" aria-label="Вид" hidden>
             <button type="button" role="radio" data-library-view="grid" title="Сетка обложек" aria-label="Сетка обложек"><svg class="icon sm" aria-hidden="true"><use href="#i-grid"/></svg></button>
             <button type="button" role="radio" data-library-view="list" title="Список" aria-label="Список"><svg class="icon sm" aria-hidden="true"><use href="#i-list"/></svg></button>
           </div>
-          <div class="field library-search">
+          <div class="field library-search" hidden>
             <svg class="icon sm" aria-hidden="true"><use href="#i-search"/></svg>
             <input id="library-filter" type="search" autocomplete="off" spellcheck="false" placeholder="Фильтр" aria-label="Фильтр библиотеки" title="Показать в библиотеке только то, что подходит">
           </div>
           <button type="button" id="library-shuffle" class="tool-btn icon-only" title="Слушать всю библиотеку вперемешку" aria-label="Слушать всю библиотеку вперемешку" hidden>
             <svg class="icon sm" aria-hidden="true"><use href="#i-shuffle"/></svg>
           </button>
-          <!-- What is wanted now and then waits behind one button, so the bar has room to say what the library holds -->
           <div class="more-wrap">
             <button type="button" id="library-more" class="tool-btn icon-only" aria-haspopup="menu" aria-expanded="false" aria-controls="library-more-menu" title="Ещё" aria-label="Ещё">
               <svg class="icon sm" aria-hidden="true"><use href="#i-more"/></svg>
@@ -486,18 +620,30 @@
             <div id="library-more-menu" class="menu more-menu" role="menu" aria-label="Ещё" hidden>
               <button type="button" role="menuitem" id="library-folder"><span class="menu-name">Открыть папку в проводнике</span></button>
               <button type="button" role="menuitem" id="library-refresh"><span class="menu-name">Обновить</span><span class="menu-note">F5</span></button>
-              <!-- A tag alone in the bar did not say what it does: here it is named, and offered only when there is something to fill in -->
               <button type="button" role="menuitem" id="library-tidy" hidden title="Дописать жанры, обложки, тексты и недостающие теги, ничего не скачивая заново"><span class="menu-name">Дописать теги</span></button>
             </div>
           </div>
+          <div class="itunes-gridsize" id="itunes-gridsize" title="Размер обложек">
+            <i style="width:8px;height:8px"></i>
+            <input type="range" class="alu" id="itunes-tile-size" min="110" max="230" value="150" aria-label="Размер обложек">
+            <i style="width:13px;height:13px"></i>
+          </div>
         </div>
+
         <div class="library-body">
           <div id="library-panel" class="library-panel">
+            <!-- 3-колоночный браузер iTunes (Жанры | Исполнители | Альбомы) -->
+            <div class="itunes-browser" id="itunes-browser" hidden>
+              <div class="cb-col"><div class="cb-head">Жанры</div><div class="cb-list" id="cb-genres"></div></div>
+              <div class="cb-col"><div class="cb-head">Исполнители</div><div class="cb-list" id="cb-artists"></div></div>
+              <div class="cb-col"><div class="cb-head">Альбомы</div><div class="cb-list" id="cb-albums"></div></div>
+            </div>
+
             <div class="list-head columns library-grid" role="row" id="library-head">
-              <span></span><span role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="title">Название<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span class="num" role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="year">Год<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span class="num" role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="tracks">Треков<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span class="num col-size" role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="size">Размер<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span class="col-date" role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="modified">Изменён<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span></span>
+              <span></span><span role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="title">Альбом<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="artist">Исполнитель<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span class="num" role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="year">Год<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span role="columnheader">Жанр</span><span class="num" role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="tracks">Треков<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span class="num col-size" role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="size">Размер<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span class="col-date" role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="modified">Добавлен<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span></span>
             </div>
             <div class="list-head columns tracks-head" role="row" id="tracks-head" hidden>
-              <span></span><span role="columnheader">Название</span><span role="columnheader">Исполнитель</span><span role="columnheader" class="h-album">Альбом</span><span role="columnheader" class="num">Время</span><span></span>
+              <span></span><span></span><span role="columnheader">Название</span><span role="columnheader" class="num">Время</span><span role="columnheader" class="sorted">Исполнитель</span><span role="columnheader" class="h-album">Альбом</span><span role="columnheader">Жанр</span><span role="columnheader" class="num">Год</span><span role="columnheader">Рейтинг</span><span role="columnheader" class="num">Воспр.</span><span></span>
             </div>
             <div class="list-scroll" id="library-scroll">
               <div id="library-empty" class="empty">
@@ -528,7 +674,7 @@
                 <h2 class="album-title"></h2>
                 <p class="album-sub"></p>
                 <div class="album-actions">
-                  <button type="button" class="btn primary" data-page-action="play"><svg class="icon sm" aria-hidden="true"><use href="#i-play"/></svg><span>Слушать</span></button>
+                  <button type="button" class="btn primary aqua" data-page-action="play"><svg class="icon sm" aria-hidden="true"><use href="#i-play"/></svg><span>Слушать</span></button>
                   <button type="button" class="tool-btn icon-only heart" data-page-action="favourite" aria-pressed="false" title="В избранное" aria-label="В избранное"><svg class="icon sm" aria-hidden="true"><use href="#i-heart"/></svg></button>
                   <button type="button" class="tool-btn icon-only" data-page-action="open" title="Открыть папку в проводнике" aria-label="Открыть папку"><svg class="icon sm" aria-hidden="true"><use href="#i-folder"/></svg></button>
                   <button type="button" class="tool-btn" data-page-action="again"><span>Докачать недостающее</span></button>
@@ -563,24 +709,20 @@
         </div>
       </section>
 
-
+      <!-- ======= УСТРОЙСТВА / iPod ======= -->
       <section id="view-sync" class="view" aria-label="Синхронизация" hidden>
-        <!-- Laid out as the library is: the devices and the other ways to a phone in a list, which a wide window
-             puts in the column at the side under the library's, and a narrower one opens as a menu under the name
-             in the bar. The heading and "nothing connected" lead to this page, where it says what to plug in. -->
         <nav id="sync-side" class="lib-side" aria-label="Устройства">
           <h4 class="side-head side-link" role="button" tabindex="0">Устройства</h4>
           <div id="sync-devices"></div>
-          <button type="button" id="sync-none-side" class="side-item side-none"><span class="side-name">Не подключено</span></button>
-          <h4 class="side-head">Другие способы</h4>
+          <button type="button" id="sync-none-side" class="side-item side-none"><svg class="i c-dark" aria-hidden="true"><use href="#it-ipod"/></svg><span class="side-name">iPod / Плеер</span></button>
           <button type="button" class="side-item" id="sync-wifi" title="iPhone и Android слушают библиотеку по домашней сети">
-            <span class="side-name">Телефон по Wi-Fi</span><span class="side-n" id="sync-wifi-state"></span>
+            <svg class="i c-blue" aria-hidden="true"><use href="#it-wifi"/></svg><span class="side-name">Телефон по Wi-Fi</span><span class="side-n" id="sync-wifi-state"></span>
           </button>
           <button type="button" class="side-item side-add" id="sync-folder" title="Для телефона или плеера, который не виден как съёмный диск">
-            <span class="side-name">Выбрать папку…</span>
+            <svg class="i c-grey" aria-hidden="true"><use href="#it-sd"/></svg><span class="side-name">Выбрать папку…</span>
           </button>
         </nav>
-        <!-- One bar: what is open and where it is, then its buttons, the sync one last as Download has its own -->
+
         <div class="library-head sync-head">
           <div class="library-what">
             <button type="button" id="sync-title" class="library-title" aria-haspopup="true" aria-expanded="false" aria-controls="sync-side">
@@ -588,27 +730,112 @@
             </button>
             <span id="sync-summary" class="library-summary"></span>
           </div>
+          <div class="itunes-tabs">
+            <button type="button" class="on">Обзор</button>
+            <button type="button">Музыка</button>
+            <button type="button">Плейлисты</button>
+            <button type="button">Обложки</button>
+          </div>
           <button type="button" class="tool-btn icon-only" id="device-open" title="Открыть папку в проводнике" aria-label="Открыть папку" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-folder"/></svg></button>
           <button type="button" class="tool-btn" id="device-forget" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-x"/></svg><span>Убрать из списка</span></button>
-          <button type="button" class="btn primary" id="device-sync" hidden><span>Синхронизировать</span></button>
         </div>
 
         <div id="sync-page" class="sync-body">
-          <!-- Nothing plugged in: what to do so that something shows -->
-          <div id="sync-home" class="empty sync-empty">
-            <div class="scene" data-scene="sync" aria-hidden="true"><pre class="ascii"></pre><span class="crayon"></span></div>
-            <p class="empty-title">Устройств не видно</p>
-            <ul class="sync-tips">
-              <li><span><b>Плеер, SD-карта, флешка</b> — вставьте, и они появятся здесь сами</span></li>
-              <li><span><b>iPod</b> — подключите кабелем в режиме диска, iTunes не нужен</span></li>
-              <li><span><b>Android</b> — по кабелю; разблокируйте телефон и выберите в уведомлении «Передача файлов»</span></li>
-              <li><span><b>iPhone</b> — по Wi-Fi, без кабеля: откройте «Телефон по Wi-Fi» в списке</span></li>
-            </ul>
+          <div id="sync-home" class="empty sync-empty itunes-devbody">
+            <div class="itunes-box">
+              <h3>iPod</h3>
+              <div class="box-in ipod-sum">
+                <div class="ipod-graphic" aria-hidden="true">
+                  <div class="scr"><div><i>Музыка</i>Плейлисты<br>Исполнители<br>Альбомы<br>Песни<br>Жанры</div></div>
+                  <div class="wheel"><b style="left:27px;top:6px">MENU</b><b style="left:32px;bottom:5px">❚❚</b><b style="left:7px;top:31px">◀◀</b><b style="right:7px;top:31px">▶▶</b></div>
+                </div>
+                <div>
+                  <p class="empty-title dev-heading">iPod Mojave</p>
+                  <div class="ipod-kv">
+                    <span>Модель:</span><span>iPod classic, 6.5 поколение</span>
+                    <span>Ёмкость:</span><span>74,4 ГБ</span>
+                    <span>Версия ПО:</span><span>2.0.4</span>
+                    <span>Формат:</span><span>Windows (FAT32)</span>
+                    <span>Статус:</span><span>Включите режим диска и подключите кабель</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="itunes-box">
+              <h3>База iPod</h3>
+              <div class="box-in">
+                Sonicache записывает собственную базу iPod: песни появятся в <b>Музыка → Исполнители, Альбомы и Плейлисты</b>, а всё, что положил туда iTunes, останется на месте. Обложки рисуются на экране iPod.
+              </div>
+            </div>
+            <div class="itunes-box">
+              <h3>Как подключить устройство</h3>
+              <div class="box-in">
+                <div class="scene" data-scene="sync" aria-hidden="true" hidden><pre class="ascii"></pre><span class="crayon"></span></div>
+                <ul class="sync-tips">
+                  <li><span><b>Плеер, SD-карта, флешка</b> — вставьте, и они появятся здесь сами</span></li>
+                  <li><span><b>iPod</b> — подключите кабелем в режиме диска, iTunes не нужен</span></li>
+                  <li><span><b>Android</b> — по кабелю; разблокируйте телефон и выберите в уведомлении «Передача файлов»</span></li>
+                  <li><span><b>iPhone</b> — по Wi-Fi, без кабеля: откройте «Телефон по Wi-Fi» в списке</span></li>
+                </ul>
+              </div>
+            </div>
+            <div class="itunes-capacity">
+              <div class="cap-title"><b>Ёмкость</b>74,4 ГБ</div>
+              <div>
+                <div class="capbar"><i class="seg-audio" style="width:51%"></i><i class="seg-pl" style="width:2%"></i><i class="seg-other" style="width:3%"></i></div>
+                <div class="cap-legend">
+                  <span><i class="seg-audio"></i>Аудио <em>38,2 ГБ</em></span>
+                  <span><i class="seg-pl"></i>Обложки <em>1,4 ГБ</em></span>
+                  <span><i class="seg-other"></i>Другое <em>2,1 ГБ</em></span>
+                  <span><i style="background:#fff"></i>Свободно <em>32,7 ГБ</em></span>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px"><button type="button" class="btn primary aqua" onclick="document.querySelector('#sync-folder').click()">Выбрать папку…</button></div>
+            </div>
           </div>
 
-          <!-- A device: what it gets on the left, how full it is and how it is written on the right -->
-          <div id="device-page" class="sync-pane" hidden>
-            <div class="device-main">
+          <div id="device-page" class="sync-pane itunes-devbody" hidden>
+            <div class="itunes-box">
+              <h3>Устройство</h3>
+              <div class="box-in ipod-sum">
+                <div class="ipod-graphic" aria-hidden="true">
+                  <div class="scr"><div><i>Музыка</i>Плейлисты<br>Исполнители<br>Альбомы<br>Песни<br>Жанры</div></div>
+                  <div class="wheel"><b style="left:27px;top:6px">MENU</b><b style="left:32px;bottom:5px">❚❚</b><b style="left:7px;top:31px">◀◀</b><b style="right:7px;top:31px">▶▶</b></div>
+                </div>
+                <div style="flex:1">
+                  <p class="dev-heading" id="itunes-dev-name">iPod</p>
+                  <p id="device-warn" class="device-warn" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-alert"/></svg><span></span></p>
+                  <div class="device-plan">
+                    <p id="device-result" class="device-result" hidden></p>
+                    <p id="device-preview" class="device-preview" aria-live="polite"></p>
+                    <p id="device-notes" class="device-notes"></p>
+                    <div id="device-progress" class="sync-progress" hidden><span></span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="itunes-box">
+              <h3>Параметры</h3>
+              <div class="box-in">
+                <div class="setting toggle device-transcode">
+                  <div class="setting-label">
+                    <p id="device-transcode-label">Пережимать в MP3</p>
+                    <p class="setting-desc" id="device-transcode-desc"></p>
+                  </div>
+                  <button type="button" id="device-transcode" class="switch" role="switch" aria-checked="false" aria-labelledby="device-transcode-label"></button>
+                  <select id="device-bitrate" class="select" aria-label="Битрейт MP3">
+                    <option value="128">128 кбит/с</option>
+                    <option value="192">192 кбит/с</option>
+                    <option value="256">256 кбит/с</option>
+                    <option value="320">320 кбит/с</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="itunes-box device-main">
+              <h3>Музыка для синхронизации</h3>
               <div class="device-bar">
                 <div id="device-scope" class="segmented" role="radiogroup" aria-label="Что взять">
                   <button type="button" role="radio" aria-checked="false" data-scope="all">Всю библиотеку</button>
@@ -631,529 +858,511 @@
                 <p class="empty-text">Все альбомы, треки и плейлисты — и всё, что появится в библиотеке потом</p>
               </div>
             </div>
-            <aside class="device-side">
-              <p id="device-warn" class="device-warn" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-alert"/></svg><span></span></p>
+
+            <aside class="device-side itunes-capacity">
+              <div class="cap-title"><b class="pane-label">Ёмкость</b></div>
               <div class="device-space">
-                <h3 class="pane-label">Память устройства</h3>
-                <div class="space-bar" aria-hidden="true"><span class="space-taken"></span><span class="space-after"></span></div>
-                <ul class="space-legend">
-                  <li><i class="dot taken"></i><span>Занято</span><b id="space-taken-n"></b></li>
-                  <li id="space-added" hidden><i class="dot added"></i><span>Добавится</span><b id="space-added-n"></b></li>
-                  <li><i class="dot free"></i><span>Свободно</span><b id="space-free-n"></b></li>
+                <div class="space-bar capbar" aria-hidden="true"><span class="space-taken seg-audio"></span><span class="space-after seg-pl"></span></div>
+                <ul class="space-legend cap-legend">
+                  <li><i class="dot taken seg-audio"></i><span>Аудио</span><b id="space-taken-n"></b></li>
+                  <li id="space-added" hidden><i class="dot added seg-pl"></i><span>Добавится</span><b id="space-added-n"></b></li>
+                  <li><i class="dot free" style="background:#fff"></i><span>Свободно</span><b id="space-free-n"></b></li>
                 </ul>
               </div>
-              <!-- What a sync would do and how it goes -->
-              <div class="device-plan">
-                <p id="device-result" class="device-result" hidden></p>
-                <p id="device-preview" class="device-preview" aria-live="polite"></p>
-                <p id="device-notes" class="device-notes"></p>
-                <div id="device-progress" class="sync-progress" hidden><span></span></div>
-              </div>
-              <h3 class="pane-label">Как записать</h3>
-              <div class="setting toggle device-transcode">
-                <div class="setting-label">
-                  <p id="device-transcode-label">Пережимать в MP3</p>
-                  <p class="setting-desc" id="device-transcode-desc"></p>
-                </div>
-                <button type="button" id="device-transcode" class="switch" role="switch" aria-checked="false" aria-labelledby="device-transcode-label"></button>
-                <select id="device-bitrate" class="select" aria-label="Битрейт MP3">
-                  <option value="128">128 кбит/с</option>
-                  <option value="192">192 кбит/с</option>
-                  <option value="256">256 кбит/с</option>
-                  <option value="320">320 кбит/с</option>
-                </select>
+              <div>
+                <button type="button" class="btn primary aqua" id="device-sync" hidden><span>Синхронизировать</span></button>
               </div>
             </aside>
           </div>
 
-          <!-- Phones over Wi-Fi: the library as a Subsonic server that phone players play and download from -->
-          <div id="wifi-page" class="sync-pane" hidden>
-            <div class="device-main">
-              <div class="wifi-rows">
-                <div class="setting toggle">
-                  <div class="setting-label">
-                    <p id="wifi-on-label">Открыть библиотеку по Wi-Fi</p>
-                    <p class="setting-desc">Пока включено и Sonicache открыт, телефоны в этой сети могут слушать библиотеку с логином и паролем ниже</p>
+          <div id="wifi-page" class="sync-pane itunes-devbody" hidden>
+            <div class="itunes-box device-main">
+              <h3>Телефон по Wi-Fi (Subsonic)</h3>
+              <div class="box-in">
+                <div class="wifi-rows">
+                  <div class="setting toggle">
+                    <div class="setting-label">
+                      <p id="wifi-on-label">Открыть библиотеку по Wi-Fi</p>
+                      <p class="setting-desc">Пока включено и Sonicache открыт, телефоны в этой сети могут слушать библиотеку с логином и паролем ниже</p>
+                    </div>
+                    <button type="button" id="wifi-on" class="switch" role="switch" aria-checked="false" aria-labelledby="wifi-on-label"></button>
                   </div>
-                  <button type="button" id="wifi-on" class="switch" role="switch" aria-checked="false" aria-labelledby="wifi-on-label"></button>
+                  <div class="setting wifi-row">
+                    <div class="setting-label"><p>Адрес сервера</p><p class="wifi-value" id="wifi-address"></p></div>
+                    <button type="button" class="tool-btn" data-wifi-copy="address">Скопировать</button>
+                  </div>
+                  <div class="setting wifi-row">
+                    <div class="setting-label"><p>Логин</p><p class="wifi-value" id="wifi-user"></p></div>
+                    <button type="button" class="tool-btn" data-wifi-copy="user">Скопировать</button>
+                  </div>
+                  <div class="setting wifi-row">
+                    <div class="setting-label"><p>Пароль</p><p class="wifi-value" id="wifi-password"></p></div>
+                    <button type="button" class="tool-btn" id="wifi-new">Новый пароль</button>
+                    <button type="button" class="tool-btn" data-wifi-copy="password">Скопировать</button>
+                  </div>
                 </div>
-                <div class="setting wifi-row">
-                  <div class="setting-label"><p>Адрес сервера</p><p class="wifi-value" id="wifi-address"></p></div>
-                  <button type="button" class="tool-btn" data-wifi-copy="address">Скопировать</button>
-                </div>
-                <div class="setting wifi-row">
-                  <div class="setting-label"><p>Логин</p><p class="wifi-value" id="wifi-user"></p></div>
-                  <button type="button" class="tool-btn" data-wifi-copy="user">Скопировать</button>
-                </div>
-                <div class="setting wifi-row">
-                  <div class="setting-label"><p>Пароль</p><p class="wifi-value" id="wifi-password"></p></div>
-                  <button type="button" class="tool-btn" id="wifi-new">Новый пароль</button>
-                  <button type="button" class="tool-btn" data-wifi-copy="password">Скопировать</button>
-                </div>
+                <p id="wifi-error" class="device-preview wifi-error" hidden></p>
+                <h3 class="pane-label wifi-how">Как подключить телефон</h3>
+                <ol class="wifi-steps">
+                  <li>Поставьте на телефон плеер, который умеет Subsonic: на iPhone — Amperfy (бесплатно), на Android — Ultrasonic (бесплатно) или Symfonium.</li>
+                  <li>Добавьте в нём сервер Subsonic с адресом, логином и паролем отсюда.</li>
+                  <li>Альбомы и плейлисты, которые нужны без сети, скачайте в самом плеере.</li>
+                </ol>
+                <p class="setting-desc wifi-note">Телефон и компьютер должны быть в одной сети Wi-Fi, а Sonicache — открыт: его можно свернуть в область уведомлений. Если Windows спросит про брандмауэр, разрешите доступ в частных сетях.</p>
               </div>
-              <p id="wifi-error" class="device-preview wifi-error" hidden></p>
-              <!-- How to connect follows the rows, the three steps side by side: in a column of its own beside them
-                   it left the rows' side half empty -->
-              <h3 class="pane-label wifi-how">Как подключить телефон</h3>
-              <ol class="wifi-steps">
-                <li>Поставьте на телефон плеер, который умеет Subsonic: на iPhone — Amperfy (бесплатно), на Android — Ultrasonic (бесплатно) или Symfonium.</li>
-                <li>Добавьте в нём сервер Subsonic с адресом, логином и паролем отсюда.</li>
-                <li>Альбомы и плейлисты, которые нужны без сети, скачайте в самом плеере.</li>
-              </ol>
-              <p class="setting-desc wifi-note">Телефон и компьютер должны быть в одной сети Wi-Fi, а Sonicache — открыт: его можно свернуть в область уведомлений. Если Windows спросит про брандмауэр, разрешите доступ в частных сетях.</p>
             </div>
           </div>
         </div>
       </section>
 
+      <!-- ======= НАСТРОЙКИ (в духе окна настроек iTunes / OS X) ======= -->
       <section id="view-settings" class="view" aria-label="Настройки" hidden>
-        <!-- The subjects take the column at the side over in a wide window (the script moves them there, under the
-             way back); in a narrower one they are a strip under the bar. The bar with the name, and under it the
-             settings as rows between lines, a heading per subject -->
-        <nav class="settings-nav" id="settings-nav" aria-label="Разделы настроек">
-          <a href="#set-look">Внешний вид</a>
-          <a href="#set-save">Куда сохранять</a>
-          <a href="#set-sound">Звук и тексты</a>
-          <a href="#set-library">Библиотека</a>
-          <a href="#set-player">Плеер</a>
-          <a href="#set-watch">Слежение и фон</a>
-          <a href="#set-profiles">Профили</a>
-          <a href="#set-advanced">Продвинутые</a>
-          <a href="#set-about">О программе</a>
-        </nav>
-        <div class="library-head settings-head">
-          <div class="library-what">
-            <h1 class="settings-title">Настройки</h1>
-            <span class="library-summary">Всё сохраняется сразу, отдельная кнопка не нужна</span>
+        <div class="itunes-prefs-window">
+          <div class="library-head settings-head itunes-prefs-titlebar">
+            <div class="library-what">
+              <h1 class="settings-title">Настройки</h1>
+              <span class="library-summary">Всё сохраняется сразу, отдельная кнопка не нужна</span>
+            </div>
+            <button type="button" class="prefs-close-dot" onclick="document.querySelector('#settings-back').click()" title="Закрыть настройки" aria-label="Закрыть настройки"></button>
           </div>
-        </div>
-        <div class="list-scroll" id="settings-scroll">
-          <div class="settings">
-            <!-- A new version comes first: it is the one thing here that asks for a click -->
-            <div class="settings-update" id="update" hidden>
-              <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span>
-              <div class="setting-label">
-                <p id="update-title"></p>
-                <p class="setting-desc" id="update-desc">Программа скачает установщик с GitHub и сверит его хеш. Потом она закроется, обновится и откроется снова</p>
+          <nav class="settings-nav itunes-ptools" id="settings-nav" aria-label="Разделы настроек">
+            <a href="#set-look"><svg class="c-grey" aria-hidden="true"><use href="#it-gear"/></svg><span>Внешний вид</span></a>
+            <a href="#set-save"><svg class="c-green" aria-hidden="true"><use href="#it-dl"/></svg><span>Куда сохранять</span></a>
+            <a href="#set-sound"><svg class="c-blue" aria-hidden="true"><use href="#it-note"/></svg><span>Звук и тексты</span></a>
+            <a href="#set-library"><svg class="c-orange" aria-hidden="true"><use href="#it-folder"/></svg><span>Библиотека</span></a>
+            <a href="#set-player"><svg class="c-blue" aria-hidden="true"><use href="#it-play"/></svg><span>Плеер</span></a>
+            <a href="#set-watch"><svg class="c-purple" aria-hidden="true"><use href="#it-ipod"/></svg><span>Слежение и фон</span></a>
+            <a href="#set-profiles"><svg class="c-red" aria-hidden="true"><use href="#it-tag"/></svg><span>Профили</span></a>
+            <a href="#set-advanced"><svg class="c-blue" aria-hidden="true"><use href="#it-globe"/></svg><span>Продвинутые</span></a>
+            <a href="#set-about"><svg class="c-orange" aria-hidden="true"><use href="#it-eq"/></svg><span>О программе</span></a>
+          </nav>
+          <div class="list-scroll" id="settings-scroll">
+            <div class="settings">
+              <div class="settings-update" id="update" hidden>
+                <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span>
+                <div class="setting-label">
+                  <p id="update-title"></p>
+                  <p class="setting-desc" id="update-desc">Программа скачает установщик с GitHub и сверит его хеш. Потом она закроется, обновится и откроется снова</p>
+                </div>
+                <div class="update-actions">
+                  <button type="button" id="update-open" class="tool-btn">Страница релиза</button>
+                  <button type="button" id="update-install" class="btn primary aqua">
+                    <span id="update-install-label">Обновить программу</span>
+                  </button>
+                </div>
               </div>
-              <div class="update-actions">
-                <button type="button" id="update-open" class="tool-btn">Страница релиза</button>
-                <button type="button" id="update-install" class="btn primary">
-                  <span
-                    id="update-install-label">Обновить программу</span>
-                </button>
+
+              <div class="settings-cards">
+                <section class="settings-card" id="set-look" aria-labelledby="set-look-title">
+                  <div class="card-head">
+                    <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></span>
+                    <div><h2 id="set-look-title">Внешний вид</h2><p>Как выглядит окно</p></div>
+                  </div>
+                  <div class="setting-group">
+                    <div class="setting stacked">
+                      <span class="setting-label" id="theme-label">Тема</span>
+                      <div id="theme" class="theme-choices" role="radiogroup" aria-labelledby="theme-label">
+                        <button type="button" role="radio" class="theme-choice" data-theme-choice="light">
+                          <span class="theme-preview light" aria-hidden="true"><i></i><b></b><b></b></span>
+                          <span class="theme-name">Светлая</span>
+                        </button>
+                        <button type="button" role="radio" class="theme-choice" data-theme-choice="dark">
+                          <span class="theme-preview dark" aria-hidden="true"><i></i><b></b><b></b></span>
+                          <span class="theme-name">Тёмная</span>
+                        </button>
+                        <button type="button" role="radio" class="theme-choice" data-theme-choice="system">
+                          <span class="theme-preview system" aria-hidden="true"><span class="half light"><i></i><b></b><b></b></span><span class="half dark"><i></i><b></b><b></b></span></span>
+                          <span class="theme-name">Как в системе</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="setting stacked">
+                      <div class="setting-label">
+                        <p id="font-label">Шрифт названий</p>
+                        <p class="setting-desc">Им набраны заголовки, названия альбомов и вкладки. Мелкий текст остаётся системным, чтобы легко читался</p>
+                      </div>
+                      <div id="font" class="theme-choices" role="radiogroup" aria-labelledby="font-label">
+                        <button type="button" role="radio" class="theme-choice" data-font-choice="onest">
+                          <span class="font-preview" aria-hidden="true"><b>Джан</b><small>Жарок · 2017</small></span>
+                          <span class="theme-name">Onest</span>
+                        </button>
+                        <button type="button" role="radio" class="theme-choice" data-font-choice="source-serif">
+                          <span class="font-preview" aria-hidden="true"><b>Джан</b><small>Жарок · 2017</small></span>
+                          <span class="theme-name">Source Serif</span>
+                        </button>
+                        <button type="button" role="radio" class="theme-choice" data-font-choice="comic">
+                          <span class="font-preview" aria-hidden="true"><b>Джан</b><small>Жарок · 2017</small></span>
+                          <span class="theme-name">Comic Sans</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="setting stacked">
+                      <div class="setting-label">
+                        <p id="art-label">Картинки на пустых экранах</p>
+                        <p class="setting-desc">Что показывать, пока список пуст</p>
+                      </div>
+                      <div id="art" class="theme-choices" role="radiogroup" aria-labelledby="art-label">
+                        <button type="button" role="radio" class="theme-choice" data-art-choice="none">
+                          <span class="art-preview art-words" aria-hidden="true"><b>Музыки пока нет</b><i></i><i></i></span>
+                          <span class="theme-name">Только текст</span>
+                        </button>
+                        <button type="button" role="radio" class="theme-choice" data-art-choice="crayon">
+                          <span class="art-preview art-crayon" aria-hidden="true"></span>
+                          <span class="theme-name">Рисунок мелком</span>
+                        </button>
+                        <button type="button" role="radio" class="theme-choice" data-art-choice="ascii">
+                          <span class="art-preview" data-scene="turntable" aria-hidden="true"><span class="ascii"></span></span>
+                          <span class="theme-name">ASCII-арт</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="setting">
+                      <span class="setting-label" id="language-label">Язык</span>
+                      <div id="language" class="segmented" role="radiogroup" aria-labelledby="language-label">
+                        <button type="button" role="radio" data-language="ru">Русский</button>
+                        <button type="button" role="radio" data-language="en">English</button>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card" id="set-save" aria-labelledby="set-save-title">
+                  <div class="card-head">
+                    <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg></span>
+                    <div><h2 id="set-save-title">Куда сохранять</h2><p>Папка для музыки и то, как в ней называются альбомы и треки</p></div>
+                  </div>
+                  <div class="setting-group">
+                    <div class="setting">
+                      <div class="setting-label">
+                        <p>Папка для музыки</p>
+                        <p class="setting-desc setting-path" id="music-folder"></p>
+                      </div>
+                      <div class="btn-group">
+                        <button type="button" id="music-folder-itunes" class="tool-btn" hidden title="Загружать напрямую в медиатеку iTunes">
+                          <span>В iTunes</span>
+                        </button>
+                        <button type="button" id="music-folder-change" class="tool-btn">
+                          <span>Изменить…</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="setting">
+                      <div class="setting-label">
+                        <p><label for="folder-layout">Папки альбомов</label></p>
+                        <p class="setting-desc">Как называть папку альбома внутри папки для музыки</p>
+                      </div>
+                      <select id="folder-layout" class="select">
+                        <option value="flat">Исполнитель - Альбом (Год)</option>
+                        <option value="nested">Исполнитель → Альбом (Год)</option>
+                        <option value="album">Альбом (Год)</option>
+                      </select>
+                    </div>
+                    <div class="setting">
+                      <div class="setting-label">
+                        <p><label for="track-name">Имена файлов</label></p>
+                        <p class="setting-desc">Номер и название есть в имени всегда. Варианты отличаются тем, когда в него попадает исполнитель</p>
+                      </div>
+                      <select id="track-name" class="select">
+                        <option value="auto">01. Название (исполнитель только у гостей)</option>
+                        <option value="artist">01. Исполнитель - Название</option>
+                        <option value="title">01. Название</option>
+                      </select>
+                    </div>
+                    <div class="naming-preview">
+                      <span class="naming-label">Так будет выглядеть альбом:</span>
+                      <code id="naming-preview"></code>
+                    </div>
+                    <div class="setting toggle" id="itunes-sync-setting" hidden>
+                      <div class="setting-label">
+                        <p id="itunes-sync-label">Дублировать в iTunes</p>
+                        <p class="setting-desc">Сохранять треки в папку для музыки и отправлять копию в медиатеку iTunes</p>
+                      </div>
+                      <button type="button" id="itunes-sync" class="switch" role="switch" aria-checked="false" aria-labelledby="itunes-sync-label"></button>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card" id="set-sound" aria-labelledby="set-sound-title">
+                  <div class="card-head">
+                    <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg></span>
+                    <div><h2 id="set-sound-title">Звук и тексты</h2><p>Что дописывается к каждому скачанному треку</p></div>
+                  </div>
+                  <div class="setting-group">
+                    <div class="setting toggle">
+                      <div class="setting-label">
+                        <p id="lyrics-label">Тексты песен</p>
+                        <p class="setting-desc">Тексты берутся из LRCLIB. Обычный записывается в теги, его покажут плеер и телефон. Синхронный сохраняется в файл .lrc рядом с треком, и плееры прокручивают его вместе с песней</p>
+                      </div>
+                      <button type="button" id="lyrics" class="switch" role="switch" aria-checked="false" aria-labelledby="lyrics-label"></button>
+                    </div>
+                    <div class="setting toggle">
+                      <div class="setting-label">
+                        <p id="replaygain-label">Выравнивание громкости</p>
+                        <p class="setting-desc">Записывает теги ReplayGain, по которым плеер делает треки одинаково громкими. Сам звук не меняется. Такие теги читают foobar2000, MusicBee, AIMP и VLC</p>
+                      </div>
+                      <button type="button" id="replaygain" class="switch" role="switch" aria-checked="false" aria-labelledby="replaygain-label"></button>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card" id="set-library" aria-labelledby="set-library-title">
+                  <div class="card-head">
+                    <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg></span>
+                    <div><h2 id="set-library-title">Библиотека</h2><p>Где ещё лежит ваша музыка</p></div>
+                  </div>
+                  <div class="setting-group" id="library-folders-group">
+                    <div class="setting" id="library-folders-head">
+                      <div class="setting-label">
+                        <p>Другие папки с музыкой</p>
+                        <p class="setting-desc">Библиотека покажет музыку и из этих папок. Файлы остаются там, где лежат</p>
+                      </div>
+                      <button type="button" id="library-folder-add" class="tool-btn">
+                        <span>Добавить папку…</span>
+                      </button>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card" id="set-player" aria-labelledby="set-player-title">
+                  <div class="card-head">
+                    <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-headphones"/></svg></span>
+                    <div><h2 id="set-player-title">Плеер</h2><p>Как звучит музыка и кто узнаёт, что вы слушаете</p></div>
+                  </div>
+                  <div class="setting-group">
+                    <div class="setting toggle">
+                      <div class="setting-label">
+                        <p id="gapless-label">Альбомы без пауз</p>
+                        <p class="setting-desc">Следующий трек альбома начинается ровно там, где кончился предыдущий. Концертные записи и альбомы, где песни перетекают одна в другую, звучат как на диске</p>
+                      </div>
+                      <button type="button" id="gapless" class="switch" role="switch" aria-checked="false" aria-labelledby="gapless-label"></button>
+                    </div>
+                    <div class="setting">
+                      <div class="setting-label">
+                        <p><label for="crossfade">Плавный переход</label></p>
+                        <p class="setting-desc">Конец трек затихает, пока начинается следующий. Альбом, который играет по порядку, идёт без перехода</p>
+                      </div>
+                      <div class="crossfade">
+                        <input type="range" id="crossfade" min="0" max="12" step="1" value="0" aria-describedby="crossfade-value">
+                        <output id="crossfade-value" for="crossfade"></output>
+                      </div>
+                    </div>
+                    <div class="setting">
+                      <div class="setting-label">
+                        <p>Эквалайзер</p>
+                        <p class="setting-desc" id="eq-state"></p>
+                      </div>
+                      <button type="button" id="eq-open" class="tool-btn"><span>Настроить…</span></button>
+                    </div>
+                  </div>
+                  <div class="setting-group">
+                    <div class="setting toggle">
+                      <div class="setting-label">
+                        <p id="discord-label">Показывать в Discord, что играет</p>
+                        <p class="setting-desc">В профиле появится «Слушает» с названием трека, исполнителем и обложкой альбома. На паузе статус пропадает. Нужен запущенный Discord на этом компьютере</p>
+                      </div>
+                      <button type="button" id="discord" class="switch" role="switch" aria-checked="false" aria-labelledby="discord-label"></button>
+                    </div>
+                    <div class="setting" id="lastfm-setting">
+                      <div class="setting-label">
+                        <p>Last.fm</p>
+                        <p class="setting-desc" id="lastfm-state"></p>
+                      </div>
+                      <button type="button" id="lastfm-connect" class="tool-btn"><span>Подключить</span></button>
+                    </div>
+                    <div class="setting" id="listenbrainz-setting">
+                      <div class="setting-label">
+                        <p>ListenBrainz</p>
+                        <p class="setting-desc" id="listenbrainz-state"></p>
+                      </div>
+                      <div class="field token-field" id="listenbrainz-field">
+                        <input id="listenbrainz-token" type="password" autocomplete="off" spellcheck="false" placeholder="Токен из настроек профиля" aria-label="Токен ListenBrainz">
+                      </div>
+                      <button type="button" id="listenbrainz-connect" class="tool-btn"><span>Подключить</span></button>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card" id="set-watch" aria-labelledby="set-watch-title">
+                  <div class="card-head">
+                    <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></span>
+                    <div><h2 id="set-watch-title">Слежение и фон</h2><p>Новые треки приходят сами, без вашего участия</p></div>
+                  </div>
+                  <div class="setting-group" id="watch-group">
+                    <div class="setting" id="watch-head">
+                      <div class="setting-label">
+                        <p>Плейлисты, альбомы и исполнители под наблюдением</p>
+                        <p class="setting-desc">Раз в 12 часов программа снова открывает ссылку и докачивает в ту же папку только новое. Чтобы следить за релизом, нажмите на глаз на его карточке загрузки. За исполнителем можно следить с его страницы в поиске</p>
+                      </div>
+                      <button type="button" id="watch-check" class="tool-btn">
+                        <span>Проверить сейчас</span>
+                      </button>
+                    </div>
+                    <p class="setting-empty" id="watch-empty">Пока ни за чем не следим</p>
+                  </div>
+                  <div class="setting-group">
+                    <div class="setting toggle" id="tray-setting">
+                      <div class="setting-label">
+                        <p id="tray-label">Работать в фоне после закрытия окна</p>
+                        <p class="setting-desc">Если идут загрузки или что-то под наблюдением, закрытое окно сворачивается в значок у часов. Загрузки доходят до конца, проверки идут по расписанию. Чтобы выйти, выберите «Выход» в меню значка</p>
+                      </div>
+                      <button type="button" id="tray" class="switch" role="switch" aria-checked="false" aria-labelledby="tray-label"></button>
+                    </div>
+                    <div class="setting toggle">
+                      <div class="setting-label">
+                        <p id="notify-label">Уведомления о завершении</p>
+                        <p class="setting-desc">Сообщает, что загрузки закончились, если окно свёрнуто, закрыто или спрятано под другими</p>
+                      </div>
+                      <button type="button" id="notify" class="switch" role="switch" aria-checked="false" aria-labelledby="notify-label"></button>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card" id="set-profiles" aria-labelledby="set-profiles-title">
+                  <div class="card-head">
+                    <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg></span>
+                    <div><h2 id="set-profiles-title">Профили</h2><p>Папка, формат и имена под одним названием, на один щелчок</p></div>
+                  </div>
+                  <div class="setting-group" id="profiles-group">
+                    <div class="setting" id="profile-add">
+                      <div class="setting-label">
+                        <p><label for="profile-new">Сохранить текущие настройки</label></p>
+                        <p class="setting-desc">Запоминает папку, формат и правила имён под одним названием. Вернуть их можно одним нажатием в панели загрузки</p>
+                      </div>
+                      <div class="field profile-field">
+                        <input id="profile-new" type="text" autocomplete="off" maxlength="40"
+                               placeholder="Например: на диск D, mp3" aria-label="Название профиля">
+                      </div>
+                      <button type="button" id="profile-save" class="tool-btn">Сохранить</button>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card" id="set-advanced" aria-labelledby="set-advanced-title">
+                  <div class="card-head">
+                    <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></span>
+                    <div><h2 id="set-advanced-title">Продвинутые</h2><p>Скорость, сеть и журнал: трогать, когда что-то не работает</p></div>
+                  </div>
+                  <div class="setting-group">
+                    <div class="setting">
+                      <div class="setting-label">
+                        <p id="threads-label">Треков одновременно</p>
+                        <p class="setting-desc">Чем больше, тем быстрее, но YouTube может начать ограничивать скорость</p>
+                      </div>
+                      <div class="stepper" role="group" aria-labelledby="threads-label">
+                        <button type="button" data-step="-1" aria-label="Меньше">−</button>
+                        <output id="threads" aria-live="polite">3</output>
+                        <button type="button" data-step="1" aria-label="Больше">+</button>
+                      </div>
+                    </div>
+                    <div class="setting">
+                      <div class="setting-label">
+                        <p><label for="rate">Ограничение скорости</label></p>
+                        <p class="setting-desc">Чтобы загрузка не занимала весь канал</p>
+                      </div>
+                      <select id="rate" class="select">
+                        <option value="0">Без ограничения</option>
+                        <option value="512000">500 КБ/с</option>
+                        <option value="1048576">1 МБ/с</option>
+                        <option value="2097152">2 МБ/с</option>
+                        <option value="5242880">5 МБ/с</option>
+                        <option value="10485760">10 МБ/с</option>
+                      </select>
+                    </div>
+                    <div class="setting">
+                      <div class="setting-label">
+                        <p>Доступ к сервисам</p>
+                        <p class="setting-desc" id="network-desc">Проверяет, открываются ли из этой сети Spotify, YouTube и SoundCloud и есть ли на компьютере прокси VPN-клиента</p>
+                        <ul class="net-list" id="network-list"></ul>
+                      </div>
+                      <button type="button" id="network-check" class="tool-btn">Проверить</button>
+                    </div>
+                    <div class="setting">
+                      <div class="setting-label">
+                        <p><label for="proxy">Прокси</label></p>
+                        <p class="setting-desc">Через него идут поиск и загрузка. Например: <code>http://127.0.0.1:1080</code>
+                          или <code>socks5://127.0.0.1:1080</code>. Если поле пустое, работают настройки системы</p>
+                      </div>
+                      <div class="field proxy-field">
+                        <input id="proxy" type="text" autocomplete="off" spellcheck="false"
+                               placeholder="http://127.0.0.1:1080" aria-label="Прокси">
+                      </div>
+                    </div>
+                    <div class="setting toggle">
+                      <div class="setting-label">
+                        <p id="relay-label">Зеркало Spotify</p>
+                        <p class="setting-desc">Помогает открыть релизы, которые Spotify не показывает в вашей стране. Запрос к Spotify отправляется с сервера во Франкфурте</p>
+                      </div>
+                      <button type="button" id="relay" class="switch" role="switch" aria-checked="false" aria-labelledby="relay-label"></button>
+                    </div>
+                    <div class="setting">
+                      <div class="setting-label">
+                        <p><label for="cookies">Cookies из браузера</label></p>
+                        <p class="setting-desc">Нужны для треков с возрастным ограничением: YouTube отдаёт их только после входа в аккаунт. Пока идёт загрузка, браузер лучше закрыть</p>
+                      </div>
+                      <select id="cookies" class="select">
+                        <option value="">Не использовать</option>
+                        <option value="firefox">Firefox</option>
+                        <option value="chrome">Chrome</option>
+                        <option value="edge">Edge</option>
+                        <option value="brave">Brave</option>
+                        <option value="chromium">Chromium</option>
+                        <option value="opera">Opera</option>
+                        <option value="vivaldi">Vivaldi</option>
+                      </select>
+                    </div>
+                    <div class="setting">
+                      <svg id="env-icon" class="icon sm" aria-hidden="true"><use href="#i-check"/></svg>
+                      <div class="setting-label">
+                        <p id="env-title"></p>
+                        <ul id="env-list" class="setting-desc env-list"></ul>
+                      </div>
+                    </div>
+                    <div class="setting">
+                      <div class="setting-label">
+                        <p id="ytdlp-title">yt-dlp</p>
+                        <p class="setting-desc" id="ytdlp-desc">YouTube часто меняется. Если загрузки перестали работать, сначала обновите Sonicache</p>
+                      </div>
+                    </div>
+                    <div class="setting">
+                      <div class="setting-label">
+                        <p>Журнал работы</p>
+                        <p class="setting-desc" id="log-path">Здесь записаны подробности загрузок и ошибок. Журнал никуда не отправляется</p>
+                      </div>
+                      <div class="btn-group">
+                        <button type="button" id="log-open" class="tool-btn">Открыть</button>
+                        <button type="button" id="log-copy" class="tool-btn">Скопировать отчёт</button>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card" id="set-about" aria-labelledby="set-about-title">
+                  <div class="card-head">
+                    <span class="card-icon brand"><img src="art/logo.webp" alt=""></span>
+                    <div><h2 id="set-about-title">О программе</h2><p>Sonicache <span id="version"></span></p></div>
+                  </div>
+                  <div class="setting-group">
+                    <div class="setting">
+                      <div class="setting-label">
+                        <p class="setting-desc">Названия, обложки и номера треков программа берёт со страницы по ссылке. Звук берётся оттуда же, если он там в открытом доступе, а иначе с YouTube Music или SoundCloud</p>
+                      </div>
+                    </div>
+                  </div>
+                </section>
               </div>
             </div>
-
-            <div class="settings-cards">
-              <section class="settings-card" id="set-look" aria-labelledby="set-look-title">
-                <div class="card-head">
-                  <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></span>
-                  <div><h2 id="set-look-title">Внешний вид</h2><p>Как выглядит окно</p></div>
-                </div>
-                <div class="setting-group">
-                  <div class="setting stacked">
-                    <span class="setting-label" id="theme-label">Тема</span>
-                    <!-- In each row of cards the default comes first -->
-                    <div id="theme" class="theme-choices" role="radiogroup" aria-labelledby="theme-label">
-                      <button type="button" role="radio" class="theme-choice" data-theme-choice="light">
-                        <span class="theme-preview light" aria-hidden="true"><i></i><b></b><b></b></span>
-                        <span class="theme-name">Светлая</span>
-                      </button>
-                      <button type="button" role="radio" class="theme-choice" data-theme-choice="dark">
-                        <span class="theme-preview dark" aria-hidden="true"><i></i><b></b><b></b></span>
-                        <span class="theme-name">Тёмная</span>
-                      </button>
-                      <button type="button" role="radio" class="theme-choice" data-theme-choice="system">
-                        <span class="theme-preview system" aria-hidden="true"><span class="half light"><i></i><b></b><b></b></span><span class="half dark"><i></i><b></b><b></b></span></span>
-                        <span class="theme-name">Как в системе</span>
-                      </button>
-                    </div>
-                  </div>
-                  <!-- The faces and the pictures are chosen as the themes are, each by a sample of itself: a song's
-                       name in the face over its artist in the small text, which stays the system's; the drawing, the
-                       ASCII scene going round and an empty screen's words alone -->
-                  <div class="setting stacked">
-                    <div class="setting-label">
-                      <p id="font-label">Шрифт названий</p>
-                      <p class="setting-desc">Им набраны заголовки, названия альбомов и вкладки. Мелкий текст остаётся системным, чтобы легко читался</p>
-                    </div>
-                    <div id="font" class="theme-choices" role="radiogroup" aria-labelledby="font-label">
-                      <button type="button" role="radio" class="theme-choice" data-font-choice="onest">
-                        <span class="font-preview" aria-hidden="true"><b>Джан</b><small>Жарок · 2017</small></span>
-                        <span class="theme-name">Onest</span>
-                      </button>
-                      <button type="button" role="radio" class="theme-choice" data-font-choice="source-serif">
-                        <span class="font-preview" aria-hidden="true"><b>Джан</b><small>Жарок · 2017</small></span>
-                        <span class="theme-name">Source Serif</span>
-                      </button>
-                      <button type="button" role="radio" class="theme-choice" data-font-choice="comic">
-                        <span class="font-preview" aria-hidden="true"><b>Джан</b><small>Жарок · 2017</small></span>
-                        <span class="theme-name">Comic Sans</span>
-                      </button>
-                    </div>
-                  </div>
-                  <div class="setting stacked">
-                    <div class="setting-label">
-                      <p id="art-label">Картинки на пустых экранах</p>
-                      <p class="setting-desc">Что показывать, пока список пуст</p>
-                    </div>
-                    <div id="art" class="theme-choices" role="radiogroup" aria-labelledby="art-label">
-                      <button type="button" role="radio" class="theme-choice" data-art-choice="none">
-                        <span class="art-preview art-words" aria-hidden="true"><b>Музыки пока нет</b><i></i><i></i></span>
-                        <span class="theme-name">Только текст</span>
-                      </button>
-                      <button type="button" role="radio" class="theme-choice" data-art-choice="crayon">
-                        <span class="art-preview art-crayon" aria-hidden="true"></span>
-                        <span class="theme-name">Рисунок мелком</span>
-                      </button>
-                      <button type="button" role="radio" class="theme-choice" data-art-choice="ascii">
-                        <span class="art-preview" data-scene="turntable" aria-hidden="true"><span class="ascii"></span></span>
-                        <span class="theme-name">ASCII-арт</span>
-                      </button>
-                    </div>
-                  </div>
-                  <div class="setting">
-                    <span class="setting-label" id="language-label">Язык</span>
-                    <div id="language" class="segmented" role="radiogroup" aria-labelledby="language-label">
-                      <button type="button" role="radio" data-language="ru">Русский</button>
-                      <button type="button" role="radio" data-language="en">English</button>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              <section class="settings-card" id="set-save" aria-labelledby="set-save-title">
-                <div class="card-head">
-                  <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg></span>
-                  <div><h2 id="set-save-title">Куда сохранять</h2><p>Папка для музыки и то, как в ней называются альбомы и треки</p></div>
-                </div>
-                <div class="setting-group">
-                  <div class="setting">
-                    <div class="setting-label">
-                      <p>Папка для музыки</p>
-                      <p class="setting-desc setting-path" id="music-folder"></p>
-                    </div>
-                    <div class="btn-group">
-                      <button type="button" id="music-folder-itunes" class="tool-btn" hidden title="Загружать напрямую в медиатеку iTunes">
-                        <span>В iTunes</span>
-                      </button>
-                      <button type="button" id="music-folder-change" class="tool-btn">
-                        <span>Изменить…</span>
-                      </button>
-                    </div>
-                  </div>
-                  <div class="setting">
-                    <div class="setting-label">
-                      <p><label for="folder-layout">Папки альбомов</label></p>
-                      <p class="setting-desc">Как называть папку альбома внутри папки для музыки</p>
-                    </div>
-                    <select id="folder-layout" class="select">
-                      <option value="flat">Исполнитель - Альбом (Год)</option>
-                      <option value="nested">Исполнитель → Альбом (Год)</option>
-                      <option value="album">Альбом (Год)</option>
-                    </select>
-                  </div>
-                  <div class="setting">
-                    <div class="setting-label">
-                      <p><label for="track-name">Имена файлов</label></p>
-                      <p class="setting-desc">Номер и название есть в имени всегда. Варианты отличаются тем, когда в него попадает исполнитель</p>
-                    </div>
-                    <select id="track-name" class="select">
-                      <option value="auto">01. Название (исполнитель только у гостей)</option>
-                      <option value="artist">01. Исполнитель - Название</option>
-                      <option value="title">01. Название</option>
-                    </select>
-                  </div>
-                  <div class="naming-preview">
-                    <span class="naming-label">Так будет выглядеть альбом:</span>
-                    <code id="naming-preview"></code>
-                  </div>
-                  <div class="setting toggle" id="itunes-sync-setting" hidden>
-                    <div class="setting-label">
-                      <p id="itunes-sync-label">Дублировать в iTunes</p>
-                      <p class="setting-desc">Сохранять треки в папку для музыки и отправлять копию в медиатеку iTunes</p>
-                    </div>
-                    <button type="button" id="itunes-sync" class="switch" role="switch" aria-checked="false" aria-labelledby="itunes-sync-label"></button>
-                  </div>
-                </div>
-              </section>
-
-              <section class="settings-card" id="set-sound" aria-labelledby="set-sound-title">
-                <div class="card-head">
-                  <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg></span>
-                  <div><h2 id="set-sound-title">Звук и тексты</h2><p>Что дописывается к каждому скачанному треку</p></div>
-                </div>
-                <div class="setting-group">
-                  <div class="setting toggle">
-                    <div class="setting-label">
-                      <p id="lyrics-label">Тексты песен</p>
-                      <p class="setting-desc">Тексты берутся из LRCLIB. Обычный записывается в теги, его покажут плеер и телефон. Синхронный сохраняется в файл .lrc рядом с треком, и плееры прокручивают его вместе с песней</p>
-                    </div>
-                    <button type="button" id="lyrics" class="switch" role="switch" aria-checked="false" aria-labelledby="lyrics-label"></button>
-                  </div>
-                  <div class="setting toggle">
-                    <div class="setting-label">
-                      <p id="replaygain-label">Выравнивание громкости</p>
-                      <p class="setting-desc">Записывает теги ReplayGain, по которым плеер делает треки одинаково громкими. Сам звук не меняется. Такие теги читают foobar2000, MusicBee, AIMP и VLC</p>
-                    </div>
-                    <button type="button" id="replaygain" class="switch" role="switch" aria-checked="false" aria-labelledby="replaygain-label"></button>
-                  </div>
-                </div>
-              </section>
-
-              <section class="settings-card" id="set-library" aria-labelledby="set-library-title">
-                <div class="card-head">
-                  <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg></span>
-                  <div><h2 id="set-library-title">Библиотека</h2><p>Где ещё лежит ваша музыка</p></div>
-                </div>
-                <div class="setting-group" id="library-folders-group">
-                  <div class="setting" id="library-folders-head">
-                    <div class="setting-label">
-                      <p>Другие папки с музыкой</p>
-                      <p class="setting-desc">Библиотека покажет музыку и из этих папок. Файлы остаются там, где лежат</p>
-                    </div>
-                    <button type="button" id="library-folder-add" class="tool-btn">
-                      <span>Добавить папку…</span>
-                    </button>
-                  </div>
-                </div>
-              </section>
-
-              <section class="settings-card" id="set-player" aria-labelledby="set-player-title">
-                <div class="card-head">
-                  <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-headphones"/></svg></span>
-                  <div><h2 id="set-player-title">Плеер</h2><p>Как звучит музыка и кто узнаёт, что вы слушаете</p></div>
-                </div>
-                <div class="setting-group">
-                  <div class="setting toggle">
-                    <div class="setting-label">
-                      <p id="gapless-label">Альбомы без пауз</p>
-                      <p class="setting-desc">Следующий трек альбома начинается ровно там, где кончился предыдущий. Концертные записи и альбомы, где песни перетекают одна в другую, звучат как на диске</p>
-                    </div>
-                    <button type="button" id="gapless" class="switch" role="switch" aria-checked="false" aria-labelledby="gapless-label"></button>
-                  </div>
-                  <div class="setting">
-                    <div class="setting-label">
-                      <p><label for="crossfade">Плавный переход</label></p>
-                      <p class="setting-desc">Конец трека затихает, пока начинается следующий. Альбом, который играет по порядку, идёт без перехода</p>
-                    </div>
-                    <div class="crossfade">
-                      <input type="range" id="crossfade" min="0" max="12" step="1" value="0" aria-describedby="crossfade-value">
-                      <output id="crossfade-value" for="crossfade"></output>
-                    </div>
-                  </div>
-                  <div class="setting">
-                    <div class="setting-label">
-                      <p>Эквалайзер</p>
-                      <p class="setting-desc" id="eq-state"></p>
-                    </div>
-                    <button type="button" id="eq-open" class="tool-btn"><span>Настроить…</span></button>
-                  </div>
-                </div>
-                <div class="setting-group">
-                  <div class="setting toggle">
-                    <div class="setting-label">
-                      <p id="discord-label">Показывать в Discord, что играет</p>
-                      <p class="setting-desc">В профиле появится «Слушает» с названием трека, исполнителем и обложкой альбома. На паузе статус пропадает. Нужен запущенный Discord на этом компьютере</p>
-                    </div>
-                    <button type="button" id="discord" class="switch" role="switch" aria-checked="false" aria-labelledby="discord-label"></button>
-                  </div>
-                  <div class="setting" id="lastfm-setting">
-                    <div class="setting-label">
-                      <p>Last.fm</p>
-                      <p class="setting-desc" id="lastfm-state"></p>
-                    </div>
-                    <button type="button" id="lastfm-connect" class="tool-btn"><span>Подключить</span></button>
-                  </div>
-                  <div class="setting" id="listenbrainz-setting">
-                    <div class="setting-label">
-                      <p>ListenBrainz</p>
-                      <p class="setting-desc" id="listenbrainz-state"></p>
-                    </div>
-                    <div class="field token-field" id="listenbrainz-field">
-                      <input id="listenbrainz-token" type="password" autocomplete="off" spellcheck="false" placeholder="Токен из настроек профиля" aria-label="Токен ListenBrainz">
-                    </div>
-                    <button type="button" id="listenbrainz-connect" class="tool-btn"><span>Подключить</span></button>
-                  </div>
-                </div>
-              </section>
-
-              <section class="settings-card" id="set-watch" aria-labelledby="set-watch-title">
-                <div class="card-head">
-                  <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></span>
-                  <div><h2 id="set-watch-title">Слежение и фон</h2><p>Новые треки приходят сами, без вашего участия</p></div>
-                </div>
-                <div class="setting-group" id="watch-group">
-                  <div class="setting" id="watch-head">
-                    <div class="setting-label">
-                      <p>Плейлисты, альбомы и исполнители под наблюдением</p>
-                      <p class="setting-desc">Раз в 12 часов программа снова открывает ссылку и докачивает в ту же папку только новое. Чтобы следить за релизом, нажмите на глаз на его карточке загрузки. За исполнителем можно следить с его страницы в поиске</p>
-                    </div>
-                    <button type="button" id="watch-check" class="tool-btn">
-                      <span>Проверить сейчас</span>
-                    </button>
-                  </div>
-                  <p class="setting-empty" id="watch-empty">Пока ни за чем не следим</p>
-                </div>
-                <div class="setting-group">
-                  <div class="setting toggle" id="tray-setting">
-                    <div class="setting-label">
-                      <p id="tray-label">Работать в фоне после закрытия окна</p>
-                      <p class="setting-desc">Если идут загрузки или что-то под наблюдением, закрытое окно сворачивается в значок у часов. Загрузки доходят до конца, проверки идут по расписанию. Чтобы выйти, выберите «Выход» в меню значка</p>
-                    </div>
-                    <button type="button" id="tray" class="switch" role="switch" aria-checked="false" aria-labelledby="tray-label"></button>
-                  </div>
-                  <div class="setting toggle">
-                    <div class="setting-label">
-                      <p id="notify-label">Уведомления о завершении</p>
-                      <p class="setting-desc">Сообщает, что загрузки закончились, если окно свёрнуто, закрыто или спрятано под другими</p>
-                    </div>
-                    <button type="button" id="notify" class="switch" role="switch" aria-checked="false" aria-labelledby="notify-label"></button>
-                  </div>
-                </div>
-              </section>
-
-              <section class="settings-card" id="set-profiles" aria-labelledby="set-profiles-title">
-                <div class="card-head">
-                  <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg></span>
-                  <div><h2 id="set-profiles-title">Профили</h2><p>Папка, формат и имена под одним названием, на один щелчок</p></div>
-                </div>
-                <div class="setting-group" id="profiles-group">
-                  <div class="setting" id="profile-add">
-                    <div class="setting-label">
-                      <p><label for="profile-new">Сохранить текущие настройки</label></p>
-                      <p class="setting-desc">Запоминает папку, формат и правила имён под одним названием. Вернуть их можно одним нажатием в панели загрузки</p>
-                    </div>
-                    <div class="field profile-field">
-                      <input id="profile-new" type="text" autocomplete="off" maxlength="40"
-                             placeholder="Например: на диск D, mp3" aria-label="Название профиля">
-                    </div>
-                    <button type="button" id="profile-save" class="tool-btn">Сохранить</button>
-                  </div>
-                </div>
-              </section>
-
-              <section class="settings-card" id="set-advanced" aria-labelledby="set-advanced-title">
-                <div class="card-head">
-                  <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></span>
-                  <div><h2 id="set-advanced-title">Продвинутые</h2><p>Скорость, сеть и журнал: трогать, когда что-то не работает</p></div>
-                </div>
-                <div class="setting-group">
-                  <div class="setting">
-                    <div class="setting-label">
-                      <p id="threads-label">Треков одновременно</p>
-                      <p class="setting-desc">Чем больше, тем быстрее, но YouTube может начать ограничивать скорость</p>
-                    </div>
-                    <div class="stepper" role="group" aria-labelledby="threads-label">
-                      <button type="button" data-step="-1" aria-label="Меньше">−</button>
-                      <output id="threads" aria-live="polite">3</output>
-                      <button type="button" data-step="1" aria-label="Больше">+</button>
-                    </div>
-                  </div>
-                  <div class="setting">
-                    <div class="setting-label">
-                      <p><label for="rate">Ограничение скорости</label></p>
-                      <p class="setting-desc">Чтобы загрузка не занимала весь канал</p>
-                    </div>
-                    <select id="rate" class="select">
-                      <option value="0">Без ограничения</option>
-                      <option value="512000">500 КБ/с</option>
-                      <option value="1048576">1 МБ/с</option>
-                      <option value="2097152">2 МБ/с</option>
-                      <option value="5242880">5 МБ/с</option>
-                      <option value="10485760">10 МБ/с</option>
-                    </select>
-                  </div>
-                  <div class="setting">
-                    <div class="setting-label">
-                      <p>Доступ к сервисам</p>
-                      <p class="setting-desc" id="network-desc">Проверяет, открываются ли из этой сети Spotify, YouTube и SoundCloud и есть ли на компьютере прокси VPN-клиента</p>
-                      <ul class="net-list" id="network-list"></ul>
-                    </div>
-                    <button type="button" id="network-check" class="tool-btn">Проверить</button>
-                  </div>
-                  <div class="setting">
-                    <div class="setting-label">
-                      <p><label for="proxy">Прокси</label></p>
-                      <p class="setting-desc">Через него идут поиск и загрузка. Например: <code>http://127.0.0.1:1080</code>
-                        или <code>socks5://127.0.0.1:1080</code>. Если поле пустое, работают настройки системы</p>
-                    </div>
-                    <div class="field proxy-field">
-                      <input id="proxy" type="text" autocomplete="off" spellcheck="false"
-                             placeholder="http://127.0.0.1:1080" aria-label="Прокси">
-                    </div>
-                  </div>
-                  <div class="setting toggle">
-                    <div class="setting-label">
-                      <p id="relay-label">Зеркало Spotify</p>
-                      <p class="setting-desc">Помогает открыть релизы, которые Spotify не показывает в вашей стране. Запрос к Spotify отправляется с сервера во Франкфурте</p>
-                    </div>
-                    <button type="button" id="relay" class="switch" role="switch" aria-checked="false" aria-labelledby="relay-label"></button>
-                  </div>
-                  <div class="setting">
-                    <div class="setting-label">
-                      <p><label for="cookies">Cookies из браузера</label></p>
-                      <p class="setting-desc">Нужны для треков с возрастным ограничением: YouTube отдаёт их только после входа в аккаунт. Пока идёт загрузка, браузер лучше закрыть</p>
-                    </div>
-                    <select id="cookies" class="select">
-                      <option value="">Не использовать</option>
-                      <option value="firefox">Firefox</option>
-                      <option value="chrome">Chrome</option>
-                      <option value="edge">Edge</option>
-                      <option value="brave">Brave</option>
-                      <option value="chromium">Chromium</option>
-                      <option value="opera">Opera</option>
-                      <option value="vivaldi">Vivaldi</option>
-                    </select>
-                  </div>
-                  <div class="setting">
-                    <svg id="env-icon" class="icon sm" aria-hidden="true"><use href="#i-check"/></svg>
-                    <div class="setting-label">
-                      <p id="env-title"></p>
-                      <ul id="env-list" class="setting-desc env-list"></ul>
-                    </div>
-                  </div>
-                  <div class="setting">
-                    <div class="setting-label">
-                      <p id="ytdlp-title">yt-dlp</p>
-                      <p class="setting-desc" id="ytdlp-desc">YouTube часто меняется. Если загрузки перестали работать, сначала обновите Sonicache</p>
-                    </div>
-                  </div>
-                  <div class="setting">
-                    <div class="setting-label">
-                      <p>Журнал работы</p>
-                      <p class="setting-desc" id="log-path">Здесь записаны подробности загрузок и ошибок. Журнал никуда не отправляется</p>
-                    </div>
-                    <div class="btn-group">
-                      <button type="button" id="log-open" class="tool-btn">Открыть</button>
-                      <button type="button" id="log-copy" class="tool-btn">Скопировать отчёт</button>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              <section class="settings-card" id="set-about" aria-labelledby="set-about-title">
-                <div class="card-head">
-                  <span class="card-icon brand"><img src="art/logo.webp" alt=""></span>
-                  <div><h2 id="set-about-title">О программе</h2><p>Sonicache <span id="version"></span></p></div>
-                </div>
-                <div class="setting-group">
-                  <div class="setting">
-                    <div class="setting-label">
-                      <p class="setting-desc">Названия, обложки и номера треков программа берёт со страницы по ссылке. Звук берётся оттуда же, если он там в открытом доступе, а иначе с YouTube Music или SoundCloud</p>
-                    </div>
-                  </div>
-                </div>
-              </section>
-            </div>
+          </div>
+          <div class="itunes-prefs-foot">
+            <span class="prefs-help" aria-hidden="true">?</span>
+            <span class="spacer"></span>
+            <button type="button" class="tool-btn" onclick="document.querySelector('#settings-back').click()">Закрыть</button>
+            <button type="button" class="btn primary aqua" onclick="document.querySelector('#settings-back').click()">OK</button>
           </div>
         </div>
       </section>
 
       <section id="view-now" class="view now-view" aria-label="Сейчас играет" hidden>
         <img class="now-backdrop" alt="" aria-hidden="true" hidden>
-        <!-- The way out says where it leads, as an album's back button does: an arrow alone in the corner was missed -->
         <button type="button" class="page-back now-close" id="now-close" title="Назад (Esc)">
           <svg class="icon sm" aria-hidden="true"><use href="#i-arrow-left"/></svg><span id="now-close-label"></span>
         </button>
@@ -1168,38 +1377,24 @@
         </div>
         <div class="now-lyrics" id="now-lyrics" aria-live="off"></div>
       </section>
-
-      <div id="player" class="player" hidden>
-        <button type="button" class="player-track" id="player-open" title="Сейчас играет">
-          <span class="player-cover cover"><img alt="" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-note"/></svg></span>
-          <span class="player-names"><span class="player-title"></span><span class="player-artist"></span></span>
-        </button>
-        <div class="player-centre">
-          <div class="player-controls">
-            <button type="button" class="icon-btn player-mode" id="player-shuffle" title="Играть вперемешку" aria-label="Играть вперемешку" aria-pressed="false"><svg class="icon sm" aria-hidden="true"><use href="#i-shuffle"/></svg></button>
-            <button type="button" class="icon-btn" id="player-prev" title="Предыдущий" aria-label="Предыдущий"><svg class="icon sm" aria-hidden="true"><use href="#i-prev"/></svg></button>
-            <button type="button" class="player-play" id="player-play" title="Пауза" aria-label="Пауза"><svg class="icon sm" aria-hidden="true"><use href="#i-pause"/></svg></button>
-            <button type="button" class="icon-btn" id="player-next" title="Следующий" aria-label="Следующий"><svg class="icon sm" aria-hidden="true"><use href="#i-next"/></svg></button>
-            <button type="button" class="icon-btn player-mode" id="player-repeat" title="Повторять очередь" aria-label="Повторять очередь" aria-pressed="false"><svg class="icon sm" aria-hidden="true"><use href="#i-repeat"/></svg></button>
-          </div>
-          <div class="player-seek">
-            <span class="player-time" id="player-time">0:00</span>
-            <input type="range" id="player-position" min="0" max="1000" value="0" step="1" aria-label="Позиция">
-            <span class="player-time" id="player-length">0:00</span>
-          </div>
-        </div>
-        <div class="player-extra">
-          <button type="button" class="icon-btn" id="player-lyrics" title="Текст песни" aria-label="Текст песни" aria-pressed="false"><svg class="icon sm" aria-hidden="true"><use href="#i-lyrics"/></svg></button>
-          <button type="button" class="icon-btn" id="player-queue" title="Очередь (Q)" aria-label="Очередь" aria-pressed="false" aria-controls="queue-panel"><svg class="icon sm" aria-hidden="true"><use href="#i-queue"/></svg></button>
-          <button type="button" class="icon-btn" id="player-eq" title="Эквалайзер" aria-label="Эквалайзер" aria-pressed="false" aria-controls="eq-panel"><svg class="icon sm" aria-hidden="true"><use href="#i-eq"/></svg></button>
-          <button type="button" class="icon-btn" id="player-mute" title="Без звука" aria-label="Без звука"><svg class="icon sm" aria-hidden="true"><use href="#i-volume"/></svg></button>
-          <input type="range" id="player-volume" min="0" max="100" value="80" aria-label="Громкость">
-          <button type="button" class="icon-btn" id="player-stop" title="Закрыть плеер" aria-label="Закрыть плеер"><svg class="icon sm" aria-hidden="true"><use href="#i-x"/></svg></button>
-          <button type="button" class="icon-btn" id="player-full" title="Во весь экран" aria-label="Во весь экран"><svg class="icon sm" aria-hidden="true"><use href="#i-full"/></svg></button>
-        </div>
-      </div>
-
     </div>
+
+    <!-- ======= НИЖНЯЯ СТАТУС-ПАНЕЛЬ iTunes ======= -->
+    <footer class="itunes-bottom" id="itunes-bottom">
+      <div class="bbtns">
+        <button type="button" class="sq" id="itunes-add-pl" title="Новый плейлист" aria-label="Новый плейлист"><svg><use href="#it-plus"/></svg></button>
+        <button type="button" class="sq on" id="itunes-shuffle-btn" title="Перемешать" aria-label="Перемешать"><svg><use href="#it-shuffle"/></svg></button>
+        <button type="button" class="sq" id="itunes-repeat-btn" title="Повтор" aria-label="Повтор"><svg><use href="#it-repeat"/></svg></button>
+        <button type="button" class="sq on" id="itunes-art-btn" title="Обложка" aria-label="Обложка"><svg><use href="#it-art"/></svg></button>
+      </div>
+      <div class="status" id="itunes-status">2 083 объекта, 6,1 дня, 15,3 ГБ</div>
+      <div class="rbtns">
+        <button type="button" class="pill" id="itunes-eq-pill"><svg><use href="#it-eq"/></svg><span>Эквалайзер</span></button>
+        <button type="button" class="pill" id="itunes-lyrics-pill"><svg><use href="#it-lyr"/></svg><span>Текст</span></button>
+        <button type="button" class="pill" id="itunes-queue-pill"><svg><use href="#it-queue"/></svg><span>Очередь</span></button>
+      </div>
+    </footer>
+
     <section id="queue-panel" class="float-panel queue-panel" aria-labelledby="queue-title" hidden>
       <div class="float-head">
         <h2 id="queue-title">Очередь</h2>
@@ -1220,57 +1415,30 @@
       <div id="eq-bands" class="eq-bands"></div>
     </section>
     <div id="track-menu" class="menu context-menu" role="menu" aria-label="Действия с треком" hidden>
-      <button type="button" role="menuitem" data-action="next">
-        Играть следующим
-      </button>
-      <button type="button" role="menuitem" data-action="queue">
-        Добавить в очередь
-      </button>
-      <button type="button" role="menuitem" data-action="playlist">
-        Добавить в плейлист…
-      </button>
+      <button type="button" role="menuitem" data-action="next">Играть следующим</button>
+      <button type="button" role="menuitem" data-action="queue">Добавить в очередь</button>
+      <button type="button" role="menuitem" data-action="playlist">Добавить в плейлист…</button>
       <div class="menu-divider" data-group="more"></div>
-      <button type="button" role="menuitem" data-action="album">
-        Открыть альбом
-      </button>
-      <button type="button" role="menuitem" data-action="open">
-        Показать в проводнике
-      </button>
-      <button type="button" role="menuitem" data-action="remove" class="danger-item">
-        Убрать из плейлиста
-      </button>
+      <button type="button" role="menuitem" data-action="album">Открыть альбом</button>
+      <button type="button" role="menuitem" data-action="open">Показать в проводнике</button>
+      <button type="button" role="menuitem" data-action="remove" class="danger-item">Убрать из плейлиста</button>
     </div>
     <div id="playlist-menu" class="menu context-menu playlist-menu" role="menu" aria-label="В какой плейлист" hidden></div>
     <div id="library-menu" class="menu context-menu" role="menu" aria-label="Действия с выделенным" hidden>
-      <button type="button" role="menuitem" data-action="next">
-        Играть следующим
-      </button>
-      <button type="button" role="menuitem" data-action="queue">
-        Добавить в очередь
-      </button>
-      <button type="button" role="menuitem" data-action="playlist">
-        Добавить в плейлист…
-      </button>
+      <button type="button" role="menuitem" data-action="next">Играть следующим</button>
+      <button type="button" role="menuitem" data-action="queue">Добавить в очередь</button>
+      <button type="button" role="menuitem" data-action="playlist">Добавить в плейлист…</button>
       <div class="menu-divider"></div>
-      <button type="button" role="menuitem" data-action="again">
-        Докачать недостающее
-      </button>
-      <button type="button" role="menuitem" data-action="tidy">
-        Дописать теги
-      </button>
-      <button type="button" role="menuitem" data-action="open">
-        Показать в проводнике
-      </button>
-      <button type="button" role="menuitem" data-action="delete" class="danger-item">
-        Удалить
-      </button>
+      <button type="button" role="menuitem" data-action="again">Докачать недостающее</button>
+      <button type="button" role="menuitem" data-action="tidy">Дописать теги</button>
+      <button type="button" role="menuitem" data-action="open">Показать в проводнике</button>
+      <button type="button" role="menuitem" data-action="delete" class="danger-item">Удалить</button>
     </div>
     <dialog id="welcome" class="confirm welcome" aria-labelledby="welcome-title">
       <div class="confirm-body welcome-body">
         <img class="welcome-scene" src="art/logo.webp" alt="" aria-hidden="true">
         <p id="welcome-title" class="welcome-title">Добро пожаловать в Sonicache</p>
         <p class="confirm-text">Ваша музыка в одном месте.</p>
-        <!-- The sections of the bar, one line each: what each is for -->
         <div class="welcome-what">
           <div class="welcome-row"><span class="welcome-name">Библиотека</span><span class="welcome-text">Показывает музыку из ваших папок и играет её.</span></div>
           <div class="welcome-row"><span class="welcome-name">Каталог</span><span class="welcome-text">Ищет исполнителей и альбомы, показывает новинки и чарт.</span></div>
@@ -1286,7 +1454,7 @@
         <p class="confirm-text">Формат, названия файлов, прокси и остальное — в настройках.</p>
       </div>
       <div class="confirm-actions">
-        <button type="button" class="btn primary" id="welcome-start">Начать</button>
+        <button type="button" class="btn primary aqua" id="welcome-start">Начать</button>
       </div>
     </dialog>
     <dialog id="confirm" class="confirm" aria-labelledby="confirm-title">
@@ -1316,11 +1484,10 @@
         </button>
         <div class="cover"><img alt="" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-note"/></svg></div>
         <div class="cell-main"><p class="title"></p><p class="sub"></p><p class="sub now" hidden></p><p class="sub note" hidden></p>
-          <p class="offer" hidden><span class="offer-text"></span><button type="button" class="tool-btn offer-use">Использовать и повторить</button></p></div>
-        <span class="tag"></span>
+          <p class="offer" hidden><span class="offer-text"></span><button type="button" class="tool-btn offer-use">Использовать и повторить</button></p><span class="tag"></span></div>
         <div class="cell-status">
+          <div class="bar aquabar" role="progressbar" aria-label="Прогресс" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span class="bar-fill"></span></div>
           <p class="status-line"><svg class="icon sm status-icon" aria-hidden="true"></svg><span class="status-text"></span></p>
-          <div class="bar" role="progressbar" aria-label="Прогресс" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span class="bar-fill"></span></div>
         </div>
         <div class="cell-actions">
           <button type="button" class="icon-btn retry" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-retry"/></svg></button>
@@ -1363,6 +1530,7 @@
       </div>
       <p class="card-title"></p>
       <p class="card-sub"></p>
+      <span class="itunes-buy" aria-hidden="true"><span class="buy-text">СКАЧАТЬ</span><i>▼</i></span>
     </div>
   </template>
 
@@ -1379,18 +1547,24 @@
 
   <template id="library-track-template">
     <li class="row track-item" tabindex="-1">
-      <div class="cover"><img alt="" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-note"/></svg></div>
+      <span class="cell-ind"></span>
+      <span class="cell-chk"><span class="chk"></span></span>
+      <div class="cover" hidden><img alt="" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-note"/></svg></div>
       <span class="title"></span>
+      <span class="num sub cell-time"></span>
       <span class="sub cell-artists"></span>
       <span class="sub cell-album"></span>
-      <span class="num sub cell-time"></span>
+      <span class="sub cell-genre"></span>
+      <span class="num sub cell-year"></span>
+      <span class="sub cell-stars"></span>
+      <span class="num sub cell-plays"></span>
       <button type="button" class="icon-btn row-more" tabindex="-1" title="Ещё" aria-label="Ещё" aria-haspopup="menu"><svg class="icon sm" aria-hidden="true"><use href="#i-more"/></svg></button>
     </li>
   </template>
 
   <template id="artist-template">
     <div class="card artist-card" tabindex="-1">
-      <div class="artist-photo"><img alt="" hidden><span class="initials"></span></div>
+      <div class="artist-photo cover"><img alt="" hidden><span class="initials"></span></div>
       <p class="card-title"></p>
       <p class="card-sub"></p>
     </div>
@@ -1398,9 +1572,12 @@
 
   <template id="library-template">
     <li class="row library-row library-grid" tabindex="0" role="option" aria-selected="false">
-      <div class="cover"><img alt="" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-note"/></svg></div>
-      <div class="cell-main"><p class="title"></p><p class="sub"></p></div>
+      <span class="cell-ind"></span>
+      <div class="cover" hidden><img alt="" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-note"/></svg></div>
+      <div class="cell-main"><p class="title"></p><p class="sub" hidden></p></div>
+      <span class="cell-artist"></span>
       <span class="num cell-year"></span>
+      <span class="cell-genre dim"></span>
       <span class="num cell-count"></span>
       <span class="num cell-size col-size"></span>
       <span class="cell-date col-date"></span>
@@ -1424,6 +1601,7 @@
   <script src="js/playlists.js"></script>
   <script src="js/nowplaying.js"></script>
   <script src="js/devices.js"></script>
+  <script src="js/itunes.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

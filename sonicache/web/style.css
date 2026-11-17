@@ -1,151 +1,7 @@
-:root {
-  color-scheme: light;
-  /* The paper stays vanilla, but the lines and the ink belong to the same
-     violet-neutral family as the dark theme; the accent is the logo's red. */
-  --bg: #F6F0DE;
-  --chrome: #EDE5CD;
-  --inset: var(--chrome);
-  --field: #FCF8EC;
-  --hover: rgb(35 33 44 / 0.06);
-  --selected: rgb(35 33 44 / 0.08);
-  --selected-hover: rgb(35 33 44 / 0.13);
-  --divider: #DFD6BB;
-  --border: #8B8898;
-  --border-strong: #6D6A7C;
-  --text: #23212C;
-  --text-muted: #4B485B;
-  --text-subtle: #625E75;
-  /* The accent is the red of the logo. Filled, it carries cream text
-     (--on-accent); drawn as text or a line it is a shade darker (--accent-fg),
-     and --accent-edge is the rim of a filled button. */
-  --accent: #BE3237;
-  --accent-hover: #A92B30;
-  --accent-edge: #8C2227;
-  --accent-fg: #A3282D;
-  --bar-fill: var(--text);
-  --on-accent: #FFF8E6;
-  --on-danger: #FFFFFF;
-  --success: #396B2E;
-  --warning: #A15C07;
-  --danger: #B42318;
-  --warn-bg: #FBEFD2;
-  --danger-bg: #F8E2DA;
-  --menu-shadow: 0 1px 2px rgb(35 33 44 / 0.08), 0 8px 24px rgb(35 33 44 / 0.16);
-  --scrim: rgb(35 33 44 / 0.35);
-  --split-divider: #8C2227;
-  --scroll-thumb: #C8C0A8;
+/* ==========================================================================
+   Sonicache · «Aluminium» (iTunes 9–10 Edition)
+   ========================================================================== */
 
-  /* Corners: four for what is tiny, six for controls and labels, eight for
-     covers and cards, twelve for what holds other things (panels, menus, the
-     player's dock); round for switches, bars and slider tracks. A cover takes
-     the step its size asks for: four under 40 px, six to 64, eight above. */
-  --radius-sm: 4px;
-  --radius: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-pill: 999px;
-  /* Five heights above the page: a badge on a cover, a round button on a cover, a
-     cover or a lifted card, a hero cover or a panel, and the player's dock.
-     Menus and floating panels have their own (--menu-shadow). */
-  --shadow-xs: 0 2px 8px rgb(0 0 0 / 0.25);
-  --shadow-sm: 0 4px 12px rgb(0 0 0 / 0.3);
-  --shadow-md: 0 10px 28px rgb(0 0 0 / 0.24);
-  --shadow-lg: 0 20px 48px rgb(0 0 0 / 0.28);
-  --shadow-dock: 0 6px 20px rgb(0 0 0 / 0.10);
-  /* Controls stand 28 (compact: icon buttons, pills, the view switch), 34 (buttons,
-     fields, tabs, menu lines) or 38 high (the rail, the search field, play) */
-  --h-sm: 28px;
-  --h: 34px;
-  --h-lg: 38px;
-  /* Rows: 46 where a row carries a picture, 40 where it is words */
-  --row: 46px;
-  --row-sm: 40px;
-  /* Type: 11 for labels, 12 for captions and table heads, 13 for what is
-     secondary, 14 for the text itself, 15 for titles inside the interface, then
-     18, 20, 24 and 28 for headings and the lyrics */
-  --fs-2xs: 11px;
-  --fs-xs: 12px;
-  --fs-sm: 13px;
-  --fs-base: 14px;
-  --fs-md: 15px;
-  --fs-lg: 18px;
-  --fs-xl: 20px;
-  --fs-2xl: 24px;
-  --fs-3xl: 28px;
-  /* Two sizes that follow the width of the page: the name of an album or an
-     artist, and the line that opens a page (the home's greeting) */
-  --fs-display: clamp(30px, 5cqi, 52px);
-  --fs-title: clamp(26px, 3.8cqi, 40px);
-  /* How light the cover-coloured band is: a pastel under dark text, a deep
-     shade under light text, so the title stays readable on any cover */
-  --band-l: 89%;
-  --band-s-max: 70%;
-  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  /* The faces the names can be set in, by name, so the settings can show each */
-  --face-onest: "Onest", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  --face-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --face-comic: "Comic Sans MS", "Comic Sans", "Comic Neue", "Chalkboard SE", cursive;
-  --font-display: var(--face-onest);
-
-  /* Motion settles like a critically damped spring: quick, no overshoot.
-     Nothing here bounces — a flick would earn that, a state change does not.
-     What moves across the page takes --ease; what arrives takes --ease-out, off the mark at once and slow
-     to land. A thing that opens over the page (--pop) goes away faster than it came (--exit). */
-  --ease: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --press: 90ms;
-  --exit: 100ms;
-  --quick: 140ms;
-  --pop: 170ms;
-  --settle: 220ms;
-}
-
-/* The album page's band in its cover's colour, registered so it can fade */
-@property --band {
-  syntax: "<color>";
-  inherits: false;
-  initial-value: transparent;
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --band-l: 21%;
-  --band-s-max: 55%;
-  --bg: #23212C;
-  --chrome: #15131B;
-  --inset: var(--chrome);
-  --field: #322F40;
-  --hover: rgb(233 232 237 / 0.05);
-  --selected: rgb(233 232 237 / 0.09);
-  --selected-hover: rgb(233 232 237 / 0.15);
-  --divider: #3B3847;
-  --border: #7E7A93; /* 3:1 on a field, so a field's edge is seen */
-  --border-strong: #9592A5;
-  --text: #E9E8ED;
-  --text-muted: #B3B0BF;
-  --text-subtle: #9C9AAA; /* 4.7:1 on a field, for the hints in it */
-  --accent: #E8736A;
-  --accent-hover: #EE8A82;
-  --accent-edge: transparent;
-  --accent-fg: #EE8A82;
-  --bar-fill: var(--text);
-  --on-accent: #231612;
-  --on-danger: #17151E;
-  --success: #7FAE6B;
-  --warning: #D9A441;
-  --danger: #E5775F;
-  --warn-bg: #2A2112;
-  --danger-bg: #2C1814;
-  --menu-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
-  --scrim: rgb(0 0 0 / 0.6);
-  --split-divider: rgb(0 0 0 / 0.25);
-  --scroll-thumb: var(--border-strong);
-}
-
-/* Names and headings are set in the face chosen in the settings: Onest or
-   Source Serif, which travel with the program under the SIL Open Font License
-   (their texts are beside the files in fonts/), or Comic Sans where the system
-   has it. The rest of the window is always read in the system's own face. */
 @font-face {
   font-family: "Onest";
   font-style: normal;
@@ -162,7 +18,6 @@
   src: url("fonts/onest-600-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-/* The bold one, for the queue's and the equalizer's headings, so they are drawn and not thickened */
 @font-face {
   font-family: "Onest";
   font-style: normal;
@@ -195,30 +50,128 @@
   src: url("fonts/source-serif-600-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+
+:root {
+  color-scheme: light;
+  --font: "Lucida Grande", "Lucida Sans Unicode", "Segoe UI", Tahoma, sans-serif;
+  --face-onest: "Lucida Grande", "Lucida Sans Unicode", "Onest", "Segoe UI", sans-serif;
+  --face-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --face-comic: "Comic Sans MS", "Comic Sans", "Comic Neue", cursive;
+  --font-display: var(--face-onest);
+
+  --alu-hi: #ececec;
+  --alu-mid: #d3d3d3;
+  --alu-lo: #b4b4b4;
+  --alu-edge: #555555;
+  --src: #dde3ea;
+  --src-edge: #8e959e;
+  --src-head: #6b7787;
+  --sel-1: #6fa1e4;
+  --sel-2: #3a73cb;
+  --sel-edge: #5689d4;
+  --stripe: #edf3fe;
+  --row-sel: #3d80df;
+  --lcd-1: #f6f7ef;
+  --lcd-2: #e2e5d1;
+  --lcd-3: #d6dac2;
+  --lcd-ink: #26271f;
+  --aqua-1: #b5d6fb;
+  --aqua-2: #5aa0ee;
+  --aqua-3: #3384e2;
+  --aqua-4: #79b9f7;
+  --aqua-edge: #2a5fa6;
+
+  --bg: #ffffff;
+  --chrome: #dde3ea;
+  --inset: #f4f4f4;
+  --field: #ffffff;
+  --hover: rgba(0, 0, 0, 0.05);
+  --selected: #3d80df;
+  --selected-hover: #3472cc;
+  --divider: #d6d6d6;
+  --border: #8e8e8e;
+  --border-strong: #5b5b5b;
+  --text: #1c1c1c;
+  --text-muted: #444444;
+  --text-subtle: #666666;
+  --accent: #3384e2;
+  --accent-hover: #2a75ce;
+  --accent-edge: #2a5fa6;
+  --accent-fg: #2a5fa6;
+  --bar-fill: #3c8be4;
+  --on-accent: #ffffff;
+  --on-danger: #ffffff;
+  --success: #3b9a45;
+  --warning: #e0832b;
+  --danger: #d9372d;
+  --warn-bg: #fff8e6;
+  --danger-bg: #fde8e6;
+  --menu-shadow: 0 4px 16px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.2);
+  --scrim: rgba(40, 40, 40, 0.28);
+
+  --radius-sm: 3px;
+  --radius: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --radius-pill: 999px;
+  --h-sm: 22px;
+  --h: 24px;
+  --h-lg: 30px;
+  --row: 22px;
+  --row-sm: 19px;
+  --fs-2xs: 10px;
+  --fs-xs: 11px;
+  --fs-sm: 11.5px;
+  --fs-base: 12px;
+  --fs-md: 13px;
+  --fs-lg: 15px;
+  --fs-xl: 18px;
+  --fs-2xl: 22px;
+  --fs-3xl: 26px;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --press: 80ms;
+  --exit: 100ms;
+  --quick: 140ms;
+  --pop: 160ms;
+  --settle: 220ms;
+  --icon-weight: 0px;
+  --side-w: 212px;
+  --bar-h: 90px;
+}
+
 :root[data-font="source-serif"] { --font-display: var(--face-serif); }
 :root[data-font="comic"] { --font-display: var(--face-comic); }
 
+/* Keep the iTunes Aluminium palette consistent even if dark theme was saved in prefs */
+:root[data-theme="dark"] {
+  color-scheme: light;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
-/* Where a name or a heading is written, not a row of data */
-.list-title, .empty-title, .card-title, .album-title, .artist-name, .confirm-title, .welcome-title { font-family: var(--font-display); }
 [hidden] { display: none !important; }
 
-html, body { height: 100%; overflow: hidden; }
-body {
+html, body {
   margin: 0;
-  background: var(--bg);
+  height: 100%;
+  overflow: hidden;
+  background: #ffffff;
   color: var(--text);
-  font: 400 var(--fs-base)/1.45 var(--font);
+  font: 12px/1.35 var(--font);
+  -webkit-font-smoothing: antialiased;
   user-select: none;
   cursor: default;
 }
-/* The pointer stays an arrow over what can be clicked, as in the system's own programs: a hand is a browser's link */
-a { cursor: default; }
-button, input, output { font: inherit; color: inherit; }
+
+a { cursor: default; color: inherit; text-decoration: none; }
+button, input, select, output { font: inherit; color: inherit; cursor: default; }
 button { border: 0; background: none; padding: 0; }
 button:disabled { opacity: 0.5; }
-p { margin: 0; }
-:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 1px; }
+p, h1, h2, h3, h4, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img { display: block; }
+:focus-visible { outline: 2px solid rgba(80, 150, 240, 0.75); outline-offset: 1px; }
+
 .sr-only {
   position: absolute; width: 1px; height: 1px; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
@@ -227,106 +180,95 @@ p { margin: 0; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 .col-date { text-align: left; font-variant-numeric: tabular-nums; }
 
-/* The icons are filled outlines on a grid of 256 (Phosphor's), drawn at their own thin line, which goes with the
-   hairlines of the serif. A line round the outline, of --icon-weight in the grid's units, makes heavier the few
-   drawn very small, so that they still read. The few that are lines take it as their own. An icon stands only
-   where there are no words: a name says what a row, a subject or a button is, and an icon beside it was a second
-   way of saying it. */
-:root { --icon-weight: 0px; }
 .icon {
-  width: 18px; height: 18px; flex: none;
-  fill: currentColor; stroke: currentColor; stroke-width: var(--icon-weight); stroke-linecap: round; stroke-linejoin: round;
+  width: 16px; height: 16px; flex: none;
+  fill: currentColor; stroke: currentColor; stroke-width: var(--icon-weight);
 }
-.icon.sm { width: 16px; height: 16px; }
+.icon.sm { width: 14px; height: 14px; }
+svg.i { width: 16px; height: 16px; fill: currentColor; flex: none; }
+.c-blue { fill: #3f78c4; color: #3f78c4; }
+.c-grey { fill: #66768c; color: #66768c; }
+.c-red { fill: #d8434f; color: #d8434f; }
+.c-green { fill: #3b9a45; color: #3b9a45; }
+.c-purple { fill: #8661c9; color: #8661c9; }
+.c-orange { fill: #e0832b; color: #e0832b; }
+.c-dark { fill: #4b4f57; color: #4b4f57; }
 
-/* Frame */
-/* The column of sections at the side and the page beside it, both from the window's top edge to its foot, as in
-   Apple Music: one row capped at the window height, so long lists scroll inside .list-scroll instead of stretching
-   the whole frame past the bottom edge. The column is the window's own colour, the page the paper's, a line
-   between them. The pages' bars are all as tall (--bar-h, their line included), and the window's buttons stand at
-   the end of whichever bar is at the top. */
-:root { --side-w: 232px; --bar-h: 55px; }
+/* ==========================================================================
+   WINDOW GRID (.app)
+   ========================================================================== */
 .app {
-  display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
-  height: 100vh; background: var(--chrome);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) 31px;
+  grid-template-columns: 212px minmax(0, 1fr);
+  height: 100vh;
+  background: #ffffff;
 }
 
-/* The sections: a word, the one in use on a shade, as the library's views are. The first stands level with the
-   words in the page's bar. */
-.side { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.side-pane { display: flex; flex: 1; flex-direction: column; min-height: 0; }
-.side-pane[hidden] { display: none; }
-.side-views { display: grid; gap: 2px; padding: 4px 12px 0; }
-.side-pane > .side-views:first-child { padding-top: calc((var(--bar-h) - 1px - var(--h)) / 2); }
-.side-foot { padding: 8px 12px 12px; }
-.side-view { position: relative; }
-.side-view > .icon { display: none; }
-.side .rail-only { display: none; }
-/* The library's list and the devices under the sections, scrolling between them and the settings */
-.side-lists { flex: 1; min-height: 0; padding: 0 12px; overflow-y: auto; }
-.side-lists .lib-side { display: block; }
-#side-library .lib-side { padding-top: 16px; }
-/* Synchronisation is a row, and its list of devices and ways to a phone unfolds under it as the genres' does (the
-   script opens and closes it): the row says what the headings and "nothing connected" said in the page's own menu */
-#side-devices { padding: 20px 0 8px; }
-.side #sync-side { margin: 2px 0 4px 17px; padding-left: 8px; border-left: 1px solid var(--divider); }
-.side #sync-side :is(.side-head, #sync-none-side) { display: none; }
-.side #sync-side .side-item { height: var(--h-sm); font-size: var(--fs-sm); font-weight: 400; }
-/* The library's counts are its page's to give: here they were a column of figures beside every word */
-.side #library-side .side-n { display: none; }
-/* Their rows are lit only while their page is on screen */
-.side:not([data-view="library"]) #library-side :is([aria-current="page"], [aria-pressed="true"]):not(:hover),
-.side:not([data-view="sync"]) #sync-side [aria-current="page"]:not(:hover) {
-  background: none; color: var(--text-muted); font-weight: 500;
+/* ==========================================================================
+   TOP BRUSHED-ALUMINIUM CHROME (.itunes-top)
+   ========================================================================== */
+.itunes-top {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  background: linear-gradient(#efefef 0%, #dcdcdc 45%, #c9c9c9 100%);
+  border-bottom: 1px solid var(--alu-edge);
+  box-shadow: inset 0 1px 0 #ffffff;
+  position: relative;
+  user-select: none;
+  z-index: 30;
 }
-/* The settings' subjects, under the way back */
-#side-settings .settings-nav { min-height: 0; padding: 16px 12px 12px; overflow-y: auto; }
-/* How far the downloads have come, seen from any section: a small ring at the end of Download's row, where the
-   library's rows have their counts, so that nothing moves when it comes. Yellow on pause, red once something
-   failed, a turning arc before the count. */
-/* A name of its own: --p is how full every bar and slider is, read by their inner parts, and registered here as
-   not inherited it emptied them all */
-@property --ring-p { syntax: "<number>"; inherits: false; initial-value: 0; }
-.nav-ring {
-  flex: none; width: 12px; height: 12px; margin: 0 2px 0 auto; border-radius: 50%; pointer-events: none;
-  background: conic-gradient(var(--ring, var(--text)) calc(var(--ring-p) * 360deg), var(--border) 0);
-  mask: radial-gradient(circle, transparent 3px, #000 3.5px);
-  transition: --ring-p var(--settle) var(--ease);
+
+.itunes-menubar {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 6px;
+  gap: 2px;
+  font-size: 12px;
+  color: #222222;
 }
-.nav-ring[data-state="paused"] { --ring: var(--warning); }
-.nav-ring[data-state="error"] { --ring: var(--danger); }
-.nav-ring[data-state="indeterminate"] { animation: spin 1s linear infinite; }
-/* Something in the settings asks to be seen: a problem, or a new version */
-.nav-dot {
-  flex: none; width: 8px; height: 8px; margin: 0 4px 0 auto;
-  border-radius: 50%; background: var(--warning); box-shadow: 0 0 0 2px var(--chrome);
+.itunes-appicon {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  margin: 0 6px 0 2px;
+  background: radial-gradient(circle at 35% 30%, #bfe0ff 0, #4d9cf0 45%, #2a5fc2 100%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35) inset;
+  display: grid;
+  place-items: center;
 }
-/* A narrower window keeps the sections' icons only, in a strip, their names as tips. The library's list and the
-   devices go back to their pages, as the menus under the names in the bars (the script moves them). */
-@media (max-width: 999px) {
-  :root { --side-w: 60px; }
-  .side-views, .side-foot { padding-left: 10px; padding-right: 10px; }
-  .side .rail-only { display: flex; }
-  .side-view { justify-content: center; width: 40px; height: 40px; padding: 0; }
-  .side-view > .icon { display: block; width: 20px; height: 20px; }
-  .side-view .side-name { display: none; }
-  .side-lists { visibility: hidden; } /* the room between the sections and the settings stays */
-  .side-view .nav-ring { position: absolute; top: 4px; right: 4px; margin: 0; }
-  .side-view .nav-dot { position: absolute; top: 7px; right: 7px; margin: 0; }
+.itunes-appicon svg { width: 10px; height: 10px; fill: #ffffff; }
+.itunes-menubar span.m {
+  padding: 2px 8px;
+  border-radius: 3px;
 }
-/* The window's own buttons and edges, drawn when the program has no system frame (Windows).
-   They stand over every view, Now playing included, at the end of the page's bar and as tall as it above its line;
-   the bars leave them room. */
+.itunes-menubar span.m:hover {
+  background: #3d80df;
+  color: #ffffff;
+}
+
+/* Window Controls in top-right of menu bar */
 .window-controls {
-  position: fixed; top: 0; right: 0; z-index: 60; display: flex; align-items: stretch; height: calc(var(--bar-h) - 1px);
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  height: 20px;
 }
-html.frameless :is(.library-head, .toolbar) { padding-right: calc(3 * 46px + 12px); }
-/* An album's page has no bar and reaches the top edge: its scroll bar starts below the buttons, not under them */
-html.frameless .album-full .library-page::-webkit-scrollbar-track { margin-top: calc(var(--bar-h) - 1px); }
-.win-btn { display: grid; place-items: center; width: 46px; height: 100%; color: var(--text-subtle); }
-.win-btn .icon { width: 16px; height: 16px; }
-.win-btn:hover { background: var(--hover); color: var(--text); }
-.win-close:hover { background: var(--danger); color: var(--on-danger); }
+.win-btn {
+  width: 34px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: #333333;
+}
+.win-btn .icon { width: 11px; height: 11px; stroke-width: 1.5; }
+.win-btn:hover { background: rgba(0, 0, 0, 0.08); }
+.win-close:hover { background: #d9372d; color: #ffffff; }
 .win-edge { position: fixed; z-index: 70; }
 .win-edge[data-edge="n"] { top: 0; left: 8px; right: 8px; height: 4px; cursor: ns-resize; }
 .win-edge[data-edge="s"] { bottom: 0; left: 8px; right: 8px; height: 4px; cursor: ns-resize; }
@@ -336,1623 +278,2335 @@ html.frameless .album-full .library-page::-webkit-scrollbar-track { margin-top: 
 .win-edge[data-edge="se"] { bottom: 0; right: 0; width: 8px; height: 8px; cursor: nwse-resize; }
 .win-edge[data-edge="ne"] { top: 0; right: 0; width: 8px; height: 8px; cursor: nesw-resize; }
 .win-edge[data-edge="sw"] { bottom: 0; left: 0; width: 8px; height: 8px; cursor: nesw-resize; }
-/* Filling the screen or the whole of it for Now playing, there is nothing to size by and no room for the buttons */
 html.maximized .win-edge, html.window-full .win-edge, html.window-full .window-controls { display: none; }
 
-/* The page. Columns react to its width, which the column at the side and a widened side panel narrow */
-.main {
-  grid-column: 2; grid-row: 1;
-  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
-  min-width: 0; min-height: 0; overflow: clip;
-  border-left: 1px solid var(--divider); background: var(--bg); container: content / inline-size;
-}
-.view { display: flex; flex-direction: column; min-height: 0; animation: view-in 180ms var(--ease-out); }
-@keyframes view-in { from { opacity: 0; transform: translateY(6px); } }
-
-/* Toolbar */
-/* Controls keep their size and wrap onto a second line rather than being cut
-   off the right edge of a narrow window. As tall as the library's bar, so the window's buttons fit either. */
-.toolbar {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 16px;
-  border-bottom: 1px solid var(--divider);
-}
-.field {
-  display: flex; align-items: center; gap: 8px; flex: 1; min-width: 120px; height: var(--h); padding: 0 4px 0 12px;
-  border: 1px solid var(--border); border-radius: var(--radius); background: var(--field); color: var(--text-subtle);
-}
-.field { transition: border-color var(--press) ease-out, box-shadow var(--quick) var(--ease-out); }
-.field:hover { border-color: var(--border-strong); }
-.field:focus-within { border-color: var(--border-strong); box-shadow: inset 0 -2px 0 var(--text); }
-.field.invalid { border-color: var(--danger); box-shadow: inset 0 -2px 0 var(--danger); }
-.field input {
-  flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: transparent;
-  color: var(--text); user-select: text;
-}
-.field input::placeholder { color: var(--text-subtle); }
-.field input::-webkit-search-cancel-button { display: none; }
-
-.icon-btn {
-  display: grid; place-items: center; flex: none; width: var(--h-sm); height: var(--h-sm);
-  border-radius: var(--radius); color: var(--text-subtle);
-}
-.icon-btn:hover { background: var(--hover); color: var(--text); }
-
-.segmented {
-  display: inline-flex; flex: none; height: var(--h); overflow: hidden;
-  border: 1px solid var(--border); border-radius: var(--radius); background: var(--field);
-}
-.segmented button {
-  display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--text-muted); white-space: nowrap;
-}
-.segmented button + button { border-left: 1px solid var(--border); }
-.segmented button:hover { background: var(--hover); color: var(--text); }
-.segmented button[aria-checked="true"] { background: var(--text); color: var(--bg); }
-.segmented button:focus-visible { outline-offset: -3px; }
-.segmented button[aria-checked="true"]:focus-visible { outline-color: var(--bg); }
-.segmented .count { color: var(--text-subtle); font-variant-numeric: tabular-nums; }
-.segmented .count:empty { display: none; }
-.segmented [aria-checked="true"] .count { color: inherit; opacity: 0.75; }
-
-.tool-btn {
-  display: inline-flex; align-items: center; gap: 8px; flex: 0 1 auto; min-width: 0; max-width: 260px; height: var(--h); padding: 0 12px;
-  border: 1px solid var(--border); border-radius: var(--radius); background: var(--field); color: var(--text-muted);
-}
-.tool-btn:hover { border-color: var(--border-strong); color: var(--text); }
-.tool-btn.danger { color: var(--danger); }
-.tool-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
-.tool-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tool-btn.icon-only { flex: none; width: 34px; padding: 0; justify-content: center; }
-.tool-btn:disabled { opacity: 0.55; cursor: default; }
-.tool-btn:disabled:hover { border-color: var(--border); color: var(--text-muted); }
-
-.btn-group {
-  display: inline-flex; flex: 0 1 auto; min-width: 0; height: var(--h); overflow: hidden;
-  border: 1px solid var(--border); border-radius: var(--radius); background: var(--field);
-}
-.btn-group:hover { border-color: var(--border-strong); }
-.btn-group .tool-btn { height: 100%; border: 0; border-radius: 0; }
-.btn-group .tool-btn:not([hidden]) ~ .tool-btn:not([hidden]) { border-left: 1px solid var(--border); }
-.btn-group .tool-btn:hover { background: var(--hover); }
-.btn-group .tool-btn:focus-visible { outline-offset: -3px; }
-
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none;
-  height: var(--h); padding: 0 16px; border-radius: var(--radius); white-space: nowrap;
-}
-/* Feedback belongs to the press, not the release. It is a shade, not a smaller button: a scaled button redraws
-   its words at another sub-pixel position, and that is what read as a twitch. */
-.btn, .tool-btn, .icon-btn, .segmented button, .stepper button, .menu button, .side-item, .page-back {
-  transition: background-color var(--press) ease-out, color var(--press) ease-out, border-color var(--press) ease-out;
-}
-.tool-btn:active, .icon-btn:active, .btn.ghost:active, .stepper button:active, .sort-button:active, .page-back:active,
-.library-title:not(:disabled):active, .genre-chip:active, .side-item:active, .menu button:active,
-.segmented button:not([aria-checked="true"]):active, .chips button:not([aria-checked="true"]):active,
-.library-head .tool-btn.icon-only:active, .library-head > .tool-btn:active { background: var(--selected); }
-.btn.primary:active:not(:disabled), .btn.danger:active:not(:disabled) { filter: brightness(0.92); }
-.btn.primary { background: var(--accent); color: var(--on-accent); font-weight: 600; box-shadow: inset 0 0 0 1px var(--accent-edge); }
-.btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
-.btn.danger { background: var(--danger); color: var(--on-danger); font-weight: 600; }
-.btn.danger:hover:not(:disabled) { filter: brightness(1.1); }
-.btn.ghost { height: var(--h-sm); padding: 0 8px; color: var(--text-muted); }
-.btn.ghost:hover { background: var(--hover); color: var(--text); }
-.btn.stop:hover { color: var(--danger); }
-
-.split { position: relative; display: flex; flex: none; }
-.split > .btn:first-child { border-radius: var(--radius) 0 0 var(--radius); }
-.split-arrow {
-  width: 28px; padding: 0; border-radius: 0 var(--radius) var(--radius) 0;
-  box-shadow: inset 1px 0 0 var(--split-divider), inset 0 0 0 1px var(--accent-edge);
-}
-.menu {
-  position: absolute; top: calc(100% + 4px); right: 0; z-index: 10; min-width: 280px; padding: 4px;
-  border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--field); box-shadow: var(--menu-shadow);
-}
-/* What opens over the page grows out of the corner it hangs from, and goes away faster than it came. The
-   transition on display keeps it drawn until it has faded: [hidden] alone would cut it off at once. */
-.menu, .float-panel, .toast, .confirm {
-  transition: opacity var(--pop) var(--ease-out), transform var(--pop) var(--ease-out),
-              display var(--pop) allow-discrete, overlay var(--pop) allow-discrete;
-}
-.menu { transform-origin: top right; }
-.menu[hidden], .float-panel[hidden], .toast[hidden] { opacity: 0; pointer-events: none; transition-duration: var(--exit); }
-.menu[hidden] { transform: scale(0.96); }
-@starting-style { .menu:not([hidden]) { opacity: 0; transform: scale(0.96); } }
-.menu button {
-  display: flex; align-items: center; gap: 8px; width: 100%; height: var(--h); padding: 0 12px 0 12px;
-  border-radius: var(--radius); text-align: left; white-space: nowrap;
-}
-.menu button:hover, .menu button:focus-visible { background: var(--hover); outline: none; }
-.menu .check { visibility: hidden; color: var(--text); }
-/* Opened where the pointer is, so it needs neither an anchor nor a width */
-/* Over Now playing too (z-index 40), where the queue's rows have this menu */
-.context-menu { position: fixed; top: 0; right: auto; z-index: 50; min-width: 220px; transform-origin: top left; }
-.context-menu .danger-item { color: var(--danger); }
-.menu [aria-checked="true"] .check { visibility: visible; }
-/* A profile line carries its name and, quieter, what it sets */
-.menu-name { flex: none; }
-.menu-note { margin-left: auto; padding-left: 12px; color: var(--text-subtle); font-size: var(--fs-xs);
-             overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.menu-divider { height: 1px; margin: 4px 8px; background: var(--divider); }
-.menu-empty { margin: 0; padding: 8px 12px; color: var(--text-subtle); font-size: var(--fs-xs); }
-/* Where and in what the next download goes: the format, the folder, the profiles */
-.target-menu { min-width: 300px; padding: 8px; }
-/* What the catalogue finds for a name typed in the link field, right under it */
-#view-download .field { position: relative; }
-/* The finds come and go with every letter typed: they are simply there */
-.suggest { left: 0; right: 0; min-width: 0; max-height: min(60vh, 440px); overflow-y: auto; color: var(--text); transition: none; }
-.menu .suggest-item { height: var(--row); gap: 12px; }
-.menu .suggest-item.is-active { background: var(--hover); }
-.suggest-item .cover { width: 34px; height: 34px; }
-.suggest-item[data-kind="artist"] .cover { border-radius: 50%; }
-.suggest-main { display: grid; flex: 1; min-width: 0; }
-.suggest-title, .suggest-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.suggest-sub, .suggest-kind { color: var(--text-subtle); font-size: var(--fs-xs); }
-.suggest-kind { flex: none; }
-.menu .suggest-more { color: var(--accent-fg); }
-.menu-label { margin: 8px 12px 4px; color: var(--text-subtle); font-size: var(--fs-xs); }
-.target-menu .segmented { display: flex; margin: 0 4px 4px; }
-.target-menu .segmented button { flex: 1; width: auto; height: auto; justify-content: center; padding: 0; border-radius: 0; }
-#folder .menu-name { overflow: hidden; text-overflow: ellipsis; }
-#profile-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
-/* Lit while the settings still match the profile that set them */
-.tool-btn.on { border-color: var(--border-strong); background: var(--selected); color: var(--text); }
-.profile-field { flex: 0 1 240px; }
-/* The eye on a card stays lit while the release is being watched */
-.icon-btn.watch[aria-pressed="true"] { color: var(--text); }
-.profile-row .setting-desc { overflow-wrap: anywhere; }
-
-.strip {
-  display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 16px;
-  border-bottom: 1px solid var(--divider); font-size: var(--fs-sm); user-select: text;
-}
-.strip .icon { margin-top: 1px; }
-.strip.danger { background: var(--danger-bg); color: var(--danger); }
-.strip.warn { background: var(--warn-bg); color: var(--warning); }
-.strip ul { margin: 0; padding: 0; list-style: none; }
-
-.confirm {
-  width: min(420px, calc(100vw - 32px)); padding: 0;
-  border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
-  background: var(--field); color: var(--text); box-shadow: var(--menu-shadow);
-}
-/* A question comes forward out of the page, which dims behind it, and steps back the quicker */
-.confirm { opacity: 0; transform: scale(0.96); transition-duration: var(--exit); }
-.confirm[open] { opacity: 1; transform: none; transition-duration: var(--pop); }
-.confirm::backdrop {
+/* Main iTunes Toolbar (#player) */
+#player.itunes-toolbar {
+  display: grid !important;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 68px;
+  padding: 0 14px 4px;
   background: transparent;
-  transition: background-color var(--exit) ease-out, display var(--exit) allow-discrete, overlay var(--exit) allow-discrete;
-}
-.confirm[open]::backdrop { background: var(--scrim); transition-duration: var(--settle); }
-@starting-style {
-  .confirm[open] { opacity: 0; transform: scale(0.96); }
-  .confirm[open]::backdrop { background: transparent; }
-}
-.confirm-body { display: grid; gap: 8px; padding: 16px; }
-.confirm-title { font-weight: 600; }
-.confirm-text { color: var(--text-subtle); font-size: var(--fs-sm); user-select: text; }
-.confirm-actions {
-  display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px;
-  border-top: 1px solid var(--divider);
-}
-.confirm-actions .btn:not(.danger) { border: 1px solid var(--border); }
-.confirm-actions .btn:not(.danger):hover { border-color: var(--border-strong); }
-.confirm-actions .btn.primary { border-color: var(--accent-edge); }
-
-.welcome { width: min(480px, calc(100vw - 32px)); }
-.welcome-body { gap: 12px; padding: 24px 24px 20px; }
-/* The logo, the cube in full: the welcome of its own */
-.welcome-scene { display: block; width: 112px; height: auto; margin: -4px auto 0; }
-/* In a window too short for it the picture gives way, so that the words and the button need no scrolling */
-@media (max-height: 640px) { .welcome-scene { display: none; } }
-.welcome-title { text-align: center; }
-/* The empty download list keeps its own picture back: one on screen at a time */
-.welcoming #empty .scene { visibility: hidden; }
-.welcome-title { font-size: var(--fs-lg); font-weight: 650; }
-/* What the sections are for, a line each */
-.welcome-what { display: grid; gap: 12px; margin: 4px 0; }
-.welcome-row { display: grid; row-gap: 1px; }
-.welcome-name { font-weight: 600; }
-.welcome-text { color: var(--text-subtle); font-size: var(--fs-sm); }
-.welcome-folder {
-  display: flex; align-items: center; gap: 12px; margin: 4px 0; padding: 12px 12px;
-  border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg);
-}
-.welcome-where { flex: 1; min-width: 0; }
-.welcome-label { color: var(--text-subtle); font-size: var(--fs-xs); }
-.welcome-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: text; }
-.welcome-folder .tool-btn { flex: none; }
-
-/* Lists */
-.list-head {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: none;
-  min-height: 36px; padding: 4px 16px;
-  border-bottom: 1px solid var(--divider); color: var(--text-subtle); font-size: var(--fs-sm);
-}
-.list-head .list-title { color: var(--text); font-weight: 600; }
-/* How the downloads are going, where the window's status bar used to say it */
-.list-status { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-variant-numeric: tabular-nums; }
-.list-status:not(:empty)::before { content: "·"; margin-right: 8px; }
-.list-head.columns { display: grid; gap: 0 12px; height: 32px; }
-/* Sortable column headers: the arrow only shows on the column in force */
-.list-head .sort {
-  display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: 24px; padding: 0 4px;
-  border-radius: var(--radius-sm); color: inherit;
-}
-.list-head .sort:hover { background: var(--hover); color: var(--text); }
-.list-head [aria-sort="none"] .sort-arrow { visibility: hidden; }
-.list-head [aria-sort="ascending"] .sort-arrow { transform: rotate(180deg); }
-.list-head [aria-sort]:not([aria-sort="none"]) .sort { color: var(--text); }
-.sort-arrow { flex: none; }
-.list-scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; }
-.rows { margin: 0; padding: 0; list-style: none; }
-
-.row {
-  display: grid; align-items: center; gap: 0 16px; min-height: var(--row); padding: 4px 16px;
-  border-bottom: 1px solid var(--divider);
-}
-.row:hover { background: var(--hover); }
-.row.is-selected, .row.is-selected:hover { background: var(--selected); }
-.row:focus-visible { outline-offset: -2px; }
-.cover {
-  position: relative; display: grid; place-items: center; width: 34px; height: 34px; overflow: hidden;
-  border-radius: var(--radius-sm); background: var(--selected); color: var(--text-subtle);
-}
-.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.cell-main { min-width: 0; }
-.title, .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sub { color: var(--text-subtle); font-size: var(--fs-sm); }
-.sub:empty { display: none; }
-.sub.danger { color: var(--danger); white-space: normal; user-select: text; }
-.sub.note { color: var(--warning); white-space: normal; }
-.sub.now { color: var(--text-muted); }
-/* A VPN client's proxy found on a card Spotify refused, one click from use */
-.offer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; color: var(--text-muted); font-size: var(--fs-sm); }
-.offer[hidden] { display: none; }
-.offer .tool-btn { height: var(--h-sm); padding: 0 8px; color: var(--accent-fg); font-size: var(--fs-sm); }
-/* The format a download is written in: a quiet label, not the accent, which belongs to the Download button. When
-   every download in the list has the same one it says nothing and is left out; a trial run keeps its own */
-.tag {
-  justify-self: start; padding: 0 7px; border: 1px solid var(--border); border-radius: var(--radius);
-  color: var(--text-subtle); font-size: var(--fs-xs); font-weight: 600; line-height: 18px;
-}
-.tag:empty { display: none; }
-#jobs.one-format .tag:not(.trial) { visibility: hidden; width: 0; padding: 0; border: 0; }
-.cell-release, .cell-source {
-  overflow: hidden; color: var(--text-subtle); font-size: var(--fs-sm); text-overflow: ellipsis; white-space: nowrap;
-}
-.cell-dur, .cell-year, .cell-count, .cell-size, .cell-date { color: var(--text-subtle); font-size: var(--fs-sm); }
-.cell-actions { display: flex; justify-content: flex-end; gap: 4px; }
-
-.cell-status { display: grid; gap: 4px; min-width: 0; }
-.status-line {
-  display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden;
-  color: var(--text-muted); font-size: var(--fs-sm); white-space: nowrap; font-variant-numeric: tabular-nums;
-}
-.status-text { overflow: hidden; text-overflow: ellipsis; }
-.tone-muted .status-line { color: var(--text-subtle); }
-.tone-primary .status-line { color: var(--text); }
-.tone-success .status-line { color: var(--success); }
-.tone-warning .status-line { color: var(--warning); }
-.tone-danger .status-line { color: var(--danger); }
-.bar { position: relative; height: 5px; overflow: hidden; border-radius: var(--radius-pill); background: var(--divider); }
-.bar-fill {
-  position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p, 0) * 100%);
-  background: var(--bar-fill); /* the ink of the player's line and the bar's ring */
-  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, 0 100%);
-  /* Updates come twice a second: an even glide between them reads as one motion */
-  transition: width 520ms linear;
+  border: 0;
+  box-shadow: none;
+  opacity: 1 !important;
+  transform: none !important;
 }
 
-/* The sign of each step, copied out of its symbol (drawIcon) so the parts
-   inside can move. The arc turns where no number is known; the glass circles
-   as if on the trail; the bars of the loudness come to one height. */
-.status-icon[data-icon="spinner"] { animation: spin 0.9s linear infinite; }
-.status-icon[data-icon="search"] { animation: sniff 1.6s linear infinite; }
-.status-icon[data-icon="level"] path {
-  transform-box: fill-box; transform-origin: 50% 100%; animation: 1.8s ease-in-out infinite;
+.itunes-transport {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
-.status-icon[data-icon="level"] path:nth-child(1) { animation-name: level-a; }
-.status-icon[data-icon="level"] path:nth-child(2) { animation-name: level-b; }
-.status-icon[data-icon="level"] path:nth-child(3) { animation-name: level-c; }
-@keyframes spin { to { transform: rotate(360deg); } }
-/* Matching lists interpolate function by function: the turn and the turn back
-   cancel out, and the offset between them draws a circle */
-@keyframes sniff {
-  from { transform: rotate(0deg) translateX(1.5px) rotate(0deg); }
-  to { transform: rotate(360deg) translateX(1.5px) rotate(-360deg); }
+.round {
+  border-radius: 50%;
+  border: 1px solid #5b5b5b;
+  background: linear-gradient(#ffffff, #e6e6e6 48%, #cdcdcd 52%, #ececec);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 1px 0 #ffffff;
+  display: grid;
+  place-items: center;
+  color: #262626;
+  padding: 0;
+  flex: none;
 }
-@keyframes level-a { 0%, 100% { transform: scaleY(1.6); } 45%, 80% { transform: none; } }
-@keyframes level-b { 0%, 100% { transform: scaleY(0.5); } 45%, 80% { transform: none; } }
-@keyframes level-c { 0%, 100% { transform: scaleY(1.25); } 45%, 80% { transform: none; } }
+.round:active {
+  background: linear-gradient(#b9b9b9, #cfcfcf 50%, #c2c2c2 52%, #d9d9d9);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.round.s { width: 32px; height: 32px; }
+.round.l { width: 40px; height: 40px; }
+.round .icon { width: 14px; height: 14px; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.8)); }
+.round.l .icon { width: 17px; height: 17px; }
 
-/* Downloads */
-.job-row { grid-template-columns: 24px 48px minmax(0, 1fr) auto 260px 72px; min-height: 64px; }
-/* A release's cover is large enough to be recognised, and its bar to be seen from across the room */
-.job-row .cover { width: 48px; height: 48px; border-radius: var(--radius); }
-.job-row .bar { height: 6px; border-radius: var(--radius-pill); }
-.expander { display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--radius-sm); color: var(--text-subtle); }
-.expander:hover { color: var(--text); }
-.expander .icon { transition: transform var(--settle) var(--ease); }
-.expander[aria-expanded="true"] .icon { transform: rotate(90deg); }
-.job:not(.has-tracks) .expander { visibility: hidden; }
-.job.is-error .sub { color: var(--danger); white-space: normal; user-select: text; }
-
-.job { animation: row-in var(--quick) var(--ease); }
-.job.leaving { opacity: 0; transform: translateY(-4px); transition: opacity var(--quick) ease-out, transform var(--quick) ease-out; }
-@keyframes row-in { from { opacity: 0; transform: translateY(-6px); } }
-
-/* The fold itself is animated by the script (foldTracks), which knows how much
-   of the list is on screen; overflow clips the rows while the height moves. */
-.tracks { margin: 0; padding: 0; list-style: none; background: var(--inset); overflow: hidden; }
-.track { grid-template-columns: 24px 34px minmax(0, 1fr) 140px 52px 260px 72px; min-height: var(--row-sm); padding-top: 4px; padding-bottom: 4px; }
-.track::before { content: ""; }
-.track .num { color: var(--text-subtle); font-size: var(--fs-sm); }
-.track .cell-release { display: none; }
-.track .cell-status { grid-column: 6; }
-.track .bar { height: 4px; }
-
-
-.library-grid { grid-template-columns: 34px minmax(0, 1fr) 54px 64px 90px 104px 38px; }
-.library-row .open { opacity: 0; }
-.library-row:hover .open, .library-row:focus-within .open { opacity: 1; }
-
-/* The library's bar, one line at any width: the name of what is on the screen with how much of it, then the
-   order, the view, the filter and the buttons. The name is never cut short: what stands beside it gives way
-   first (it is measured as if empty, so the pair asks for no more than the name), then the words of the
-   order and the filter's width. */
-.library-head {
-  display: flex; flex: none; align-items: center; gap: 8px; padding: 10px 14px 10px 20px;
-  border-bottom: 1px solid var(--divider);
+.itunes-volume {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 12px;
+  color: #3a3a3a;
 }
-.library-what { display: flex; flex: 1 1 0; align-items: baseline; gap: 12px; min-width: min-content; }
-/* The name opens the list of views where the list is its menu; where the list stands beside, it is a heading */
-.library-title {
-  display: inline-flex; flex: none; align-items: center; gap: 6px; max-width: 280px; height: var(--h);
-  margin-left: -8px; padding: 0 6px 0 8px; border-radius: var(--radius); color: var(--text);
-  font: 600 var(--fs-xl)/1.3 var(--font-display); letter-spacing: -0.01em;
-  transition: background-color var(--press) ease-out;
-}
-.library-title:not(:disabled):hover, .library-title[aria-expanded="true"] { background: var(--hover); }
-.library-title:disabled { opacity: 1; cursor: default; }
-.library-title .icon { flex: none; color: var(--text-subtle); transition: transform var(--settle) var(--ease); }
-.library-title[aria-expanded="true"] .icon { transform: rotate(180deg); }
-#library-title-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* How much is shown keeps room for its usual length: the words of the order give way before it does */
-.library-note { display: flex; flex: 1 1 0; align-items: baseline; gap: 10px; min-width: min(200px, 20cqi); contain: inline-size; }
-.library-summary {
-  flex: 0 99 auto; min-width: 0; overflow: hidden; color: var(--text-subtle); font-size: var(--fs-sm);
-  font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap;
-}
-/* The genre the library is narrowed to: it keeps its place when the count has none, and a click takes it off */
-.genre-chip {
-  display: inline-flex; flex: 0 1 auto; align-items: center; gap: 4px; min-width: 0; height: var(--h-sm); padding: 0 6px 0 10px;
-  border-radius: var(--radius); background: var(--selected); color: var(--text); font-size: var(--fs-sm); font-weight: 500;
-  transition: background-color var(--press) ease-out;
-}
-.genre-chip:hover { background: var(--selected-hover); }
-.genre-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.genre-chip .icon { flex: none; width: 14px; height: 14px; color: var(--text-subtle); }
-.library-search { flex: 0 1 200px; margin: 0 4px; }
-/* What the bar holds lies flat on it: an icon or a few words, 34 high, that take a shade under the pointer.
-   The filter alone has a rim, being the one thing there to type in, and an action with a name on it is a button. */
-.pick { position: relative; display: inline-flex; align-items: center; gap: 4px; padding-left: 12px; white-space: nowrap; }
-.pick select {
-  appearance: none; height: 100%; padding: 0 24px 0 4px; border: 0; border-radius: var(--radius); background: transparent;
-  color: var(--text); font: inherit; font-weight: 600;
-}
-.pick select option { background: var(--field); color: var(--text); font-weight: 400; }
-.pick .icon { position: absolute; right: 6px; pointer-events: none; }
-.sort-wrap { position: relative; display: inline-flex; flex: 0 4 auto; min-width: 0; }
-.more-wrap { position: relative; display: inline-flex; flex: none; }
-.more-menu { min-width: 250px; }
-#library-more[aria-expanded="true"] { background: var(--selected); color: var(--text); }
-.sort-button {
-  display: inline-flex; align-items: center; gap: 8px; min-width: 0; height: var(--h); padding: 0 10px;
-  border-radius: var(--radius); color: var(--text-muted); font-size: var(--fs-sm); font-weight: 500; white-space: nowrap;
-  transition: background-color var(--press) ease-out, color var(--press) ease-out;
-}
-.sort-button:hover { background: var(--hover); color: var(--text); }
-.sort-button[aria-expanded="true"] { background: var(--selected); color: var(--text); }
-.sort-button .icon { flex: none; color: var(--text-subtle); }
-/* The order is told by its words; its own icon stands for them only where they do not fit (below) */
-.sort-button > .icon:first-child { display: none; }
-#library-sort-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-/* The sorts are written in lower case after "by", so the menu begins them with a capital */
-.sort-menu { min-width: 230px; }
-.sort-menu .menu-name::first-letter, #library-sort-label::first-letter { text-transform: uppercase; }
-.segmented.small { height: var(--h-sm); }
-.segmented.small button { padding: 0 8px; }
-/* The view switch is two icons side by side, the one in use told by a shade: no frame round the pair, and
-   not a black block that outweighs the name */
-#library-view { gap: 2px; height: var(--h); overflow: visible; border: 0; background: none; }
-#view-library #library-view button { justify-content: center; width: var(--h); padding: 0; border: 0; border-radius: var(--radius); }
-#library-view button[aria-checked="true"] { background: var(--selected); color: var(--text); }
-#library-view button[aria-checked="true"]:focus-visible { outline-color: var(--accent-fg); }
-/* The buttons that are only an icon are flat as well */
-.library-head .tool-btn.icon-only { border-color: transparent; background: none; }
-.library-head .tool-btn.icon-only:hover { border-color: transparent; background: var(--hover); }
-.library-head .tool-btn.icon-only:focus-visible { outline-offset: 0; }
+.itunes-volume .vol-btn { width: 18px; height: 18px; display: grid; place-items: center; color: #3a3a3a; }
+.itunes-volume .vol-btn .icon, .itunes-volume .vol-hi { width: 12px; height: 12px; fill: currentColor; }
 
-/* The library's own list: its views, its genres and its playlists. A window wide enough has it in the column at
-   the side; in a narrower one it is the menu of the name in the bar. Synchronisation has its devices in one the same. */
-.lib-side { display: none; }
-.side-head {
-  margin: 0 8px 4px; color: var(--text-subtle); font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.04em;
+input.alu, #player-volume, #crossfade {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 84px;
+  height: 16px;
+  background: transparent;
+  margin: 0;
+}
+input.alu::-webkit-slider-runnable-track, #player-volume::-webkit-slider-runnable-track, #crossfade::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(#6f6f6f, #9a9a9a);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+input.alu::-webkit-slider-thumb, #player-volume::-webkit-slider-thumb, #crossfade::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -4px;
+  border-radius: 50%;
+  border: 1px solid #555555;
+  background: linear-gradient(#ffffff, #d4d4d4 50%, #c3c3c3 52%, #e9e9e9);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+
+/* LCD Display */
+.itunes-lcd {
+  position: relative;
+  width: min(500px, 38vw);
+  height: 54px;
+  border-radius: 7px;
+  border: 1px solid #6c6e60;
+  background: linear-gradient(var(--lcd-1), var(--lcd-2) 55%, var(--lcd-3));
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.7);
+  color: var(--lcd-ink);
+  text-align: center;
+  padding: 4px 46px 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+.itunes-lcd::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 50% 0;
+  background: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+.lcd-track {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 0;
+  background: none !important;
+}
+.lcd-track .player-names {
+  display: block;
+}
+.lcd-track .player-title {
+  display: block;
+  font-weight: bold;
+  font-size: 11.5px;
+  line-height: 14px;
+  color: var(--lcd-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lcd-track .player-artist {
+  display: block;
+  font-size: 11px;
+  line-height: 14px;
+  height: 14px;
+  color: var(--lcd-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lcd-prog {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  margin-top: 2px;
+  width: 100%;
+}
+.lcd-prog .player-time {
+  width: 34px;
+  font-size: 10px;
+  color: var(--lcd-ink);
+  font-variant-numeric: tabular-nums;
+}
+.lcd-prog .player-time:first-child { text-align: right; }
+.lcd-prog .player-time:last-child { text-align: left; }
+.lcd-bar {
+  flex: 1;
+  height: 9px;
+  border: 1px solid #55574b;
+  border-radius: 5px;
+  background: #f7f8f0;
+  position: relative;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+}
+#player-position {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 9px;
+  margin: 0;
+  background: linear-gradient(to right, #4a4c42 0%, #4a4c42 calc(var(--p, 0.38) * 100%), transparent calc(var(--p, 0.38) * 100%));
+  border-radius: 4px;
+}
+#player-position::-webkit-slider-runnable-track {
+  height: 7px;
+  background: transparent;
+}
+#player-position::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 9px;
+  height: 9px;
+  background: #2f3029;
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 1px #f7f8f0;
+  border-radius: 0;
+  margin-top: -1px;
+}
+.lcd-side {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  color: #55574b;
+  border-radius: 4px;
+}
+.lcd-side:hover, .lcd-side[aria-pressed="true"] { background: rgba(0, 0, 0, 0.08); }
+.lcd-side.l { left: 10px; }
+.lcd-side.r { right: 10px; }
+.lcd-side svg { width: 15px; height: 15px; fill: currentColor; stroke: none; }
+
+/* Right Toolbar Tools (Вид + Поиск) */
+.itunes-tools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 16px;
+  padding-right: 26px;
+}
+.itunes-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.itunes-tool label {
+  font-size: 10.5px;
+  color: #3b3b3b;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.itunes-seg {
+  display: flex;
+  border: 1px solid #5d5d5d;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.itunes-seg button {
+  border: 0;
+  border-right: 1px solid #7b7b7b;
+  width: 30px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#fdfdfd, #e3e3e3 50%, #d0d0d0 52%, #ececec);
+  color: #2b2b2b;
+  padding: 0;
+}
+.itunes-seg button:last-child { border-right: 0; }
+.itunes-seg button.on {
+  background: linear-gradient(#8f8f8f, #a9a9a9 50%, #9e9e9e 52%, #b6b6b6);
+  color: #ffffff;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.itunes-seg button svg { width: 14px; height: 14px; fill: currentColor; }
+
+.itunes-search {
+  position: relative;
+  width: 190px;
+}
+.itunes-search input {
+  width: 100%;
+  height: 22px;
+  border-radius: 11px;
+  border: 1px solid #6e6e6e;
+  padding: 0 10px 0 24px;
+  font: 12px var(--font);
+  background: #ffffff;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.7);
+  outline: none;
+}
+.itunes-search input:focus {
+  box-shadow: 0 0 0 3px rgba(80, 150, 240, 0.55), inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.itunes-search input::-webkit-search-cancel-button { display: none; }
+.itunes-search svg {
+  position: absolute;
+  left: 7px;
+  top: 4px;
+  width: 13px;
+  height: 13px;
+  fill: #6a6a6a;
+}
+
+/* ==========================================================================
+   LEFT SOURCE LIST (nav.side) + ARTWORK DOCK
+   ========================================================================== */
+.side {
+  grid-column: 1;
+  grid-row: 2;
+  background: var(--src);
+  border-right: 1px solid var(--src-edge);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  user-select: none;
+}
+.side-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.side-lists {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 10px;
+}
+.side .rail-only { display: none !important; }
+.side-head, .side h4 {
+  margin: 0;
+  padding: 11px 0 3px 10px;
+  font-size: 11px;
+  font-weight: bold;
+  color: var(--src-head);
   text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
 }
-.side-head:not(:first-child) { margin-top: 20px; }
-/* A heading with its action at the end of the line: the playlists' plus */
-.side-head-row { display: flex; align-items: center; margin: 20px 0 4px; }
-.side-head-row > .side-head { flex: 1; margin: 0 0 0 8px; }
+.side-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 8px;
+}
 .side-head-add {
-  display: grid; place-items: center; flex: none; width: 24px; height: 24px; margin-right: 4px;
-  border-radius: var(--radius-sm); color: var(--text-subtle); transition: background-color var(--press) ease-out;
+  width: 18px;
+  height: 18px;
+  margin-top: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--src-head);
+  border-radius: 3px;
 }
-.side-head-add:hover { background: var(--hover); color: var(--text); }
-.side-head-add:active { background: var(--selected); }
-.side-link { border-radius: var(--radius-sm); }
-.side-link:hover, .side-link[aria-current="page"] { color: var(--text); }
+.side-head-add:hover { background: rgba(0, 0, 0, 0.08); color: #222; }
+
 .side-item {
-  display: flex; align-items: center; gap: 10px; width: 100%; height: var(--h); padding: 0 8px;
-  border-radius: var(--radius); color: var(--text-muted); font-size: var(--fs-base); font-weight: 500; text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 22px;
+  padding: 0 10px 0 22px;
+  font-size: 12px;
+  color: #1c1c1c;
+  border-top: 1px solid transparent;
+  white-space: nowrap;
+  text-align: left;
+  position: relative;
 }
-.side-item:hover { background: var(--hover); color: var(--text); }
-.side-item[aria-current="page"], .side-item[aria-pressed="true"] { background: var(--selected); color: var(--text); font-weight: 600; }
-.side-item .icon { color: var(--text-subtle); }
-.side-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.side-n { flex: none; margin-left: auto; white-space: nowrap; color: var(--text-subtle); font-size: var(--fs-xs); font-weight: 400; font-variant-numeric: tabular-nums; }
-.side-n:empty { display: none; }
-.side-chevron { margin-left: -4px; transition: transform var(--settle) var(--ease); }
+.side-item .side-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+.side-item .side-n {
+  font-size: 10.5px;
+  color: #6b7787;
+  font-variant-numeric: tabular-nums;
+}
+#library-side > .side-item .side-n { display: none; }
+.side-sub .side-item { padding-left: 34px; height: 20px; font-size: 11.5px; }
+.side-chevron { width: 11px !important; height: 11px !important; opacity: 0.6; transition: transform 150ms; }
 #side-genres[aria-expanded="true"] .side-chevron { transform: rotate(180deg); }
-/* A long list of genres scrolls in its own box, so the playlists below it stay in sight */
-.side-sub { margin: 2px 0 4px 17px; padding-left: 8px; border-left: 1px solid var(--divider); max-height: 224px; overflow-y: auto; }
-.side-sub .side-item { height: var(--h-sm); font-size: var(--fs-sm); font-weight: 400; }
-.side-add { color: var(--text-subtle); }
-/* A wide window has the lists in the column at the side, and the names in the bars are only headings */
-@media (min-width: 1000px) {
-  .library-title { padding-right: 8px; }
-  .library-title .icon { display: none; }
+
+.side-item[aria-current="page"],
+.side-item[aria-pressed="true"] {
+  background: linear-gradient(var(--sel-1), var(--sel-2)) !important;
+  border-top-color: var(--sel-edge) !important;
+  color: #ffffff !important;
+  font-weight: bold;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
 }
-/* Narrower, the list is in its page again and opens under the name as a menu does */
-:is(#view-library, #view-sync) { position: relative; }
-/* Where it will stand is set before it is shown, so that it can fade from there as the other menus do */
-:is(#view-library, #view-sync) > .lib-side {
-  position: absolute; top: 50px; left: 12px; z-index: 10; width: 264px; max-height: calc(100% - 62px);
-  padding: 8px; overflow-y: auto; border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
-  background: var(--field); box-shadow: var(--menu-shadow);
-  opacity: 0; transform: scale(0.96); transform-origin: top left; pointer-events: none;
-  transition: opacity var(--exit) var(--ease-out), transform var(--exit) var(--ease-out), display var(--exit) allow-discrete;
+.side-item[aria-current="page"] svg.i,
+.side-item[aria-pressed="true"] svg.i,
+.side-item[aria-current="page"] .icon,
+.side-item[aria-pressed="true"] .icon {
+  fill: #ffffff !important;
+  color: #ffffff !important;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.25));
 }
-:is(#view-library, #view-sync).side-open > .lib-side {
-  display: block; opacity: 1; transform: none; pointer-events: auto; transition-duration: var(--pop);
-}
-@starting-style { :is(#view-library, #view-sync).side-open > .lib-side { opacity: 0; transform: scale(0.96); } }
-:is(#view-library, #view-sync) > .lib-side > .side-head:first-child { display: none; }
-:is(#view-library, #view-sync) > .lib-side > :is(.side-head, .side-head-row) { margin-top: 12px; }
-/* A button of the bar with a name shows the name; its icon is for a page too narrow for it (below) */
-.library-head > .tool-btn:not(.icon-only) > .icon { display: none; }
-/* A page narrower than that tells the order by its icon alone */
-@container content (width < 1000px) {
-  #library-sort-label { display: none; }
-  .sort-button > .icon:first-child { display: block; }
-  .library-search { flex-basis: 160px; }
-  /* An action with a name on it is its icon too, so that what is shown and chosen keeps some room to be told in */
-  .library-head > .tool-btn span { display: none; }
-  .library-head > .tool-btn:not(.icon-only) > .icon { display: block; }
-  .library-head > .tool-btn { flex: none; justify-content: center; width: var(--h); padding: 0; border-color: transparent; background: none; }
-  .library-head > .tool-btn:hover { background: var(--hover); }
+.side-item[aria-current="page"] .side-n,
+.side-item[aria-pressed="true"] .side-n {
+  color: #ffffff !important;
 }
 
-.library-body { position: relative; display: flex; flex: 1; min-height: 0; }
-/* Sorting and the view switch mean nothing on an album's page */
-.page-open .library-head .sort-wrap, .page-open #library-view { visibility: hidden; }
-.library-panel { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.side:not([data-view="library"]) #library-side :is([aria-current="page"], [aria-pressed="true"]),
+.side:not([data-view="library"]) #side-playlists-box [aria-current="page"],
+.side:not([data-view="sync"]) #sync-side [aria-current="page"] {
+  background: none !important;
+  border-top-color: transparent !important;
+  color: #1c1c1c !important;
+  font-weight: normal !important;
+  text-shadow: none !important;
+}
+.side:not([data-view="library"]) #library-side :is([aria-current="page"], [aria-pressed="true"]) .c-blue,
+.side:not([data-view="library"]) #side-playlists-box [aria-current="page"] .c-blue,
+.side:not([data-view="sync"]) #sync-side [aria-current="page"] .c-blue { fill: #3f78c4 !important; color: #3f78c4 !important; filter: none !important; }
+.side:not([data-view="library"]) #library-side :is([aria-current="page"], [aria-pressed="true"]) .c-grey,
+.side:not([data-view="sync"]) #sync-side [aria-current="page"] .c-grey { fill: #66768c !important; color: #66768c !important; filter: none !important; }
+.side:not([data-view="library"]) #library-side :is([aria-current="page"], [aria-pressed="true"]) .c-red { fill: #d8434f !important; color: #d8434f !important; filter: none !important; }
+.side:not([data-view="library"]) #library-side :is([aria-current="page"], [aria-pressed="true"]) .c-orange { fill: #e0832b !important; color: #e0832b !important; filter: none !important; }
+.side:not([data-view="sync"]) #sync-side [aria-current="page"] .c-dark { fill: #4b4f57 !important; color: #4b4f57 !important; filter: none !important; }
+.side:not([data-view="library"]) #side-playlists-box [aria-current="page"] .c-purple { fill: #8661c9 !important; color: #8661c9 !important; filter: none !important; }
 
-/* Cover grid */
+.itunes-badge {
+  background: #8996ab;
+  color: #ffffff;
+  border-radius: 9px;
+  font-size: 10.5px;
+  font-weight: bold;
+  padding: 0 6px;
+  line-height: 15px;
+  text-shadow: none;
+}
+.side-item[aria-current="page"] .itunes-badge {
+  background: #ffffff;
+  color: #3a73cb;
+}
+.side-item .eject {
+  width: 13px;
+  height: 13px;
+  opacity: 0.65;
+  margin-left: 4px;
+}
+
+@property --ring-p { syntax: "<number>"; inherits: false; initial-value: 0; }
+.nav-ring {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.15);
+  border-top-color: #3a73cb;
+  animation: spin 1s linear infinite;
+}
+.side-item[aria-current="page"] .nav-ring {
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.nav-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warning);
+}
+
+/* Bottom-left "Сейчас исполняется" Artwork Dock */
+.itunes-artpane {
+  border-top: 1px solid #9aa2ac;
+  flex: none;
+}
+.artpane-head {
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: bold;
+  color: #444444;
+  background: linear-gradient(#f2f2f2, #d5d5d5);
+  border-bottom: 1px solid #a5a5a5;
+  text-shadow: 0 1px 0 #ffffff;
+}
+.artpane-body {
+  width: 100%;
+  aspect-ratio: 1;
+  position: relative;
+  background: #cfd6df;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.artpane-body img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.artpane-body .icon { width: 42px; height: 42px; color: #8e98a6; }
+
+/* ==========================================================================
+   BOTTOM STATUS BAR (.itunes-bottom)
+   ========================================================================== */
+.itunes-bottom {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: 212px 1fr auto;
+  align-items: center;
+  background: linear-gradient(#e2e2e2, #c4c4c4 60%, #b8b8b8);
+  border-top: 1px solid #6b6b6b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  user-select: none;
+  z-index: 25;
+}
+.bbtns {
+  display: flex;
+  gap: 6px;
+  padding-left: 8px;
+}
+.sq {
+  width: 30px;
+  height: 21px;
+  border: 1px solid #6a6a6a;
+  border-radius: 3px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#fdfdfd, #e2e2e2 50%, #cfcfcf 52%, #e9e9e9);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  color: #333333;
+  padding: 0;
+}
+.sq.on {
+  background: linear-gradient(#8f8f8f, #a9a9a9 50%, #9e9e9e 52%, #b6b6b6);
+  color: #ffffff;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.sq svg { width: 13px; height: 13px; fill: currentColor; }
+.itunes-bottom .status {
+  text-align: center;
+  font-size: 11px;
+  font-weight: bold;
+  color: #3a3a3a;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 12px;
+}
+.rbtns {
+  display: flex;
+  gap: 6px;
+  padding-right: 10px;
+}
+.pill {
+  height: 21px;
+  border: 1px solid #6a6a6a;
+  border-radius: 11px;
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: #222222;
+  background: linear-gradient(#fdfdfd, #e2e2e2 50%, #cfcfcf 52%, #e9e9e9);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.pill:active {
+  background: linear-gradient(#b9b9b9, #cfcfcf 50%, #c2c2c2 52%, #d9d9d9);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.pill svg { width: 12px; height: 12px; fill: currentColor; }
+
+/* ==========================================================================
+   MAIN CONTENT AREA (.main & shared controls)
+   ========================================================================== */
+.main {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  overflow: hidden;
+  container: content / inline-size;
+}
+.view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: #ffffff;
+}
+
+/* Aqua & Metallic Buttons */
+.btn.primary, .aqua {
+  height: 24px;
+  border-radius: 12px;
+  border: 1px solid var(--aqua-edge);
+  padding: 0 18px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #ffffff !important;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+  background: linear-gradient(var(--aqua-1), var(--aqua-2) 50%, var(--aqua-3) 52%, var(--aqua-4));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn.primary:hover, .aqua:hover {
+  filter: brightness(1.06);
+}
+.btn.primary:active, .aqua:active {
+  filter: brightness(0.92);
+}
+
+.tool-btn, .btn.ghost, .btn:not(.primary):not(.danger), .sort-button {
+  height: 22px;
+  border-radius: 11px;
+  border: 1px solid #757575;
+  padding: 0 12px;
+  font-size: 11px;
+  color: #222222;
+  background: linear-gradient(#fdfdfd, #e8e8e8 50%, #d7d7d7 52%, #efefef);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.tool-btn.icon-only {
+  width: 24px;
+  padding: 0;
+  border-radius: 4px;
+}
+.tool-btn:hover, .btn.ghost:hover, .sort-button:hover {
+  border-color: #555555;
+}
+.tool-btn:active, .btn.ghost:active, .sort-button:active {
+  background: linear-gradient(#c6c6c6, #d8d8d8);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.btn.danger, .tool-btn.danger {
+  color: #b42318;
+}
+
+/* Segmented pills (.itunes-tabs & .segmented) */
+.itunes-tabs, .segmented {
+  display: inline-flex;
+  border: 1px solid #6d6d6d;
+  border-radius: 11px;
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.itunes-tabs button, .segmented button {
+  border: 0;
+  border-right: 1px solid #8a8a8a;
+  height: 20px;
+  padding: 0 14px;
+  font-size: 11px;
+  color: #222222;
+  background: linear-gradient(#fdfdfd, #e4e4e4 50%, #d2d2d2 52%, #ececec);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.itunes-tabs button:last-child, .segmented button:last-child { border-right: 0; }
+.itunes-tabs button.on, .segmented button[aria-checked="true"], .segmented button[aria-selected="true"] {
+  background: linear-gradient(#7d7d7d, #959595 50%, #8b8b8b 52%, #a5a5a5);
+  color: #ffffff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* Mac OS X Aqua Popup Button & Select */
+.itunes-popup-btn {
+  height: 24px;
+  border: 1px solid #6a6a6a;
+  border-radius: 5px;
+  padding: 0 0 0 10px;
+  font-size: 12px;
+  background: linear-gradient(#fdfdfd, #e8e8e8 50%, #d9d9d9 52%, #efefef);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  overflow: hidden;
+  gap: 10px;
+}
+.itunes-popup-btn .popup-cap {
+  height: 100%;
+  width: 20px;
+  display: grid;
+  place-items: center;
+  border-left: 1px solid #2a5fa6;
+  background: linear-gradient(var(--aqua-1), var(--aqua-2) 50%, var(--aqua-3) 52%, var(--aqua-4));
+  color: #ffffff;
+  font-size: 7px;
+  line-height: 7px;
+  text-align: center;
+}
+.select {
+  height: 24px;
+  border: 1px solid #6a6a6a;
+  border-radius: 5px;
+  padding: 0 24px 0 10px;
+  font: 12px var(--font);
+  color: #222222;
+  background:
+    linear-gradient(var(--aqua-1), var(--aqua-2) 50%, var(--aqua-3) 52%, var(--aqua-4)) right center / 20px 100% no-repeat,
+    linear-gradient(#fdfdfd, #e8e8e8 50%, #d9d9d9 52%, #efefef);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* Aqua Checkbox / Switch */
+.switch {
+  width: 15px;
+  height: 15px;
+  border: 1px solid #7a7a7a;
+  border-radius: 3px;
+  background: linear-gradient(#ffffff, #e2e2e2);
+  position: relative;
+  flex: none;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.switch[aria-checked="true"] {
+  border-color: var(--aqua-edge);
+  background: linear-gradient(var(--aqua-1), var(--aqua-2) 50%, var(--aqua-3) 52%, var(--aqua-4));
+}
+.switch[aria-checked="true"]::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.chk {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #6f7f99;
+  border-radius: 2px;
+  background: linear-gradient(#ffffff, #e1e7f1);
+  vertical-align: -2px;
+  position: relative;
+}
+.chk::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 3px;
+  height: 7px;
+  border: solid #1e3f73;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* ==========================================================================
+   COVER FLOW & HOME VIEW (#view-home)
+   ========================================================================== */
+.itunes-cf-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.cf {
+  position: relative;
+  flex: none;
+  height: 360px;
+  background: radial-gradient(ellipse 80% 70% at 50% 100%, #454545 0%, #1a1a1a 55%, #000000 100%);
+  overflow: hidden;
+  perspective: 700px;
+  user-select: none;
+}
+.cf-stage {
+  position: absolute;
+  left: 50%;
+  top: 34px;
+  width: 0;
+  height: 230px;
+  transform-style: preserve-3d;
+}
+.cf-item {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  left: -105px;
+  top: 0;
+  background: #222222;
+  display: grid;
+  place-items: center;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transition: transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s;
+  -webkit-box-reflect: below 1px linear-gradient(transparent 58%, rgba(255, 255, 255, 0.3));
+}
+.cf-item .cover {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.cf-item img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cf-item .icon { width: 48px; height: 48px; color: #666; }
+.cf-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 46px;
+  text-align: center;
+  color: #ffffff;
+  pointer-events: none;
+}
+.cf-cap b { display: block; font-size: 13px; text-shadow: 0 1px 2px #000000; }
+.cf-cap span { font-size: 12px; color: #9c9c9c; }
+.cf-scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: 52%;
+  height: 15px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.cf-scroll .arr {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: linear-gradient(#5a5a5a, #2c2c2c);
+  border: 1px solid #6a6a6a;
+  display: grid;
+  place-items: center;
+}
+.cf-scroll .arr svg { width: 7px; height: 7px; fill: #bbbbbb; }
+.cf-scroll .trk {
+  flex: 1;
+  height: 13px;
+  border-radius: 7px;
+  background: linear-gradient(#0c0c0c, #262626);
+  border: 1px solid #4a4a4a;
+  position: relative;
+}
+.cf-scroll .thumb {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  border-radius: 6px;
+  background: linear-gradient(#9a9a9a, #5f5f5f 50%, #545454 52%, #7a7a7a);
+  transition: left 0.4s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.cf-full {
+  position: absolute;
+  right: 14px;
+  bottom: 13px;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid #666666;
+  background: linear-gradient(#555555, #2a2a2a);
+  display: grid;
+  place-items: center;
+}
+.cf-full svg { width: 11px; height: 11px; fill: #cccccc; }
+.itunes-splitter {
+  height: 6px;
+  flex: none;
+  background: linear-gradient(#d8d8d8, #b1b1b1);
+  border-top: 1px solid #8a8a8a;
+  border-bottom: 1px solid #8a8a8a;
+}
+
+.itunes-table-wrap {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+table.itunes-songs {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 11px;
+}
+.itunes-songs th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 19px;
+  padding: 0 6px;
+  text-align: left;
+  font-weight: normal;
+  color: #222222;
+  background: linear-gradient(#fcfcfc, #e2e2e2);
+  border-right: 1px solid #bdbdbd;
+  border-bottom: 1px solid #979797;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.itunes-songs th.sorted {
+  background: linear-gradient(#c9dcf3, #9fc0ea 50%, #93b7e6 52%, #bcd5f3);
+  border-bottom-color: #6f8fbf;
+}
+.itunes-songs th.sorted::after {
+  content: "▲";
+  font-size: 7px;
+  float: right;
+  color: #2c4f7f;
+  margin-top: 1px;
+}
+.itunes-songs th.sorted.desc::after { content: "▼"; }
+.itunes-songs td {
+  height: 19px;
+  padding: 0 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.itunes-songs tr:nth-child(even) td { background: var(--stripe); }
+.itunes-songs tr.sel td { background: var(--row-sel); color: #ffffff; }
+.itunes-songs td.n { text-align: right; color: #666666; font-variant-numeric: tabular-nums; }
+.itunes-songs td.dim { color: #666666; }
+.itunes-songs tr.sel td.n, .itunes-songs tr.sel td.dim { color: #ffffff; }
+.itunes-songs td.ind { padding: 0; text-align: center; }
+.itunes-songs td.ind svg { width: 12px; height: 12px; fill: #3d80df; vertical-align: -2px; }
+.itunes-songs tr.sel td.ind svg { fill: #ffffff; }
+
+/* ==========================================================================
+   LIBRARY VIEW (#view-library: Sub-bar, Column Browser, Tables, Grid)
+   ========================================================================== */
+.library-head {
+  height: 30px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  background: linear-gradient(#f4f4f4, #d9d9d9);
+  border-bottom: 1px solid #9c9c9c;
+  position: relative;
+}
+.library-what {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 28%;
+  overflow: hidden;
+}
+.library-title {
+  font-weight: bold;
+  font-size: 12px;
+  color: #2a2a2a;
+  text-shadow: 0 1px 0 #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.library-title:disabled { opacity: 1; }
+.library-title .icon { display: none; }
+.library-summary { display: none; }
+.genre-chip {
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 9px;
+  border: 1px solid #6f8fbf;
+  background: linear-gradient(#dce9fa, #b8d2f4);
+  font-size: 10.5px;
+  color: #1e3f73;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.genre-chip .icon { width: 10px; height: 10px; }
+
+.library-head .sort-wrap,
+.library-head .more-wrap,
+#library-view,
+#library-shuffle {
+  display: none !important;
+}
+.itunes-gridsize {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #555555;
+}
+.itunes-gridsize i {
+  display: block;
+  border: 1px solid #666666;
+  background: #ffffff;
+}
+.itunes-gridsize input { width: 80px; }
+
+.library-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+}
+.library-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.list-scroll {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* 3-Column iTunes Column Browser */
+.itunes-browser {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  height: 150px;
+  border-bottom: 1px solid #8f8f8f;
+  flex: none;
+  background: #ffffff;
+}
+.cb-col {
+  border-right: 1px solid #b9b9b9;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.cb-col:last-child { border-right: 0; }
+.cb-head {
+  height: 19px;
+  line-height: 18px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #333333;
+  background: linear-gradient(#fafafa, #dedede);
+  border-bottom: 1px solid #a6a6a6;
+  text-align: center;
+}
+.cb-list {
+  overflow-y: auto;
+  flex: 1;
+}
+.cb-list div {
+  height: 17px;
+  line-height: 17px;
+  padding: 0 9px;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cb-list div.sel { background: #c6d3e6; }
+.cb-list div.sel.focus { background: var(--row-sel); color: #ffffff; }
+
+/* Striped Song & Album Tables (#library-head, #tracks-head, #library, #library-tracks) */
+.list-head.columns {
+  display: grid;
+  align-items: center;
+  height: 19px;
+  font-size: 11px;
+  color: #222222;
+  background: linear-gradient(#fcfcfc, #e2e2e2);
+  border-bottom: 1px solid #979797;
+  flex: none;
+}
+.list-head.columns > span {
+  height: 100%;
+  line-height: 18px;
+  padding: 0 6px;
+  border-right: 1px solid #bdbdbd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.list-head.columns > span:last-child { border-right: 0; }
+.list-head.columns > span.sorted,
+.list-head.columns > span[aria-sort="ascending"],
+.list-head.columns > span[aria-sort="descending"] {
+  background: linear-gradient(#c9dcf3, #9fc0ea 50%, #93b7e6 52%, #bcd5f3);
+  border-bottom: 1px solid #6f8fbf;
+}
+.list-head.columns .sort {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+}
+.list-head.columns .sort-arrow { width: 9px; height: 9px; opacity: 0.7; }
+
+#library-head,
+#library .library-row {
+  grid-template-columns: 22px minmax(180px, 2.2fr) minmax(130px, 1.5fr) 56px minmax(100px, 1.1fr) 64px 82px 100px 56px;
+}
+#tracks-head,
+#library-tracks .track-item {
+  grid-template-columns: 20px 22px minmax(180px, 2.4fr) 54px minmax(120px, 1.4fr) minmax(130px, 1.5fr) minmax(90px, 1fr) 48px 76px 56px 28px;
+}
+
+#library .library-row,
+#library-tracks .track-item {
+  display: grid;
+  align-items: center;
+  height: 19px;
+  font-size: 11px;
+  color: #1c1c1c;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 19px;
+}
+#library .library-row > *,
+#library-tracks .track-item > * {
+  padding: 0 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#library .library-row:nth-child(even),
+#library-tracks .track-item:nth-child(even) {
+  background: var(--stripe);
+}
+#library .library-row[aria-selected="true"],
+#library .library-row.is-playing,
+#library-tracks .track-item.is-playing {
+  background: var(--row-sel) !important;
+  color: #ffffff !important;
+}
+#library .library-row[aria-selected="true"] .sub,
+#library .library-row[aria-selected="true"] .dim,
+#library .library-row[aria-selected="true"] .num,
+#library-tracks .track-item.is-playing .sub,
+#library-tracks .track-item.is-playing .num {
+  color: #ffffff !important;
+}
+#library .library-row .title { font-weight: bold; }
+.cell-ind, .cell-chk { padding: 0 !important; text-align: center; }
+.cell-ind svg { width: 12px; height: 12px; fill: #3d80df; vertical-align: -2px; }
+.is-playing .cell-ind svg, [aria-selected="true"] .cell-ind svg { fill: #ffffff; }
+.cell-stars { letter-spacing: 1px; color: #444444; }
+.cell-stars .dots { opacity: 0.35; }
+.is-playing .cell-stars { color: #ffffff; }
+.row-more { width: 18px; height: 18px; opacity: 0; display: grid; place-items: center; }
+.track-item:hover .row-more { opacity: 1; }
+.cell-actions { display: flex; gap: 4px; justify-content: flex-end; }
+.cell-actions .icon-btn { width: 18px; height: 18px; display: grid; place-items: center; opacity: 0.7; }
+
+/* Grid View (#library-cards, #library-artists, #library-playlists) */
 .cards {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 20px;
-  align-content: start; padding: 20px 20px 28px;
+  --tile: 150px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr));
+  gap: 22px 22px;
+  padding: 18px 24px 30px;
 }
-.card { min-width: 0; border-radius: var(--radius-md); outline: none; }
-/* A library of hundreds of covers is laid out only where it is on screen: opening the tab
-   took over a second otherwise. The clip margin leaves room for the lifted cover's shadow
-   and the outlines, which the containment would cut at the card's edge */
-#library-cards > .card, #library-artists > .card {
-  content-visibility: auto; contain-intrinsic-block-size: auto 220px; overflow-clip-margin: 40px;
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  outline: none;
 }
-/* The same for the rows of the list and of the tracks, which have nothing outside their edges */
-#library > .library-row, #library-tracks > .track-item {
-  content-visibility: auto; contain-intrinsic-block-size: auto var(--row);
+#library-cards .card,
+#library-artists .card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 195px;
 }
-/* The home page: a heading and one row of covers under it, as many as the
-   width takes; the rest of a row is cut off, the library has them all */
-.home { padding: 12px 0 24px; }
-/* The heading of a row or a section, the same on the home page, in Search and under an album */
-.home-heading { margin: 16px 20px 0; font: 600 var(--fs-xl)/1.3 var(--font-display); }
-.home-cards { grid-template-rows: auto; grid-auto-rows: 0; row-gap: 0; overflow: hidden; padding: 12px 20px 0; margin-bottom: 8px; }
-.home-empty { position: static; min-height: 70vh; }
-/* The greeting opens the page in large type, as an album's name does, and its bar is bare: no name and no line
-   until the page has scrolled under it (the script lights them) */
-.home-hello { margin: 8px 20px 0; font: 600 var(--fs-title)/1.15 var(--font-display); letter-spacing: -0.015em; }
-.home-head { border-bottom-color: transparent; transition: border-color var(--quick) ease-out; }
-.home-head.lined { border-bottom-color: var(--divider); }
-.home-head .home-greeting { opacity: 0; transition: opacity var(--quick) ease-out; }
-.home-head.titled .home-greeting { opacity: 1; }
-/* Over the rows: the album to go on with, and a few to start from */
-.home-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 12px; padding: 20px 20px 4px; }
-.home-feature {
-  --wash: hsl(var(--tint-h, 0) clamp(0%, var(--tint-s, 0%), var(--band-s-max)) var(--band-l) / var(--tint-a, 0));
-  display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 24px; align-items: center; padding: 20px;
-  border-radius: var(--radius-lg); background: linear-gradient(var(--wash), var(--wash)), var(--field);
-  box-shadow: inset 0 0 0 1px var(--divider); transition: background-color var(--settle) var(--ease);
+.card-cover, .artist-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #e4e7ec;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
 }
-.home-feature-cover {
-  position: relative; width: 168px; height: 168px; overflow: hidden; border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
+.card-cover img, .artist-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.home-feature-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.home-feature-cover .icon { width: 44px; height: 44px; --icon-weight: 0px; }
-.home-feature-text { min-width: 0; }
-/* Why this album is at the head, said in plain words over its name, not in spaced capitals */
-.home-feature-kicker { margin: 0 0 6px; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 500; }
-.home-feature-title {
-  margin: 0; font: 600 var(--fs-3xl)/1.15 var(--font-display); letter-spacing: -0.015em; overflow-wrap: anywhere;
+.card-cover > .icon { width: 36px; height: 36px; color: #9aa2af; }
+.artist-photo .initials {
+  font-size: 28px;
+  font-weight: bold;
+  color: #7a8494;
 }
-.home-feature-sub { margin: 4px 0 20px; color: var(--text-muted); }
-.home-feature-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-/* Six of what is nearest to hand: favourites first, then what was played last */
-.home-quick { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 12px; }
-.home-quick:empty { display: none; }
-/* A wide window has them beside the album at the head, two to a row, so the head of the page is tiles across its
-   width and not a band with its right half empty; with none of them the album takes the width */
-@container content (min-width: 1000px) {
-  .home-top { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-  .home-feature:has(+ .home-quick:empty) { grid-column: 1 / -1; }
-  .home-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
-}
-.card.quick {
-  display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px;
-  align-content: center; align-items: center; padding: 8px 12px 8px 8px; border-radius: var(--radius-md);
-  background: var(--selected); transition: background-color var(--quick) ease-out;
-}
-.card.quick:hover { background: var(--selected-hover); }
-.card.quick .card-cover { grid-row: 1 / 3; width: 56px; height: 56px; aspect-ratio: auto; border-radius: var(--radius); }
-.card.quick:hover .card-cover { transform: none; box-shadow: none; }
-.card.quick .card-title { align-self: end; margin: 0; }
-.card.quick .card-sub { align-self: start; }
-.card.quick .play-btn, .card.quick .cover-mark { display: none; }
-@container content (max-width: 640px) {
-  .home-feature { grid-template-columns: 112px minmax(0, 1fr); gap: 16px; padding: 16px; }
-  .home-feature-cover { width: 112px; height: 112px; }
-}
-.card .card-cover {
-  width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--radius-md);
-  transition: transform var(--settle) var(--ease), box-shadow var(--settle) var(--ease);
-}
-.card-cover .icon { width: 30px; height: 30px; --icon-weight: 0px; }
-.card:hover .card-cover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
-.card:focus-visible .card-cover { outline: 2px solid var(--accent-fg); outline-offset: 3px; }
-.card.is-selected .card-cover { outline: 3px solid var(--text); outline-offset: 3px; }
-.card-title { margin-top: 8px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card-sub { color: var(--text-subtle); font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* A download under way, in the library before its files are: the cover grey
-   and faded, the download's own bar along its foot */
-.is-downloading .cover { background: var(--divider); }
-.is-downloading .cover img, .is-downloading .cover > .icon { filter: grayscale(1); opacity: 0.45; }
-.is-downloading .cover img:not([hidden]) ~ .icon { visibility: hidden; }
-.is-downloading .card-title, .is-downloading .title { color: var(--text-subtle); }
-/* On a picture the usual track would vanish: the scrim shows where the bar ends */
-.download-bar { position: absolute; left: 8px; right: 8px; bottom: 8px; background: var(--scrim); }
-.library-row .download-bar { left: 3px; right: 3px; bottom: 3px; height: 3px; }
-/* Cards rise into place one after another when a tab or a view is drawn: the first
-   screenful only, as the rest is out of sight and 800 animations are not free */
-.cards.entering .card:nth-child(-n + 48) { animation: card-in 360ms var(--ease) both; animation-delay: calc(var(--i, 0) * 18ms); }
-@keyframes card-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
-.cover img:not([hidden]) { animation: img-in 260ms ease-out; }
-/* The note stands for a missing picture: it goes as soon as the picture comes, not seen through its fade */
-.cover > img:not([hidden]) ~ .icon { visibility: hidden; }
-@keyframes img-in { from { opacity: 0; } }
+.artist-photo img:not([hidden]) ~ .initials { display: none; }
 
-/* Search */
-/* The Catalogue's field is in its own bar, at the head of its page */
-.search-service { margin-left: auto; color: var(--text-subtle); font-size: var(--fs-xs); }
-.search-section + .search-section { border-top: 1px solid var(--divider); }
-.search-head { margin: 0; padding: 20px 20px 0; font: 600 var(--fs-xl)/1.3 var(--font-display); }
-.search-note { margin-left: 8px; color: var(--text-subtle); font: 400 var(--fs-xs) var(--font); }
-/* The Catalogue's first screen: a row of albums under each heading, all of them behind "All" */
-.search-row-head { display: flex; align-items: flex-end; padding-right: 20px; }
-.search-row-head .search-head { flex: 1; min-width: 0; }
-.search-more { flex: none; margin-top: 20px; }
-.search-section.expanded .home-cards { grid-auto-rows: auto; row-gap: 20px; overflow: visible; margin-bottom: 20px; }
-/* It reads as one page, as the Home does: headings and room between the lists, no lines */
-#catalogue-home .search-section + .search-section { border-top: 0; }
-/* The Catalogue's bar: its name, a field of a reading width, and the refresh at the end */
-.catalogue-bar .field { flex: 0 1 480px; }
-.catalogue-bar #search-refresh { margin-left: auto; }
-/* The chart's songs a few to a column, in the chart's order across: a small cover, the name over whose it is,
-   and the button that downloads it */
-.search-tracks.catalogue-tracks {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 16px; padding: 12px 12px 4px;
+/* Stacked covers on Artists */
+.artist-card.stack { z-index: 0; }
+.artist-card.stack .artist-photo { overflow: visible; }
+.artist-card.stack .artist-photo::before,
+.artist-card.stack .artist-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #d7d7d7;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transform: rotate(-4deg);
+  z-index: -1;
 }
-.catalogue-tracks .search-track {
-  grid-template-columns: 40px minmax(0, 1fr) 34px; grid-template-rows: auto auto; column-gap: 12px; row-gap: 0;
-  padding: 6px 8px; border-bottom: 0; border-radius: var(--radius);
+.artist-card.stack .artist-photo::after {
+  transform: rotate(3deg);
+  background: #c4c4c4;
 }
-.catalogue-tracks .search-track .cover { grid-row: 1 / 3; width: 40px; height: 40px; }
-.catalogue-tracks .search-track .title { align-self: end; }
-.catalogue-tracks .search-track .cell-artists { grid-column: 2; align-self: start; }
-.catalogue-tracks .search-track :is(.cell-album, .cell-time) { display: none; }
-.catalogue-tracks .search-track .queue-btn { grid-column: 3; grid-row: 1 / 3; }
-/* What to show of the answer: all of it, or only the albums, the artists or the tracks */
-.search-bar { display: flex; align-items: center; flex: none; gap: 16px; padding: 8px 16px; border-bottom: 1px solid var(--divider); }
-.chips { display: flex; gap: 8px; }
-.chips button {
-  height: var(--h-sm); padding: 0 16px; border-radius: var(--radius); background: var(--selected); color: var(--text); font-weight: 600;
-  transition: background-color var(--press) ease-out, color var(--press) ease-out;
+
+.card.is-selected .card-cover,
+.card.is-playing .card-cover {
+  outline: 3px solid #3d80df;
+  outline-offset: 2px;
 }
-.chips button:hover { background: var(--selected-hover); }
-.chips button[aria-checked="true"] { background: var(--text); color: var(--bg); }
-#view-search:has(#search-page:not([hidden])) .search-bar { display: none; }
-/* Fetching afresh is for the first screen, its rows or its error: not for what a search found, nor for a page */
-#view-search:has(#search-input:not(:placeholder-shown), #search-page:not([hidden])) #search-refresh { display: none; }
-/* The answer that most likely is what was asked for, set larger than the rest */
-.search-best { padding: 12px 20px 4px; }
-.search-best .card.best {
-  display: grid; grid-template-columns: 120px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 20px; align-content: center;
-  align-items: center; max-width: 520px; padding: 16px; border-radius: var(--radius-lg); background: var(--selected);
-  transition: background-color var(--quick) ease-out;
+.card .play-btn, .card .queue-btn {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  color: #ffffff;
+  display: none;
+  place-items: center;
+  z-index: 2;
 }
-.search-best .card.best:hover { background: var(--selected-hover); }
-.search-best .best .card-cover, .search-best .best .artist-photo { grid-row: 1 / 3; width: 120px; }
-.search-best .best .card-cover { height: 120px; aspect-ratio: auto; }
-.search-best .best:hover .card-cover, .search-best .best:hover .artist-photo { transform: none; box-shadow: none; }
-.search-best .best .card-title { align-self: end; margin: 0; font-size: var(--fs-xl); line-height: 1.2; white-space: normal; }
-.search-best .best .card-sub { align-self: start; margin-top: 4px; white-space: normal; }
-.search-best .best .queue-btn { opacity: 1; transform: none; }
-.search-section .cards { padding-top: 12px; }
-.search-section .home-quick { margin: 12px 20px 4px; }
-.search-artists { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
-.search-card .card-cover { position: relative; overflow: hidden; }
-.search-card .card-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.search-card .queue-btn {
-  position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: var(--h-lg); height: var(--h-lg);
-  border-radius: 50%; background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-sm);
-  opacity: 0; transform: translateY(6px);
-  transition: opacity var(--quick) ease-out, transform var(--settle) var(--ease);
-}
-.search-card:hover .queue-btn, .search-card:focus-within .queue-btn, .search-card .queue-btn.is-queued {
-  opacity: 1; transform: none;
-}
-.search-card .queue-btn:active, .card .play-btn:active, .player-play:active { filter: brightness(0.9); }
-/* The library's covers play at once, as the search's download: the page is for more than that */
-.card .play-btn {
-  position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: var(--h-lg); height: var(--h-lg);
-  border-radius: 50%; background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-sm);
-  opacity: 0; transform: translateY(6px);
-  transition: opacity var(--quick) ease-out, transform var(--settle) var(--ease);
-}
-.card:hover .play-btn, .card:focus-within .play-btn { opacity: 1; transform: none; }
-.playlist-card .play-btn, .card.is-downloading .play-btn { display: none; }
-/* What the library holds already, so it is not downloaded twice by mistake: in ink, as the library's own marks
-   are; and its cover offers no Download, which its page still has for another edition */
-.in-library {
-  position: absolute; left: 8px; top: 8px; display: inline-flex; align-items: center; gap: 4px;
-  padding: 2px 8px 2px 4px; border-radius: var(--radius); background: var(--text); color: var(--bg);
-  box-shadow: var(--shadow-xs); font-size: var(--fs-xs); font-weight: 600;
-}
-.card-cover:has(.in-library:not([hidden])) .queue-btn:not(.is-queued) { display: none; }
-.in-library .icon { width: 13px; height: 13px; --icon-weight: 10px; }
-/* On a cover in the library: downloaded within the week, or with tracks still missing */
+.card:hover .play-btn, .card:hover .queue-btn { display: grid; }
+.card .play-btn .icon, .card .queue-btn .icon { width: 12px; height: 12px; }
+
 .cover-mark {
-  position: absolute; top: 8px; z-index: 1; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
-  border-radius: var(--radius); font-size: var(--fs-xs); font-weight: 600; box-shadow: var(--shadow-xs);
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
 }
-.cover-mark.new { left: 8px; background: var(--field); color: var(--text); }
-.cover-mark.gap { right: 8px; padding-left: 4px; background: var(--field); color: var(--text); }
-.cover-mark .icon { width: 13px; height: 13px; --icon-weight: 10px; }
-/* A heart at the foot of a favourite's cover, and filled on its page's button */
-.cover-mark.fav { top: auto; bottom: 8px; left: 8px; padding: 4px; background: var(--field); color: var(--accent-fg); }
-.cover-mark.fav .icon, .heart[aria-pressed="true"] .icon { --icon-line: none; --icon-full: inline; }
-.heart[aria-pressed="true"] { color: var(--accent-fg); }
-#album-page[data-kind="playlist"] [data-page-action="favourite"] { display: none; }
-.search-track .title { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.search-track .title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.in-library-tag { flex: none; color: var(--text-muted); font-size: var(--fs-xs); font-weight: 600; }
-.search-tracks { padding: 8px 8px 24px; }
-.search-track {
-  grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 52px 34px; cursor: default;
+.cover-mark.heart {
+  left: 6px;
+  bottom: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  color: #d8434f;
+  --icon-full: inline;
+  --icon-line: none;
 }
-.search-track .cover { position: relative; overflow: hidden; }
-.search-track .cover img, .search-card .cover img { object-fit: cover; }
-.queue-btn.is-queued { color: var(--accent-fg); }
-.search-card .queue-btn.is-queued { background: var(--field); color: var(--accent-fg); }
-.album-track.search-album-track { grid-template-columns: 34px minmax(0, 1.6fr) minmax(0, 1fr) 56px 34px; }
-.album-tracks.no-artists .album-track.search-album-track { grid-template-columns: 34px minmax(0, 1fr) 56px 34px; }
-.search-page .album-cover { position: relative; overflow: hidden; }
-.search-artist-page .artist-head { flex-wrap: wrap; margin-bottom: 8px; }
-.search-artist-page .artist-info { flex: 1 1 260px; min-width: 0; }
-.search-artist-page .album-actions { margin: 0; }
-.search-artist-page .artist-releases .cards { padding: 12px 0 24px; }
-.search-artist-page .search-head { padding: 12px 0 0; }
-.search-page .album-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-
-/* Artists */
-.artists .card { text-align: center; }
-.artist-photo {
-  position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; overflow: hidden;
-  border-radius: 50%; background: hsl(var(--hue, 260) 32% 42%); color: #FFFFFF;
-  transition: transform var(--settle) var(--ease), box-shadow var(--settle) var(--ease);
+.cover-mark.heart .icon { width: 11px; height: 11px; }
+.cover-mark.missing, .cover-mark.new {
+  top: 6px;
+  right: 6px;
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 }
-.artist-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.artist-photo img:not([hidden]) { animation: img-in 260ms ease-out; }
-.artist-photo .initials { font-size: var(--fs-2xl); font-weight: 600; letter-spacing: 0.02em; }
-.artist-card:hover .artist-photo { transform: translateY(-3px); box-shadow: var(--shadow-md); }
-.artist-card:focus-visible .artist-photo { outline: 2px solid var(--accent-fg); outline-offset: 3px; }
+.card-title {
+  margin-top: 7px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #1c1c1c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-sub {
+  font-size: 11px;
+  color: #777777;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-/* Tracks */
-.track-item { grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 52px 32px; cursor: default; }
-.track-item .title { min-width: 0; }
-/* The right padding is the scrollbar's width, so the columns stand over the rows' */
-.tracks-head { grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 52px 32px; gap: 0 16px; padding: 4px 28px 4px 16px; }
-/* The same menu as the right button gives, one click away at the end of a row */
-.row-more { width: var(--h-sm); height: var(--h-sm); justify-self: end; opacity: 0; transition: opacity var(--quick) ease-out; }
-.row-more .icon { --icon-weight: 10px; }
-.album-track:hover .row-more, .track-item:hover .row-more, .row-more:focus-visible, .row-more[aria-expanded="true"] { opacity: 1; }
+/* ==========================================================================
+   DOWNLOADS VIEW (#view-download)
+   ========================================================================== */
+.itunes-dl-banner {
+  flex: none;
+  padding: 14px 22px 12px;
+  background: linear-gradient(#fbfbfb, #e7e7e7);
+  border-bottom: 1px solid #a9a9a9;
+}
+.itunes-dl-title {
+  margin: 0 0 9px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #2a2a2a;
+  text-shadow: 0 1px 0 #ffffff;
+}
+.itunes-dl-title small {
+  font-size: 11px;
+  color: #777777;
+  font-weight: normal;
+  margin-left: 8px;
+}
+#view-download .toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+}
+#view-download .field {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  border-radius: 15px;
+  border: 1px solid #7c7c7c;
+  padding: 0 6px 0 12px;
+  background: #ffffff;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 0 #ffffff;
+  position: relative;
+}
+#view-download .field:focus-within {
+  box-shadow: 0 0 0 3px rgba(80, 150, 240, 0.5), inset 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+#view-download .field input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: 13px var(--font);
+  color: #1c1c1c;
+}
+#view-download .field .icon-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #666666;
+}
+#view-download .field .icon-btn:hover { background: #eeeeee; }
+.split {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+#submit {
+  height: 26px;
+  border-radius: 13px 0 0 13px;
+  padding: 0 16px;
+}
+#mode.split-arrow {
+  height: 26px;
+  width: 22px;
+  padding: 0;
+  border-radius: 0 13px 13px 0;
+  border-left: 1px solid rgba(0, 0, 0, 0.25);
+}
+.strip {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #555555;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.strip.danger { color: var(--danger); }
+.strip.warn { color: #8a5300; }
 
-/* Album and artist pages: drawn over the grid, which keeps its scroll position underneath */
+#view-download > .list-head {
+  flex: none;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 0 22px;
+  border-bottom: 1px solid #c9c9c9;
+  background: #f6f6f6;
+}
+.list-title { font-weight: bold; font-size: 12px; color: #222222; }
+.count, .list-status { font-size: 11px; color: #666666; }
+
+#jobs .job {
+  border-bottom: 1px solid #e3e3e3;
+}
+#jobs .job:nth-child(even) { background: var(--stripe); }
+.job-row {
+  display: grid;
+  grid-template-columns: 20px 52px minmax(180px, 1.1fr) minmax(220px, 1.4fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 22px 9px 12px;
+}
+.job-row .expander {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  color: #666666;
+  transition: transform 150ms;
+}
+.job-row .expander[aria-expanded="true"] { transform: rotate(90deg); }
+.job-row .cover {
+  width: 52px;
+  height: 52px;
+  background: #dfe4ec;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.job-row .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.job-row .title { font-weight: bold; font-size: 12px; color: #1c1c1c; }
+.job-row .sub { font-size: 11px; color: #666666; }
+.job-row .tag {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 9.5px;
+  color: #ffffff;
+  background: #8a96aa;
+  border-radius: 3px;
+  padding: 0 5px;
+}
+
+/* Aqua Barber-Pole Progress Bar */
+.bar, .aquabar {
+  height: 12px;
+  border-radius: 6px;
+  border: 1px solid #7a8aa1;
+  background: linear-gradient(#d9d9d9, #f5f5f5);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+  position: relative;
+}
+.bar-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--p, 0) * 100%);
+  border-radius: 5px;
+  background: linear-gradient(#b6d7fb, #5ba1ef 50%, #3c8be4 52%, #86c1f8);
+  overflow: hidden;
+  transition: width 0.35s ease;
+}
+.bar-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0 -24px 0 0;
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.28) 0 8px, rgba(255, 255, 255, 0) 8px 16px);
+  will-change: transform;
+  animation: barber 0.8s linear infinite;
+}
+@keyframes barber { to { transform: translate3d(22.6px, 0, 0); } }
+
+.status-line {
+  font-size: 11px;
+  color: #555555;
+  margin-top: 4px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.status-icon.success { color: var(--success); }
+.status-icon.danger { color: var(--danger); }
+.status-icon.primary { color: var(--accent); }
+
+#jobs .tracks {
+  padding: 2px 22px 10px 84px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 20px;
+}
+#jobs .track {
+  display: grid;
+  grid-template-columns: 20px 1fr auto auto;
+  gap: 6px;
+  align-items: center;
+  height: 18px;
+  font-size: 11px;
+  color: #444444;
+}
+#jobs .track .num { color: #999999; }
+#jobs .track .sub, #jobs .track .cell-release, #jobs .track .cell-source { display: none; }
+#jobs .track .bar { width: 60px; height: 8px; }
+
+/* ==========================================================================
+   CATALOGUE VIEW (#view-search — iTunes Store)
+   ========================================================================== */
+.itunes-crumbs {
+  flex: none;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: linear-gradient(#f4f4f4, #d8d8d8);
+  border-bottom: 1px solid #9c9c9c;
+  font-size: 11px;
+  color: #444444;
+}
+.itunes-navbtns {
+  display: flex;
+  border: 1px solid #6f6f6f;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.itunes-navbtns b {
+  width: 24px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#fdfdfd, #e2e2e2 50%, #d0d0d0 52%, #ececec);
+  border-right: 1px solid #8a8a8a;
+}
+.itunes-navbtns b:last-child { border-right: 0; }
+.itunes-navbtns svg { width: 10px; height: 10px; fill: #333333; }
+.crumbs-home { width: 14px; height: 14px; fill: #555555; }
+.crumbs-path { font-size: 11.5px; font-weight: normal; color: #444444; margin-right: 8px; }
+.crumbs-path b { color: #1c1c1c; }
+.itunes-crumbs .field {
+  width: 240px;
+  height: 22px;
+  border-radius: 11px;
+  border: 1px solid #6e6e6e;
+  padding: 0 8px;
+  background: #ffffff;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.itunes-crumbs .field input {
+  border: 0;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  font-size: 11.5px;
+}
+.search-service { margin-left: auto; color: #666666; font-size: 11px; }
+
+.search-bar {
+  padding: 6px 24px;
+  background: #f5f5f5;
+  border-bottom: 1px solid #dcdcdc;
+  display: flex;
+  align-items: center;
+}
+.chips {
+  display: inline-flex;
+  gap: 6px;
+}
+.chips button {
+  height: 20px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid #888888;
+  font-size: 11px;
+  background: linear-gradient(#ffffff, #e4e4e4);
+}
+.chips button[aria-checked="true"] {
+  background: linear-gradient(var(--sel-1), var(--sel-2));
+  border-color: var(--aqua-edge);
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.itunes-store-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 26px;
+  padding: 18px 26px 36px;
+  align-items: start;
+}
+#catalogue-home {
+  padding: 18px 26px 36px;
+}
+.search-section {
+  margin-bottom: 22px;
+}
+.search-row-head, .itunes-store-main .search-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid #d6d6d6;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+}
+.search-head {
+  font-size: 14px;
+  font-weight: bold;
+  color: #2a2a2a;
+}
+.search-note { font-size: 11px; font-weight: normal; color: #888888; margin-left: 6px; }
+#view-search .cards {
+  padding: 0;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 16px;
+}
+
+/* Best result hero banner */
+#search-best-section > .search-head { display: none; }
+#search-best .card.best {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 22px;
+  align-items: center;
+  padding: 20px;
+  border-radius: 8px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #2b2b2b, #4a4038 60%, #6b5134);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+#search-best .card.best .card-cover,
+#search-best .card.best .artist-photo {
+  width: 160px;
+  height: 160px;
+  aspect-ratio: 1;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+  -webkit-box-reflect: below 1px linear-gradient(transparent 75%, rgba(255, 255, 255, 0.2));
+}
+#search-best .card.best .card-title {
+  font-size: 26px;
+  color: #ffffff;
+  margin: 0;
+}
+#search-best .card.best .card-title::before {
+  content: "ЛУЧШИЙ РЕЗУЛЬТАТ";
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #f0c27a;
+  margin-bottom: 4px;
+}
+#search-best .card.best .card-sub {
+  font-size: 13px;
+  color: #cccccc;
+  margin-top: 4px;
+}
+#search-best .card.best .itunes-buy { display: none; }
+
+/* Store Buy / Download mini button on cards */
+.itunes-buy {
+  margin-top: 5px;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  border-radius: 3px;
+  border: 1px solid #8e8e8e;
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  color: #444444;
+  background: linear-gradient(#fcfcfc, #e2e2e2);
+  overflow: hidden;
+}
+.itunes-buy .buy-text { padding: 0 6px; }
+.itunes-buy i {
+  font-style: normal;
+  border-left: 1px solid #b5b5b5;
+  padding: 0 4px;
+  font-size: 7px;
+  line-height: 14px;
+}
+.itunes-buy.have {
+  color: #3b9a45;
+  border-color: #9bc59f;
+  background: linear-gradient(#f6fff6, #e0f2e1);
+}
+.itunes-buy.have i { display: none; }
+.in-library { display: none !important; }
+
+/* Store Sidebar Charts */
+.itunes-store-side .search-head {
+  font-size: 12px;
+  color: #ffffff;
+  background: linear-gradient(#7d8798, #5a6475);
+  padding: 5px 10px;
+  border-radius: 5px 5px 0 0;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.3);
+  margin: 0;
+}
+.itunes-store-side .search-tracks,
+.itunes-store-side #search-artists {
+  border: 1px solid #cfcfcf;
+  border-top: 0;
+  border-radius: 0 0 5px 5px;
+  padding: 6px;
+}
+.search-tracks .search-track {
+  display: grid;
+  grid-template-columns: 34px 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 6px;
+  border-bottom: 1px solid #e6e6e6;
+  font-size: 11px;
+}
+.search-tracks .search-track:nth-child(even) { background: #f5f8fc; }
+.search-tracks .search-track:last-child { border-bottom: 0; }
+.search-tracks .search-track .cover { width: 34px; height: 34px; position: relative; overflow: hidden; background: #e2e6ed; }
+.search-tracks .search-track .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.search-tracks .search-track .title { font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.search-tracks .search-track .cell-album { display: none; }
+.search-tracks .search-track .cell-artists { color: #777777; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ==========================================================================
+   SYNC / iPod VIEW (#view-sync)
+   ========================================================================== */
+.sync-body {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.itunes-devbody {
+  flex: 1;
+  overflow-y: auto;
+  background: #ffffff;
+  padding: 18px 26px 110px;
+}
+.itunes-box {
+  border: 1px solid #c6c6c6;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  background: #ffffff;
+}
+.itunes-box > h3 {
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 12px;
+  background: linear-gradient(#f7f7f7, #e6e6e6);
+  border-bottom: 1px solid #c9c9c9;
+  border-radius: 6px 6px 0 0;
+  color: #333333;
+}
+.itunes-box .box-in {
+  padding: 14px 18px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ipod-sum {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+}
+.ipod-graphic {
+  width: 112px;
+  height: 186px;
+  flex: none;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #fafafa, #d7d7d7 45%, #f2f2f2 60%, #bdbdbd);
+  box-shadow: 0 0 0 1px #9a9a9a, 0 6px 14px rgba(0, 0, 0, 0.25), inset 0 1px 0 #ffffff;
+  position: relative;
+}
+.ipod-graphic .scr {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  height: 70px;
+  border-radius: 3px;
+  background: #101010;
+  padding: 4px;
+}
+.ipod-graphic .scr div {
+  height: 100%;
+  background: linear-gradient(#e9f1fb, #cfdcec);
+  border-radius: 1px;
+  font-size: 6px;
+  line-height: 9px;
+  color: #222222;
+  padding: 2px 3px;
+  overflow: hidden;
+  text-align: left;
+}
+.ipod-graphic .scr div i {
+  display: block;
+  font-style: normal;
+  background: linear-gradient(#7fb1ee, #3d7fd6);
+  color: #ffffff;
+  margin: 0 -3px;
+  padding: 0 3px;
+}
+.ipod-graphic .wheel {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  width: 74px;
+  height: 74px;
+  margin-left: -37px;
+  border-radius: 50%;
+  background: linear-gradient(#f7f7f7, #dcdcdc);
+  box-shadow: inset 0 0 0 1px #b8b8b8, inset 0 2px 3px rgba(0, 0, 0, 0.08);
+}
+.ipod-graphic .wheel::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px;
+  border-radius: 50%;
+  background: linear-gradient(#e2e2e2, #fdfdfd);
+  box-shadow: 0 0 0 1px #b3b3b3;
+}
+.ipod-graphic .wheel b {
+  position: absolute;
+  font-size: 6px;
+  color: #999999;
+  font-weight: bold;
+}
+.dev-heading {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 0 0 10px;
+  color: #1c1c1c;
+}
+.ipod-kv {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  row-gap: 5px;
+  font-size: 12px;
+  text-align: left;
+}
+.ipod-kv span:nth-child(odd) {
+  color: #666666;
+  text-align: right;
+  padding-right: 12px;
+}
+.ipod-kv span:nth-child(even) { font-weight: bold; }
+.sync-tips li { margin: 5px 0; }
+
+.device-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #dcdcdc;
+}
+.device-tabs {
+  display: inline-flex;
+  gap: 4px;
+}
+.device-tabs button {
+  height: 20px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  border: 1px solid #999999;
+  background: linear-gradient(#ffffff, #e6e6e6);
+}
+.device-tabs button[aria-selected="true"] {
+  background: linear-gradient(var(--sel-1), var(--sel-2));
+  color: #ffffff;
+  border-color: var(--aqua-edge);
+}
+.device-items {
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 6px 14px;
+}
+.device-all {
+  padding: 20px;
+  text-align: center;
+  color: #555555;
+}
+
+.itunes-capacity {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 26px 14px;
+  background: linear-gradient(#f1f1f1, #d9d9d9);
+  border-top: 1px solid #a3a3a3;
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  gap: 16px;
+  align-items: center;
+}
+.cap-title {
+  font-size: 12px;
+  color: #444444;
+  text-align: left;
+}
+.cap-title b {
+  display: block;
+  font-size: 13px;
+  color: #222222;
+}
+.capbar {
+  height: 22px;
+  border-radius: 11px;
+  border: 1px solid #7a7a7a;
+  overflow: hidden;
+  display: flex;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+  background: linear-gradient(#fdfdfd, #e9e9e9);
+}
+.capbar i, .capbar span {
+  display: block;
+  height: 100%;
+  border-right: 1px solid rgba(0, 0, 0, 0.25);
+}
+.seg-audio { background: linear-gradient(#a9cdf6, #4b8fe0 50%, #357fd9 52%, #7cb5f2); }
+.seg-pl { background: linear-gradient(#d4b7f5, #9a6be0 50%, #8a58d8 52%, #bb95f0); }
+.seg-other { background: linear-gradient(#fbe39a, #f0bd2e 50%, #eab01c 52%, #f7d56a); }
+.cap-legend {
+  display: flex;
+  gap: 18px;
+  margin-top: 5px;
+  font-size: 11px;
+  color: #444444;
+}
+.cap-legend span, .cap-legend li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.cap-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  display: block;
+}
+.cap-legend em { font-style: normal; color: #777777; }
+
+/* ==========================================================================
+   SETTINGS VIEW (#view-settings — OS X / iTunes Preferences Window)
+   ========================================================================== */
+#view-settings {
+  background: rgba(50, 50, 50, 0.14);
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.itunes-prefs-window {
+  width: min(780px, 100%);
+  max-height: 100%;
+  background: #ececec;
+  border-radius: 7px;
+  box-shadow: 0 16px 46px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.itunes-prefs-titlebar {
+  height: 24px;
+  background: linear-gradient(#e9e9e9, #cfcfcf);
+  border-bottom: 1px solid #b5b5b5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.itunes-prefs-titlebar .library-what {
+  position: static;
+  transform: none;
+  max-width: none;
+}
+.itunes-prefs-titlebar .settings-title {
+  font-size: 12px;
+  font-weight: normal;
+  color: #333333;
+}
+.prefs-close-dot {
+  position: absolute;
+  right: 8px;
+  top: 5px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #ff9a8c, #e2463a 60%, #b4271d);
+  box-shadow: 0 0 0 1px #8f2a22;
+}
+.itunes-ptools {
+  display: flex;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 6px 8px;
+  background: linear-gradient(#cfcfcf, #bdbdbd);
+  border-bottom: 1px solid #8b8b8b;
+  flex: none;
+}
+.itunes-ptools a {
+  min-width: 68px;
+  height: 54px;
+  padding: 0 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 5px;
+  font-size: 10px;
+  color: #222222;
+  border: 1px solid transparent;
+  text-align: center;
+  white-space: nowrap;
+}
+.itunes-ptools a[aria-current="true"] {
+  background: linear-gradient(#acacac, #b9b9b9);
+  border-color: #8c8c8c;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.itunes-ptools a svg { width: 26px; height: 26px; }
+
+#settings-scroll {
+  padding: 14px 22px;
+}
+.settings-card {
+  background: #f6f6f6;
+  border: 1px solid #c6c6c6;
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #dcdcdc;
+  margin-bottom: 8px;
+}
+.card-head h2 { font-size: 13px; font-weight: bold; color: #222222; }
+.card-head p { font-size: 11px; color: #666666; }
+.card-icon:not(.brand) { display: none; }
+.card-icon.brand img { width: 32px; height: 32px; }
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 7px 0;
+  border-bottom: 1px solid #e6e6e6;
+}
+.setting:last-child { border-bottom: 0; }
+.setting.stacked {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.setting-label p:first-child { font-weight: bold; font-size: 12px; color: #222222; }
+.setting-desc { font-size: 11px; color: #666666; margin-top: 2px; }
+.theme-choices {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.theme-choice {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid #999999;
+  border-radius: 5px;
+  background: linear-gradient(#ffffff, #e8e8e8);
+  text-align: center;
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.font-preview b, .art-preview b { display: block; font-size: 13px; }
+.font-preview small { display: block; font-size: 10.5px; color: #666666; }
+.art-preview .ascii { font: 8px/1.1 Consolas, monospace; white-space: pre; display: block; color: #444; }
+.theme-choice[aria-checked="true"] {
+  border-color: var(--aqua-edge);
+  box-shadow: 0 0 0 2px rgba(51, 132, 226, 0.45);
+  font-weight: bold;
+}
+.itunes-prefs-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px 12px;
+  border-top: 1px solid #c6c6c6;
+  background: #e6e6e6;
+}
+.prefs-help {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid #777777;
+  background: linear-gradient(#ffffff, #dddddd);
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+  font-size: 12px;
+  color: #444444;
+}
+
+/* ==========================================================================
+   ALBUM / ARTIST DETAIL PAGES, FLOATING PANELS, MENUS & DIALOGS
+   ========================================================================== */
 .library-page {
-  position: absolute; inset: 0; z-index: 2; overflow-y: auto; padding: 16px 24px 32px; background: var(--bg);
-  container: page / inline-size;
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: #ffffff;
+  overflow-y: auto;
+  padding: 16px 24px 30px;
 }
-.library-page > :not(.page-band) { position: relative; }
-/* A band in the colour of the cover, down to the middle of it, as Harmonoid
-   draws it. The script sets the hue and the saturation it found on the page. */
-.page-band {
-  position: absolute; top: 0; left: 0; right: 0; height: 178px; pointer-events: none;
-  --band: hsl(var(--tint-h, 0) clamp(0%, var(--tint-s, 0%), var(--band-s-max)) var(--band-l) / var(--tint-a, 0));
-  background: var(--band);
-}
-/* Only a new cover fades the band: a theme switch recolours it at once, or dark
-   text would sit on the old dark shade for half a second */
-.tinting .page-band { transition: --band 520ms var(--ease); }
-.artist-open .page-band { height: 133px; }
 .page-back {
-  display: inline-flex; align-items: center; gap: 8px; height: var(--h); margin: 0 0 16px -8px; padding: 0 12px;
-  border-radius: var(--radius); color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1px solid #757575;
+  background: linear-gradient(#fdfdfd, #e4e4e4 50%, #d2d2d2 52%, #ececec);
+  font-size: 11px;
+  margin-bottom: 14px;
 }
-/* The library's back button says where it goes back to, cut short when that is
-   a long name; Now playing's is the arrow alone */
-#page-back, #search-back { max-width: min(320px, 100%); margin: 0 0 12px -8px; padding: 0 12px 0 8px; }
-#page-back span, #search-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.now-close { margin: 0 0 12px -8px; padding: 0 12px 0 8px; }
-.page-back:hover { background: var(--hover); color: var(--text); }
-/* Synchronisation, laid out as the library is: the devices and the other ways to a phone in its list (beside the
-   page in a wide window, the menu of the name in a narrower one), the bar with the name and the Sync button, and
-   under it a page that fits the window. A device's page is what it gets on the left and, in a column on the right,
-   its room, what a sync would do and how the files are written. Nothing scrolls but the list chosen from. */
-.sync-body { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; }
-#sync-title-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sync-head .library-title { max-width: min(440px, 60%); }
-.side-none { display: flex; align-items: center; height: var(--h); margin: 0; padding: 0 8px; color: var(--text-subtle); font-size: var(--fs-sm); }
-#sync-side .not-ready .side-n { color: var(--warning); }
-#sync-side .working .side-n, #sync-wifi-state.ok { color: var(--success); }
-#sync-side .side-n .icon { display: block; }
+.album-panel {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.album-backdrop { display: none !important; }
+.album-cover {
+  width: 180px;
+  height: 180px;
+  background: #e2e6ed;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  -webkit-box-reflect: below 1px linear-gradient(transparent 75%, rgba(255, 255, 255, 0.25));
+}
+.album-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover-edit {
+  position: absolute;
+  inset: auto 0 0 0;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  font-size: 10.5px;
+  padding: 4px;
+  opacity: 0;
+}
+.album-cover:hover .cover-edit { opacity: 1; }
+.album-title { font-size: 20px; font-weight: bold; color: #1c1c1c; }
+.album-sub { font-size: 12px; color: #666666; margin: 4px 0 10px; }
+.album-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.album-tracks { border: 1px solid #bdbdbd; }
+.album-track {
+  display: grid;
+  grid-template-columns: 32px 1fr 180px 56px 28px;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+.album-track.album-head {
+  background: linear-gradient(#fcfcfc, #e2e2e2);
+  border-bottom: 1px solid #979797;
+  font-weight: bold;
+}
+.album-list .album-track:nth-child(even) { background: var(--stripe); }
+.album-list .album-track.is-playing { background: var(--row-sel); color: #ffffff; }
+.album-stats { padding: 6px 8px; font-size: 11px; color: #666666; border-top: 1px solid #dcdcdc; }
 
-/* Nothing plugged in: the empty screen the other tabs have, with what to do under it */
-.sync-empty.waiting { visibility: hidden; }
-.sync-tips {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: 16px 32px; margin: 20px 0 0; padding: 0;
-  list-style: none; font-size: var(--fs-sm); line-height: 1.45; text-align: left;
+/* Now Playing Full View (#view-now) */
+.now-view {
+  background: radial-gradient(ellipse at 50% 80%, #3a3a3a, #111111 70%);
+  color: #ffffff;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 32px;
+  padding: 28px 40px;
+  align-items: center;
 }
-.sync-tips li { display: flex; align-items: flex-start; gap: 10px; }
-.sync-tips b { color: var(--text-muted); font-weight: 600; }
-[data-scene="sync"] .crayon { background-image: url("art/crayon-nothing.webp"); }
-[data-theme="dark"] [data-scene="sync"] .crayon { background-image: url("art/crayon-nothing-dark.webp"); }
+.now-backdrop { display: none !important; }
+.now-close { position: absolute; top: 14px; left: 18px; z-index: 5; }
+.now-cover {
+  width: 260px;
+  height: 260px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+  position: relative;
+  overflow: hidden;
+  -webkit-box-reflect: below 2px linear-gradient(transparent 65%, rgba(255, 255, 255, 0.25));
+}
+.now-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.now-names { margin-top: 28px; }
+.now-title { font-size: 20px; font-weight: bold; }
+.now-artist, .now-sub, .now-format { font-size: 12px; color: #bbbbbb; margin-top: 3px; }
+.now-lyrics {
+  height: 100%;
+  overflow-y: auto;
+  font-size: 16px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.55);
+  padding: 40px 10px;
+}
+.now-lyrics .active { color: #ffffff; font-weight: bold; }
 
-/* A device's page and the Wi-Fi one: two columns the height of the window */
-.sync-pane { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) clamp(260px, 30%, 320px); min-width: 0; min-height: 0; }
-.device-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 14px 20px 0; }
-.device-side {
-  display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 16px 20px 14px; overflow-y: auto;
-  border-left: 1px solid var(--divider);
+/* Floating Panels, Menus, Dialogs & Toast */
+.float-panel {
+  position: fixed;
+  right: 14px;
+  bottom: 38px;
+  width: 340px;
+  max-height: 420px;
+  background: #ececec;
+  border: 1px solid #666666;
+  border-radius: 6px;
+  box-shadow: var(--menu-shadow);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
-.pane-label {
-  margin: 0 0 10px; color: var(--text-subtle); font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.04em;
+.float-head {
+  height: 26px;
+  padding: 0 10px;
+  background: linear-gradient(#f2f2f2, #d4d4d4);
+  border-bottom: 1px solid #999999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.float-head h2 { font-size: 12px; font-weight: bold; flex: 1; }
+.queue-list { overflow-y: auto; flex: 1; background: #ffffff; }
+.queue-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  font-size: 11px;
+  border-bottom: 1px solid #eaeaea;
+}
+.queue-list li:nth-child(even) { background: var(--stripe); }
+.eq-bands {
+  display: flex;
+  gap: 6px;
+  padding: 14px;
+  justify-content: space-between;
+}
+
+.menu {
+  position: absolute;
+  z-index: 55;
+  min-width: 180px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #888888;
+  border-radius: 5px;
+  padding: 4px 0;
+  box-shadow: var(--menu-shadow);
+}
+.context-menu { position: fixed; }
+.menu button {
+  width: 100%;
+  height: 20px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  text-align: left;
+}
+.menu button:hover, .menu button:focus {
+  background: linear-gradient(var(--sel-1), var(--sel-2));
+  color: #ffffff;
+  outline: none;
+}
+.menu-label {
+  padding: 4px 14px 2px;
+  font-size: 10px;
+  font-weight: bold;
+  color: #777777;
   text-transform: uppercase;
 }
-.device-side > .pane-label:not(:first-child) { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--divider); }
-
-/* What to take: the whole library or what is ticked, the lists in tabs as the library's views are, and a filter */
-.device-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 10px; border-bottom: 1px solid var(--divider); }
-.device-bar .segmented button .icon { flex: none; }
-.device-tabs { display: flex; gap: 2px; }
-.device-tabs button {
-  display: inline-flex; align-items: center; gap: 6px; height: var(--h); padding: 0 10px; border-radius: var(--radius);
-  color: var(--text-muted); font-weight: 500; transition: background-color var(--press) ease-out;
-}
-.device-tabs button:hover { background: var(--hover); color: var(--text); }
-.device-tabs button[aria-selected="true"] { background: var(--selected); color: var(--text); }
-.device-tabs .count { color: var(--text-subtle); font-size: var(--fs-xs); font-weight: 400; font-variant-numeric: tabular-nums; }
-.device-tabs .count:empty { display: none; }
-.device-filter { flex: 0 1 220px; min-width: 140px; margin-left: auto; }
-.device-items { flex: 1; min-height: 0; margin: 0 -12px; padding: 6px 4px 16px; overflow-y: auto; }
-.device-item {
-  display: flex; align-items: center; gap: 12px; min-height: var(--h); padding: 4px 8px;
-  border-radius: var(--radius);
-}
-.device-item:hover { background: var(--hover); }
-.device-item input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--text); }
-.device-item-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.device-item-sub { flex: none; max-width: 45%; margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  color: var(--text-subtle); font-size: var(--fs-sm); }
-.device-all { display: none; }
-.whole :is(.device-tabs, .device-filter, .device-items) { display: none; }
-.whole .device-all {
-  display: grid; flex: 1; place-content: center; justify-items: center; gap: 4px; padding: 0 28px 28px;
-  color: var(--text-subtle); text-align: center;
-}
-.device-all .icon { width: 26px; height: 26px; margin-bottom: 8px; }
-
-/* How full the device is, now and after the sync */
-.device-warn { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 16px; color: var(--warning); font-size: var(--fs-sm); line-height: 1.45; }
-.device-warn .icon { flex: none; margin-top: 1px; }
-.space-bar { display: flex; height: 8px; overflow: hidden; border-radius: var(--radius-pill); background: var(--divider); }
-.space-taken { background: var(--text-subtle); transition: width var(--settle) var(--ease); }
-.space-after { background: var(--accent); transition: width var(--settle) var(--ease); }
-.space-legend { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; color: var(--text-muted); font-size: var(--fs-sm); }
-.space-legend li { display: flex; align-items: center; gap: 8px; }
-.space-legend b { margin-left: auto; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
-.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; }
-.dot.taken { background: var(--text-subtle); }
-.dot.added { background: var(--accent); }
-.dot.free { background: var(--divider); box-shadow: inset 0 0 0 1px var(--border); }
-
-/* What a sync would do, and how it goes */
-.device-plan { margin-top: 16px; }
-.device-plan > p { margin: 0; }
-.device-preview { min-height: 1.5em; color: var(--text); font-weight: 600; line-height: 1.5; }
-.device-notes { margin-top: 2px !important; color: var(--text-subtle); font-size: var(--fs-sm); line-height: 1.45; }
-.device-notes:empty { display: none; }
-.device-result { margin-bottom: 4px !important; color: var(--success); font-size: var(--fs-sm); }
-.sync-progress { height: 6px; margin-top: 8px; overflow: hidden; border-radius: var(--radius-pill); background: var(--divider); }
-.sync-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--bar-fill); transition: width var(--settle) var(--ease); }
-
-/* How the files are written: the switch beside its name, the bitrate under the words */
-.setting.device-transcode {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 12px;
-  min-height: 0; margin: 0 -8px; padding: 8px; border-radius: var(--radius);
-}
-.device-transcode .switch { margin-top: 1px; }
-#device-bitrate { grid-column: 1 / -1; justify-self: start; }
-#device-bitrate:disabled, #device-transcode:disabled { opacity: 0.5; }
-.setting.toggle:has(.switch:disabled) { cursor: default; }
-.setting.toggle:has(.switch:disabled):hover { background: none; }
-/* A short window keeps the column whole: what converting is for goes, the switch and the bitrate stay */
-@media (max-height: 640px) {
-  .device-transcode .setting-desc { display: none; }
-  .space-legend { gap: 2px; margin-top: 10px; }
-  .device-plan { margin-top: 12px; }
+.menu-divider {
+  height: 1px;
+  background: #dcdcdc;
+  margin: 4px 0;
 }
 
-/* Phones over Wi-Fi: rows between hairlines as in the settings, and what to type set apart to be copied */
-.wifi-rows { margin: 0 -8px; }
-.wifi-rows .setting { padding: 12px 8px; border-bottom: 1px solid var(--divider); }
-.wifi-rows .setting.toggle { border-radius: var(--radius) var(--radius) 0 0; }
-.wifi-value { margin: 4px 0 0; font-family: ui-monospace, Consolas, monospace; font-size: var(--fs-sm); user-select: text;
-  overflow-wrap: anywhere; }
-.wifi-row .tool-btn { flex: none; }
-/* The Wi-Fi page is one column the page's width: the rows, then the three steps side by side and the note */
-#wifi-page { grid-template-columns: minmax(0, 1fr); }
-#wifi-page .device-main { padding-bottom: 16px; overflow-y: auto; }
-.wifi-how { margin-top: 28px; }
-.wifi-steps {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 28px; margin: 0 0 16px; padding: 0;
-  color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.5; list-style: none; counter-reset: step;
+dialog.confirm {
+  border: 1px solid #666666;
+  border-radius: 7px;
+  padding: 0;
+  background: #ececec;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+  max-width: 440px;
 }
-.wifi-steps li { position: relative; padding-left: 30px; counter-increment: step; }
-.wifi-steps li::before {
-  content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 22px; height: 22px;
-  border-radius: 50%; background: var(--selected); color: var(--text); font-size: var(--fs-xs); font-weight: 600;
-}
-.wifi-note { max-width: 760px; }
-@container content (width < 820px) {
-  .wifi-steps { grid-template-columns: minmax(0, 1fr); }
-}
-.wifi-error { margin: 12px 0 0; color: var(--danger); }
-@container content (width < 820px) {
-  .sync-tips { grid-template-columns: minmax(0, 300px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .space-after { transition: none; }
-}
-.album-page { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start; max-width: 1100px; }
-.album-page .album-cover { width: 240px; height: 240px; border-radius: var(--radius-md); box-shadow: var(--shadow-md); }
-/* The cover stays in sight while a long tracklist scrolls past it */
-.album-page .album-cover { position: sticky; top: 14px; }
-.album-side { display: contents; }
-/* An album opens over the library: the library's bars step aside, and the page scrolls as a whole, as every
-   other page does. At its head the cover, and beside it the name, the artist and the buttons, on a blur of the
-   cover's own colours; under them the tracklist, the whole width of the page, with its column names kept in
-   sight. It used to be a panel half taken by the cover, its tracklist narrow and scrolling inside it. The rail
-   stays, so the way to every other section is still one click away, as it is on an artist's page. */
-/* The grid is behind the page, so it is not drawn at all while the page is
-   open: the grid keeps its place and its scroll, and is not laid out again. */
-.album-full #library-panel { content-visibility: hidden; }
-.album-full #view-library > .library-head { display: none; }
-.album-full .library-page { padding: 16px 32px 24px; }
-.album-full .library-page .page-band { display: none; }
-.album-full .album-panel {
-  position: relative; max-width: none; align-items: end; column-gap: 28px; row-gap: 0;
-  grid-template-columns: 232px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto auto;
-  grid-template-areas: "cover title" "cover sub" "cover actions" "tracks tracks";
-}
-.album-full .album-info { display: contents; }
-.album-full .album-panel :is(.album-cover, .album-title, .album-sub, .album-actions, .album-tracks) { position: relative; z-index: 1; }
-.album-full .page-back { z-index: 2; }
-.album-full .album-panel .album-cover { grid-area: cover; width: 232px; height: 232px; box-shadow: var(--shadow-lg); }
-.album-full .album-panel .album-title { grid-area: title; }
-.album-full .album-panel .album-sub { grid-area: sub; margin-bottom: 14px; }
-.album-full .album-panel .album-actions { grid-area: actions; margin-bottom: 0; }
-.album-full .album-panel .album-tracks { grid-area: tracks; margin-top: 28px; }
-/* The cover's colours behind the head: a blur of the picture itself, fading out before the tracks begin */
-.album-backdrop { display: none; }
-.album-full .album-backdrop {
-  display: block; position: absolute; top: -66px; left: -32px; width: calc(100% + 64px); height: 400px; /* from the window's top, over the back button */
-  object-fit: cover; filter: blur(60px) saturate(1.3); opacity: 0.4; pointer-events: none;
-  mask-image: linear-gradient(#000 30%, transparent 80%); /* gone before the column names, which keep the page's own colour */
-}
-/* On a light page the blur only darkens the colours it is laid over; on a dark
-   one a pale cover would lay a grey fog over the head, so it is dimmed first
-   and left to carry the colour that is in it */
-:root[data-theme="light"] .album-backdrop { mix-blend-mode: multiply; opacity: 0.5; }
-:root[data-theme="dark"].album-full .album-backdrop { filter: blur(60px) saturate(1.6) brightness(0.62); opacity: var(--backdrop-a, 0.6); }
-/* The column names stay at the top of the page's window as the tracks go under them: past its padding */
-.album-full .album-panel .album-head { position: sticky; top: -16px; z-index: 2; background: var(--bg); }
-.setting-path { overflow-wrap: anywhere; user-select: text; }
-.album-cover .icon { width: 44px; height: 44px; --icon-weight: 0px; }
-/* On a playlist's page the cover is the way to change it, as it is in Spotify: a click asks for a picture */
-.cover-edit {
-  position: absolute; inset: 0; z-index: 2; display: none; flex-direction: column; align-items: center; justify-content: center;
-  gap: 8px; background: rgb(0 0 0 / 0.55); color: #fff; font-size: var(--fs-sm); font-weight: 600; opacity: 0;
-  transition: opacity var(--quick) ease-out;
-}
-#album-page[data-kind="playlist"] .cover-edit { display: flex; }
-.album-cover:hover .cover-edit, .cover-edit:focus-visible { opacity: 1; }
-.cover-edit:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: -4px; }
-/* The name of an album or an artist leads its page: set large, in the page's own
-   width, and at most two lines on an album's page, where the tracks scroll under it */
-.album-title, .artist-name {
-  margin: 0; font-size: var(--fs-display); font-weight: 600; line-height: 1.08; letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
-}
-.album-full .album-title {
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
-}
-.album-sub { margin: 4px 0 16px; color: var(--text-subtle); }
-/* The artist's name leads to their page: set apart by its colour, and a shade comes under it with the pointer, not a
-   link's line. The room for the shade is taken back by the margin, so the words stand where they did. */
-.album-sub .link {
-  margin: -2px -6px; padding: 2px 6px; border-radius: var(--radius-sm); color: var(--text);
-  transition: background-color var(--press) ease-out;
-}
-.album-sub .link:hover { background: var(--hover); }
-/* Under the tracks: what else of the artist's the library holds, one row of covers */
-/* How many tracks, how long, how big: for reference, under the list */
-.album-stats { margin: 12px 12px 0; color: var(--text-subtle); font-size: var(--fs-sm); }
-.album-stats:empty { display: none; }
-#album-page[data-kind="playlist"] .album-stats { display: none; }
-.album-more { margin: 28px 0 20px; }
-.album-more-heading { margin: 0; font: 600 var(--fs-xl)/1.3 var(--font-display); }
-.album-more-cards { padding: 12px 0 0; }
-#album-page[data-kind="playlist"] .album-more { display: none; }
-.album-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-/* Play turns to Pause in place: the width is kept, so the buttons beside it do not move */
-.album-actions [data-page-action="play"] { min-width: 120px; justify-content: center; }
-.album-actions .tool-btn[aria-pressed="true"] { border-color: var(--border-strong); background: var(--selected); color: var(--text); }
-.album-track {
-  display: grid; grid-template-columns: 34px minmax(0, 1.6fr) minmax(0, 1fr) 56px 32px; gap: 12px; align-items: center;
-  min-height: var(--row-sm); padding: 4px 12px; border-bottom: 1px solid var(--divider);
-}
-.album-track > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.album-list .album-track:hover { background: var(--hover); }
-.album-head { min-height: var(--h-sm); color: var(--text-subtle); font-size: var(--fs-xs); }
-.album-track .n, .album-track .num { color: var(--text-subtle); font-variant-numeric: tabular-nums; }
-.album-track .artists { color: var(--text-subtle); }
-/* An album by one artist does not say so on every line */
-.album-tracks.no-artists .album-track { grid-template-columns: 34px minmax(0, 1fr) 56px 32px; }
-.album-tracks.no-artists .artists { display: none; }
-.album-track.missing { color: var(--text-subtle); }
-.album-track.missing .gone { font-size: var(--fs-xs); }
-.album-track.highlight { animation: highlight 1.6s ease-out; }
-@keyframes highlight { from { background: var(--selected); } }
-.disc-head { padding: 16px 12px 8px; color: var(--text-subtle); font-size: var(--fs-xs); font-weight: 600; }
-.album-note { padding: 12px; color: var(--text-subtle); font-size: var(--fs-sm); }
-.artist-head { display: flex; align-items: center; gap: 24px; max-width: 1100px; margin-bottom: 8px; }
-.artist-head .artist-photo { width: 150px; flex: none; box-shadow: var(--shadow-md); }
-.artist-head .artist-photo .initials { font-size: 44px; }
-.artist-albums { padding: 20px 0 0; }
-@container page (max-width: 640px) {
-  .album-page { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .page-band { height: 148px; }
-  .album-page .album-cover { position: static; width: 180px; height: 180px; }
-  /* A narrow window keeps the head, with a smaller cover */
-  .album-full .album-panel { grid-template-columns: 140px minmax(0, 1fr); column-gap: 20px; }
-  .album-full .album-panel .album-cover { width: 140px; height: 140px; }
-  .album-track, .album-tracks.no-artists .album-track { grid-template-columns: 28px minmax(0, 1fr) 48px 32px; }
-  .album-track.search-album-track, .album-tracks.no-artists .album-track.search-album-track { grid-template-columns: 28px minmax(0, 1fr) 48px 32px; }
-  .album-track .artists { display: none; }
+dialog.confirm::backdrop { background: rgba(0, 0, 0, 0.3); }
+.confirm-body { padding: 18px 22px 12px; }
+.confirm-title, .welcome-title { font-size: 15px; font-weight: bold; margin-bottom: 6px; }
+.confirm-text { font-size: 12px; color: #444444; line-height: 1.45; }
+.welcome-scene { width: 56px; height: 56px; margin-bottom: 10px; }
+.welcome-what { margin: 12px 0; display: grid; gap: 6px; }
+.welcome-name { font-weight: bold; margin-right: 6px; }
+.welcome-folder { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; padding: 8px 10px; background: #ffffff; border: 1px solid #b5b5b5; border-radius: 4px; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 18px 14px; border-top: 1px solid #cccccc; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 40px;
+  transform: translateX(-50%);
+  z-index: 65;
+  background: linear-gradient(#f8f8f8, #dcdcdc);
+  border: 1px solid #666666;
+  border-radius: 14px;
+  padding: 4px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 .empty {
-  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px;
-  padding: 28px; text-align: center; color: var(--text-subtle);
+  padding: 48px 24px;
+  text-align: center;
+  color: #666666;
 }
-.empty .icon { width: 26px; height: 26px; margin-bottom: 8px; --icon-weight: 0px; }
-/* An empty screen shows a picture, not only words */
-.empty .scene { display: grid; place-items: center; max-width: 100%; margin-bottom: 12px; }
-/* The picture typed: a thing in ASCII with a part that moves (js/core.js) */
-.ascii { display: none; margin: 0; color: var(--text-muted); font: var(--fs-sm)/1.18 "Cascadia Mono", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace; text-align: left; }
-.ascii b { color: var(--accent-fg); font-weight: 400; }
-[data-art="ascii"] .ascii { display: block; }
-.empty-title { color: var(--text-muted); font-weight: 600; }
-.empty-title:empty { display: none; }
-.empty-text { font-size: var(--fs-sm); }
-.empty-text:empty { display: none; }
-
-/* Settings, laid out as the library is: the subjects in the column at the side, in place of the sections, the bar
-   with the name, and under it the settings as rows between lines, a heading per subject, no cards and no icon
-   tiles. The rows keep a reading width and stand in the middle of a wide page, the name in the bar over their
-   headings. On a narrower window the list runs across under the bar. Everything is saved as it changes. */
-#view-settings { display: flex; flex-direction: column; }
-.settings-title {
-  display: flex; align-items: center; height: var(--h); margin: 0; color: var(--text);
-  font: 600 var(--fs-xl)/1.3 var(--font-display); letter-spacing: -0.01em; white-space: nowrap;
-}
-.settings { max-width: 920px; margin: 0 auto; padding: 4px 32px 40px; }
-.settings-update {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
-  margin: 20px 0 0; padding: 16px 20px; border-radius: var(--radius-lg); background: var(--selected);
-  box-shadow: inset 0 0 0 1px var(--accent-edge);
-}
-:root[data-theme="dark"] .settings-update { box-shadow: inset 0 0 0 1px var(--accent); }
-.settings-update .card-icon { background: var(--accent); color: var(--on-accent); }
-.settings-update #update-title { font-weight: 600; }
-.update-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-/* The subjects: the library's side list, a click scrolls to one and the one in view is lit (by colour, not weight) */
-.settings-nav { display: grid; align-content: start; gap: 2px; }
-.settings-nav a {
-  display: flex; align-items: center; gap: 10px; height: var(--h); padding: 0 8px; border-radius: var(--radius);
-  color: var(--text-muted); font-size: var(--fs-base); font-weight: 500; text-decoration: none; white-space: nowrap;
-  transition: background-color var(--press) ease-out, color var(--press) ease-out;
-}
-.settings-nav a:hover { background: var(--hover); color: var(--text); }
-.settings-nav a[aria-current="true"] { background: var(--selected); color: var(--text); }
-.settings-cards { display: grid; min-width: 0; }
-.settings-card { padding-top: 28px; scroll-margin-top: 0; }
-.card-head { display: flex; align-items: center; gap: 12px; padding: 0 0 12px; }
-.card-head h2 { margin: 0; font: 600 var(--fs-lg)/1.3 var(--font-display); }
-.card-head p { margin: 2px 0 0; color: var(--text-subtle); font-size: var(--fs-sm); }
-/* The subjects need no icon of their own: the list at the side has them. The program's mark in About stays */
-.card-icon {
-  display: grid; place-items: center; flex: none; width: var(--h-lg); height: var(--h-lg); border-radius: var(--radius-md);
-  background: var(--selected); color: var(--text-muted);
-}
-.card-head .card-icon:not(.brand) { display: none; }
-.card-icon .icon { width: 20px; height: 20px; }
-.card-icon.brand { background: none; }
-.card-icon.brand img { width: 40px; height: 40px; }
-.settings-card > :last-child { border-bottom: 1px solid var(--divider); }
-/* The rows' words stand under the heading's: the lines run the full width, the hover a little past the words */
-.card-head { padding-left: 8px; }
-.settings-card :is(.setting, .naming-preview, .setting-empty) { padding-left: 8px; padding-right: 8px; }
-/* Narrower, the subjects are in the page again, a strip under the bar. Its width is the window's, whatever the
-   subjects add up to: they scroll across it */
-#view-settings > .settings-nav {
-  display: flex; flex: none; gap: 8px; padding: 8px 20px; overflow-x: auto; scrollbar-width: none; contain: inline-size;
-  border-bottom: 1px solid var(--divider);
-}
-#view-settings > .settings-nav a { flex: none; height: var(--h-sm); padding: 0 12px; font-size: var(--fs-sm); box-shadow: inset 0 0 0 1px var(--divider); }
-/* The bar first, then the strip of subjects under it. Its name stands over the headings of the rows: the column is
-   920 wide in what the scroll bar (12) leaves, the headings 40 into it, or 28 where the page is narrower */
-.settings-head { order: -1; padding-left: max(20px, calc((100% - 932px) / 2 + 40px)); }
-@container content (width < 1000px) {
-  .settings { padding: 4px 20px 32px; }
-  .settings-head { padding-left: max(20px, calc((100% - 932px) / 2 + 28px)); }
-}
-.setting-group { border-top: 1px solid var(--divider); }
-.setting { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; min-height: 56px; padding: 12px 20px; }
-.setting + .setting { border-top: 1px solid var(--divider); }
-.setting.stacked { flex-direction: column; align-items: stretch; }
-.setting.stacked .setting-label { flex: none; } /* its basis is a width, not a height */
-.setting-label { flex: 1 1 260px; min-width: 0; }
-.setting-label > p { margin: 0; }
-.setting-label > p + p { margin-top: 4px; }
-.setting-desc { color: var(--text-subtle); font-size: var(--fs-sm); line-height: 1.45; }
-/* A row with a switch turns it by a click anywhere on it */
-.setting.toggle:hover { background: var(--hover); }
-.switch {
-  position: relative; flex: none; width: 42px; height: 24px; border-radius: var(--radius-pill);
-  background: var(--inset); box-shadow: inset 0 0 0 1px var(--border);
-  transition: background-color var(--settle) var(--ease), box-shadow var(--settle) var(--ease);
-}
-.switch::after {
-  content: ""; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; border-radius: 50%;
-  background: var(--text-subtle); transition: transform var(--settle) var(--ease), background-color var(--settle) var(--ease);
-}
-.switch[aria-checked="true"] { background: var(--text); box-shadow: none; }
-.switch[aria-checked="true"]::after { transform: translateX(18px); background: var(--bg); }
-.switch:active::after { width: 19px; }
-.switch[aria-checked="true"]:active::after { transform: translateX(15px); }
-/* The themes as small windows of themselves; "as in the system" is half of each */
-.theme-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.theme-choice {
-  display: grid; gap: 8px; padding: 8px 8px 12px; border-radius: var(--radius-lg); text-align: left;
-  box-shadow: inset 0 0 0 1px var(--divider); color: var(--text-muted);
-  transition: box-shadow var(--quick) ease-out, background-color var(--quick) ease-out;
-}
-.theme-choice:hover { background: var(--hover); }
-.theme-choice[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--text-muted); background: var(--selected); color: var(--text); }
-.theme-name { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); font-weight: 600; }
-.theme-preview, .theme-preview .half {
-  --p-bg: #F6F0DE; --p-side: #EDE5CD; --p-ink: #C2C0CC; --p-accent: #BE3237;
-  position: relative; display: block; height: 64px; overflow: hidden; border-radius: var(--radius); background: var(--p-bg);
-}
-.theme-preview.dark, .theme-preview .half.dark { --p-bg: #23212C; --p-side: #15131B; --p-ink: #4B485B; --p-accent: #E8736A; }
-.theme-preview { box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
-.theme-preview.system { display: grid; grid-template-columns: 1fr 1fr; }
-.theme-preview .half { height: 100%; border-radius: 0; }
-/* The bar, two lines of text and a button in the accent, as the window has them */
-.theme-preview i { position: absolute; left: 0; right: 0; top: 0; height: 12px; background: var(--p-side); }
-.theme-preview b { position: absolute; left: 10px; height: 6px; border-radius: var(--radius-sm); background: var(--p-ink); }
-.theme-preview b:first-of-type { top: 22px; width: 46%; }
-.theme-preview b:last-of-type { top: 34px; width: 30%; }
-.theme-preview::after, .theme-preview .half::after {
-  content: ""; position: absolute; left: 10px; bottom: 8px; width: 26px; height: 10px; border-radius: var(--radius-sm); background: var(--p-accent);
-}
-.theme-preview.system::after { display: none; }
-.theme-preview .half.dark b, .theme-preview .half.dark::after { left: 8px; }
-/* The faces and the pictures are chosen as the themes are, but their samples are in the page's own colours: a
-   song's name in the face over its artist in the small text, which is the system's whatever the face; the
-   drawing, the ASCII scene and an empty screen's words, its heading in the face now chosen */
-.font-preview, .art-preview {
-  display: grid; height: 64px; overflow: hidden; border-radius: var(--radius); background: var(--field);
-  box-shadow: inset 0 0 0 1px var(--divider);
-}
-[data-font-choice="onest"] { --face: var(--face-onest); }
-[data-font-choice="source-serif"] { --face: var(--face-serif); }
-[data-font-choice="comic"] { --face: var(--face-comic); }
-.font-preview { align-content: center; gap: 2px; padding: 0 12px; }
-.font-preview b {
-  overflow: hidden; color: var(--text); font: 600 var(--fs-2xl)/1.25 var(--face); letter-spacing: -0.01em;
-  text-overflow: ellipsis; white-space: nowrap;
-}
-.font-preview small { color: var(--text-subtle); font-size: var(--fs-xs); }
-.art-preview { height: 104px; place-items: center; }
-.art-crayon { background: var(--field) url("art/crayon-library.webp") center / contain no-repeat; }
-[data-theme="dark"] .art-crayon { background-image: url("art/crayon-library-dark.webp"); }
-.art-preview .ascii { display: block; font-size: 8px; line-height: 1.18; white-space: pre; }
-.art-words { align-content: center; justify-items: center; gap: 6px; }
-.art-words b { color: var(--text); font: 600 var(--fs-base)/1.3 var(--font-display); }
-.art-words i { width: 56%; height: 6px; border-radius: var(--radius-sm); background: var(--divider); }
-.art-words i + i { width: 36%; }
-/* What the album and its first file will be called, with the rules above */
-.naming-preview {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 20px 16px;
-  border-top: 1px dashed var(--divider); background: var(--inset);
-}
-.naming-label { color: var(--text-subtle); font-size: var(--fs-xs); }
-.naming-preview code { font-size: var(--fs-xs); color: var(--text); overflow-wrap: anywhere; user-select: text; }
-.setting-empty { margin: 0; padding: 16px 20px; color: var(--text-subtle); font-size: var(--fs-sm); border-top: 1px solid var(--divider); }
-@container content (max-width: 560px) {
-  .theme-choices { grid-template-columns: minmax(0, 1fr); }
-}
-/* Three to a row on a page this narrow, the name and the scene are set smaller to fit their cards */
-@container content (560px < width < 760px) {
-  .font-preview b { font-size: var(--fs-lg); }
-  .art-preview .ascii { font-size: 6px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .switch, .switch::after { transition: none; }
-}
-.env-list { margin: 0; padding: 0; list-style: none; user-select: text; }
-.net-list { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; font-size: var(--fs-sm); user-select: text; }
-.net-list:empty { display: none; }
-.net-item { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.net-item > span:not(.net-note) { flex: 1 1 220px; min-width: 0; }
-.net-item .icon { align-self: flex-start; margin-top: 1px; color: var(--text-subtle); }
-.net-item.ok .icon { color: var(--success); }
-.net-item.warn .icon { color: var(--warning); }
-.net-item.bad .icon { color: var(--danger); }
-.net-note { color: var(--text-subtle); }
-.env-list:empty { display: none; }
-#env-icon { align-self: flex-start; margin-top: 2px; color: var(--success); }
-#env-icon.warn { color: var(--warning); }
-.setting-desc.warn { color: var(--warning); }
-.select {
-  height: var(--h); padding: 0 8px; border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--field); color: var(--text);
-}
-.select:hover { border-color: var(--border-strong); }
-.proxy-field { flex: none; width: 240px; padding-right: 12px; }
-.stepper {
-  display: inline-flex; align-items: center; height: var(--h); overflow: hidden;
-  border: 1px solid var(--border); border-radius: var(--radius);
-}
-.stepper button { width: 32px; height: 100%; color: var(--text-muted); font-size: var(--fs-lg); }
-.stepper button:hover { background: var(--hover); color: var(--text); }
-.stepper output {
-  min-width: 36px; height: 100%; border-inline: 1px solid var(--border);
-  line-height: 30px; text-align: center; font-variant-numeric: tabular-nums;
-}
-
-/* Player: a bar at the foot of the window while something plays */
-.player {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 1.5fr) minmax(0, 1fr); gap: 20px;
-  align-items: center; height: 76px; padding: 0 16px; background: var(--chrome);
-  /* A plate of its own, clear of the window's edges, not a strip across the bottom */
-  margin: 0 12px 12px; border: 1px solid var(--divider); border-radius: var(--radius-lg); box-shadow: var(--shadow-dock);
-  /* It comes up from under the window's edge with the first track, and goes back there with the last */
-  transition: transform var(--settle) var(--ease), opacity var(--settle) ease-out, display var(--settle) allow-discrete;
-}
-.player[hidden] { opacity: 0; transform: translateY(100%); }
-@starting-style { .player:not([hidden]) { opacity: 0; transform: translateY(100%); } }
-/* It opens Now playing: a shade comes under the cover and the names with the pointer, in room the margin takes back */
-.player-track {
-  display: flex; align-items: center; gap: 16px; min-width: 0; margin: -6px -12px -6px -6px; padding: 6px 12px 6px 6px;
-  text-align: left; border-radius: var(--radius-md); transition: background-color var(--press) ease-out;
-}
-.player-track:hover { background: var(--hover); }
-.player-cover { position: relative; flex: none; width: 52px; height: 52px; overflow: hidden; border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--border); }
-.player-cover img, .now-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.player-names { display: grid; min-width: 0; }
-.player-title { font-size: var(--fs-md); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.player-artist { color: var(--text-subtle); font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* What moves through the queue over the line of how far it has come, so the
-   track's name and the buttons at the end are not squeezed by a bar of their own */
-.player-centre { display: grid; justify-items: center; gap: 4px; min-width: 0; }
-.player-controls { display: flex; align-items: center; gap: 12px; }
-.player-play {
-  display: grid; place-items: center; width: var(--h-lg); height: var(--h-lg); border-radius: 50%;
-  background: var(--accent); color: var(--on-accent);
-}
-/* Material Icons, as in Harmonoid, leave a margin inside their square: drawn
-   a little larger than the outlined ones to look the same size */
-.player-play .icon { width: 24px; height: 24px; }
-.player-controls .icon-btn { width: var(--h); height: var(--h); }
-.player-controls .icon-btn .icon { width: 22px; height: 22px; }
-.player-seek { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 560px; min-width: 0; }
-.player-seek input { flex: 1; min-width: 60px; }
-.player-time { color: var(--text-subtle); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; min-width: 34px; text-align: center; }
-.player-extra { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
-.player-extra .icon-btn { width: var(--h); height: var(--h); }
-.player-extra .icon-btn .icon { width: 20px; height: 20px; }
-/* The volume stands apart from the panels: a gap before the mute button */
-#player-mute { margin-left: 12px; }
-/* Closing the player stood right after the volume, where a slip of the pointer stopped the music. It is a small
-   round button on the plate's corner now, shown while the pointer is over the plate or the keys reach it */
-.player { position: relative; }
-#player-stop {
-  position: absolute; top: -10px; right: -10px; z-index: 1; width: 24px; height: 24px; border-radius: 50%;
-  background: var(--field); box-shadow: inset 0 0 0 1px var(--border), var(--shadow-xs); color: var(--text-muted);
-  opacity: 0; transition: opacity var(--quick) ease-out;
-}
-#player-stop .icon { width: 12px; height: 12px; }
-.player:hover #player-stop, #player-stop:focus-visible { opacity: 1; }
-#player-stop:hover { background: var(--field); color: var(--text); }
-.player-extra input { width: 90px; }
-/* Thin lines, as Harmonoid draws them: the part played, or the volume, filled
-   up to a small knob that grows under the pointer */
-.player input[type="range"] { appearance: none; height: 18px; margin: 0; background: transparent; }
-.player input[type="range"]::-webkit-slider-runnable-track {
-  height: 3px; border-radius: var(--radius-pill);
-  background: linear-gradient(to right, var(--bar-fill) calc(var(--p, 0) * 100%),
-                              color-mix(in srgb, var(--text) 20%, transparent) calc(var(--p, 0) * 100%));
-}
-.player input[type="range"]::-webkit-slider-thumb {
-  appearance: none; width: 11px; height: 11px; margin-top: -4px; border-radius: 50%;
-  background: var(--bar-fill); transition: transform var(--press) var(--ease);
-}
-.player input[type="range"]:hover::-webkit-slider-thumb,
-.player input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.25); }
-#player-lyrics[aria-pressed="true"], .player-mode[aria-pressed="true"] { color: var(--text); }
-/* Shuffle and repeat are quieter than the buttons that move through the queue */
-.player-controls .player-mode .icon { width: 19px; height: 19px; }
-/* Narrower, what is optional steps aside in turn: the volume's line and the
-   equaliser first, then shuffle and repeat. The track's name and the line of
-   how far it has come stay at every width. */
-@container content (max-width: 900px) {
-  .player { grid-template-columns: minmax(0, 1fr) minmax(220px, 1.2fr) auto; gap: 16px; }
-  .player-extra input { display: none; }
-  #player-mute { margin-left: 0; }
-  #player-eq { display: none; }
-}
-@container content (max-width: 640px) {
-  .player { grid-template-columns: minmax(0, 1.3fr) minmax(172px, 1fr) auto; gap: 12px; padding: 0 12px; }
-  .player-seek { gap: 8px; }
-  .player-mode { display: none; }
-  .player-extra #player-lyrics { display: none; }
-}
-.album-track.is-playing, .track-item.is-playing .title { color: var(--accent-fg); }
-#library-tracks .track-item .cover { position: relative; }
-#library-tracks .track-item:hover .cover::after {
-  content: "▶"; position: absolute; inset: 0; display: grid; place-items: center;
-  background: rgb(0 0 0 / 0.45); color: #FFFFFF; font-size: var(--fs-2xs); border-radius: inherit;
-}
-.album-list .album-track[data-path]:hover .n { font-size: 0; }
-.album-list .album-track[data-path]:hover .n::before { content: "▶"; font-size: var(--fs-2xs); color: var(--text); }
-
-/* Now playing: the whole window, in the page's own colours. The cover and
-   what plays on the left, the words on the right; the line being sung is in
-   full ink and a little larger. */
-.now-view {
-  position: relative; display: grid; grid-template-columns: minmax(220px, 380px) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr); column-gap: 56px;
-  padding: 16px 48px 108px; overflow: hidden; background: var(--bg);
-}
-/* It comes up over the window from where the player is, as a sheet does */
-.now-mode #view-now { position: fixed; inset: 0; z-index: 40; animation: now-in 320ms var(--ease); }
-@keyframes now-in { from { opacity: 0; transform: translateY(28px); } }
-/* The cover's own colour washed over the view, as the album page's band is:
-   a pastel in the light theme, a deep shade in the dark. A pale or grey cover
-   blurred on a light page would otherwise leave no colour at all. */
-.now-view::before {
-  --wash: hsl(var(--tint-h, 0) clamp(0%, var(--tint-s, 0%), var(--band-s-max)) var(--band-l) / var(--tint-a, 0));
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(90% 85% at 12% 8%, var(--wash), transparent 72%),
-              radial-gradient(70% 70% at 95% 100%, var(--wash), transparent 70%);
-}
-.now-backdrop {
-  position: absolute; inset: -80px; width: calc(100% + 160px); height: calc(100% + 160px); object-fit: cover;
-  filter: blur(70px) saturate(1.3); opacity: 0.35; pointer-events: none;
-}
-/* On a light page the blur only darkens the colours it is laid over; on a dark one a pale cover is dimmed first */
-:root[data-theme="light"] .now-backdrop { mix-blend-mode: multiply; opacity: 0.45; }
-:root[data-theme="dark"] .now-backdrop { filter: blur(70px) saturate(1.6) brightness(0.62); opacity: var(--backdrop-a, 0.55); }
-.now-view > :not(.now-backdrop) { position: relative; }
-.now-close { grid-column: 1 / -1; justify-self: start; margin: 0 0 16px -8px; }
-.now-side { display: flex; flex-direction: column; min-width: 0; }
-/* As large as the column allows and the height leaves room for, never squashed */
-.now-cover {
-  position: relative; flex: none; width: min(100%, 50vh); height: auto; aspect-ratio: 1; overflow: hidden;
-  border-radius: var(--radius-md); box-shadow: var(--shadow-lg);
-}
-.now-cover .icon { width: 56px; height: 56px; --icon-weight: 0px; }
-.now-names { min-width: 0; }
-.now-title { margin: 24px 0 0; font-size: var(--fs-2xl); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
-.now-artist { margin: 4px 0 0; color: var(--text-muted); font-size: var(--fs-md); font-weight: 600; }
-.now-sub { margin: 4px 0 0; color: var(--text-subtle); }
-/* The file's make, one quiet line: four labels, the first in the accent, outweighed the track's own name */
-.now-format { margin: 12px 0 0; color: var(--text-subtle); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
-.now-format:empty { display: none; }
-/* The line being sung stays level with the top of the cover; the ones gone by
-   fade out above it, the ones to come wait below */
-.now-lyrics {
-  align-self: stretch; overflow-y: auto; padding: 0 8px 55vh 0; scrollbar-width: none;
-  mask-image: linear-gradient(#000 78%, transparent);
-}
-.now-lyrics.scrolled { mask-image: linear-gradient(transparent, #000 64px, #000 78%, transparent); }
-.now-lyrics::-webkit-scrollbar { display: none; }
-.lyric-line {
-  display: block; width: 100%; margin: 0; padding: 8px 0; text-align: left;
-  color: var(--text-muted); font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 600; line-height: 1.35;
-  opacity: 0.75; transform-origin: left center;
-  transition: color var(--settle) var(--ease), opacity var(--settle) var(--ease), transform var(--settle) var(--ease);
-}
-button.lyric-line:hover { opacity: 1; }
-/* Dimmer than the lines to come, still readable over a bright cover's wash */
-.lyric-line.is-past { opacity: 0.55; }
-/* Grown, not set in a heavier weight: the lines keep their wrapping and nothing below jumps */
-.lyric-line.is-current { color: var(--text); opacity: 1; transform: scale(1.04); }
-.lyrics-plain { margin: 0; white-space: pre-wrap; color: var(--text-muted); font-size: var(--fs-lg); line-height: 1.6; }
-.lyrics-none { margin: 0; color: var(--text-subtle); font-size: var(--fs-md); }
-@container content (max-width: 820px) {
-  .now-view { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); padding: 12px 20px 96px; }
-  .now-side { flex-direction: row; align-items: center; gap: 16px; margin-bottom: 20px; }
-  .now-view .now-cover { width: 96px; height: auto; } /* over the very narrow window's small covers */
-  .now-title { margin: 0; font-size: var(--fs-lg); }
-  .now-format { margin-top: 8px; }
-  .lyric-line { font-size: var(--fs-xl); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lyric-line { transition: none; }
-}
-
-/* The player under Now playing floats over the view as a rounded dock; what
-   plays is already shown above it, so the dock keeps to the controls */
-.now-mode #player {
-  position: fixed; left: 48px; right: 48px; bottom: 22px; z-index: 41; height: 64px;
-  grid-template-columns: auto minmax(140px, 1fr) auto; gap: 20px; padding: 0 20px;
-  border: 1px solid var(--divider); border-radius: var(--radius-lg); box-shadow: var(--menu-shadow);
-  background: color-mix(in srgb, var(--chrome) 84%, transparent); backdrop-filter: blur(16px) saturate(1.2);
-}
-.now-mode .player-track { display: none; }
-.now-mode .player-centre { display: contents; }
-.now-mode .player-seek { display: flex; max-width: none; }
-.now-mode .player-extra input { display: block; }
-.now-mode #player-mute { margin-left: 12px; }
-.now-mode #player-eq { display: grid; }
-.now-mode .player-mode, .now-mode .player-extra #player-lyrics { display: grid; }
-#player-full { display: none; }
-.now-mode #player-full { display: grid; }
-/* Over Now playing the dock is all buttons: closing stays one of them, last, after the full screen and a line
-   apart, so that it is not the volume's neighbour there either */
-.now-mode #player-stop {
-  position: relative; top: auto; right: auto; order: 1; width: var(--h); height: var(--h); margin-left: 8px; border-radius: var(--radius);
-  background: none; box-shadow: none; color: var(--text-subtle); opacity: 1;
-}
-.now-mode #player-stop:hover { background: var(--hover); color: var(--text); }
-.now-mode #player-stop .icon { width: 20px; height: 20px; }
-.now-mode #player-stop::before { content: ""; position: absolute; left: -5px; top: 6px; bottom: 6px; border-left: 1px solid var(--border); }
-@container content (max-width: 820px) {
-  .now-mode #player { left: 12px; right: 12px; bottom: 12px; gap: 12px; }
-  /* The keys and the mute button still set the volume: the seek bar needs the room more */
-  .now-mode .player-extra input { display: none; }
-  .now-mode #player-mute { margin-left: 0; }
-}
-
-::-webkit-scrollbar { width: 12px; height: 12px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: var(--radius-pill); background: var(--scroll-thumb); background-clip: padding-box; }
-::-webkit-scrollbar-thumb:hover { background-color: var(--text-subtle); }
-
-@container content (max-width: 956px) {
-  .track { grid-template-columns: 24px 34px minmax(0, 1fr) 52px 230px 72px; }
-  .track .cell-source { display: none; }
-  .track .cell-status { grid-column: 5; }
-  .job-row { grid-template-columns: 24px 48px minmax(0, 1fr) auto 230px 72px; }
-  .library-grid { grid-template-columns: 34px minmax(0, 1fr) 54px 64px 104px 38px; }
-  .col-size { display: none; }
-}
-@container content (max-width: 796px) {
-  .library-search { flex-basis: 140px; }
-  #library-folder span { display: none; }
-  #library-folder { flex: none; }
-  .cards { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 16px 16px; padding: 16px; }
-  /* A single row stays a single row: with a gap and a foot under it, the tops of the next covers showed */
-  .home-cards { row-gap: 0; padding: 12px 20px 0; }
-  .track-item, .tracks-head { grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1fr) 52px 32px; }
-  .track-item .cell-album, .tracks-head .h-album { display: none; }
-  .segmented button { padding: 0 12px; }
-  .library-grid { grid-template-columns: 34px minmax(0, 1fr) 54px 64px 38px; }
-  .col-date { display: none; }
-}
-
-/* Very narrow: the title keeps the space, everything optional steps aside */
-@container content (max-width: 620px) {
-  .job-row { grid-template-columns: 24px 40px minmax(0, 1fr) 120px 60px; }
-  .job-row .cover { width: 40px; height: 40px; }
-  .job-row .tag { display: none; }
-  .track { grid-template-columns: 24px 30px minmax(0, 1fr) 120px 60px; }
-  .track .cell-dur { display: none; }
-  .track .cell-status { grid-column: 4; }
-  .cover { width: 30px; height: 30px; }
-  .cell-actions { gap: 0; }
-  .icon-btn { width: 26px; }
-}
-
-/* Reduced motion is not "no feedback": movement goes, fades and the spinner
-   stay, so it is still clear that something is happening. The glass and the
-   bars stand still: the bars as they end up, level. */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 1ms !important; }
-  .status-icon[data-icon="search"], .status-icon[data-icon="level"] path { animation: none; }
-  .job, .view, .now-mode #view-now { animation: fade-in var(--quick) ease-out; }
-  /* What opens over the page still fades, but does not grow or slide */
-  .menu[hidden], .float-panel[hidden], .toast[hidden], .player[hidden], .confirm, .lib-side { transform: none; }
-  .expander[aria-expanded="true"] .icon { transition: none; }
-  .cards.entering .card:nth-child(-n + 48) { animation: fade-in var(--quick) ease-out; }
-  .card:hover .card-cover, .artist-card:hover .artist-photo { transform: none; }
-  @keyframes fade-in { from { opacity: 0; } }
-}
-
-/* The queue and the equaliser: panels that float over the page, just above the player */
-.float-panel {
-  position: fixed; right: 16px; bottom: 80px; z-index: 45; display: flex; flex-direction: column;
-  width: min(380px, calc(100vw - 32px)); max-height: min(72vh, 600px); overflow: hidden;
-  border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--field); box-shadow: var(--menu-shadow);
-}
-/* They rise from the player and sink back towards it */
-.float-panel[hidden], .toast[hidden] { transform: translateY(10px); }
-@starting-style { .float-panel:not([hidden]), .toast:not([hidden]) { opacity: 0; transform: translateY(10px); } }
-/* A word from the program wherever the window is, just above the player */
-.toast {
-  position: fixed; right: 16px; bottom: 12px; z-index: 46; display: flex; align-items: center; gap: 12px;
-  max-width: min(480px, calc(100vw - 32px)); padding: 8px 8px 8px 16px;
-  border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--field); box-shadow: var(--menu-shadow);
-}
-.toast-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.toast-action { color: var(--accent-fg); font-weight: 600; }
-.float-head {
-  display: flex; align-items: center; gap: 4px; flex: none; min-height: 48px; padding: 8px 8px 8px 16px;
-  border-bottom: 1px solid var(--divider);
-}
-.float-head h2 { margin: 0 8px 0 0; font-family: var(--font-display); font-size: var(--fs-md); font-weight: 700; }
-.float-note { flex: 1; min-width: 0; color: var(--text-subtle); font-size: var(--fs-xs);
-              overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.float-head .icon-btn:disabled { opacity: 0.4; pointer-events: none; }
-.queue-list { flex: 1; min-height: 0; margin: 0; padding: 4px; overflow-y: auto; list-style: none; }
-.queue-row {
-  display: grid; grid-template-columns: 16px minmax(0, 1fr) auto 28px; gap: 8px; align-items: center;
-  min-height: var(--row); padding: 4px 4px 4px 8px; border-radius: var(--radius);
-}
-.queue-row:hover { background: var(--hover); }
-.queue-row.played { opacity: 0.5; }
-.queue-row.current { background: var(--selected); }
-.queue-row.current .queue-title { color: var(--accent-fg); }
-.queue-row .grip { color: var(--text-subtle); cursor: grab; opacity: 0; }
-.queue-row:hover .grip { opacity: 1; }
-.queue-names { display: grid; min-width: 0; }
-.queue-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.queue-artist { color: var(--text-subtle); font-size: var(--fs-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.queue-time { color: var(--text-subtle); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
-.queue-remove { opacity: 0; }
-.queue-row:hover .queue-remove, .queue-row:focus-within .queue-remove { opacity: 1; }
-/* Where a dragged row will land: a line above or below the row under the pointer */
-.dragging { opacity: 0.4; }
-.drop-before { box-shadow: inset 0 2px 0 var(--accent-fg); }
-.drop-after { box-shadow: inset 0 -2px 0 var(--accent-fg); }
-#album-page[data-kind="playlist"] .album-track[draggable="true"] { cursor: grab; }
-
-/* The equaliser: ten bands standing up, the decibels over each and the pitch under it */
-.eq-panel { width: min(470px, calc(100vw - 32px)); }
-.eq-preset { margin-left: auto; }
-.eq-preset select { field-sizing: content; max-width: 190px; }
-.eq-bands { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; padding: 16px 12px 12px; }
-.eq-panel.off .eq-bands { opacity: 0.5; }
-.eq-band { display: grid; justify-items: center; gap: 8px; }
-.eq-band output, .eq-band span { color: var(--text-subtle); font-size: var(--fs-2xs); font-variant-numeric: tabular-nums; }
-.eq-slot { position: relative; width: 24px; height: 150px; }
-/* A level slider turned on end, so it keeps the look of the player's own */
-.eq-slot input { position: absolute; left: 50%; top: 50%; width: 150px; transform: translate(-50%, -50%) rotate(-90deg); }
-#player-queue[aria-pressed="true"], #player-eq[aria-pressed="true"], #player-eq.on { color: var(--text); }
-.eq-bands input[type="range"], .crossfade input[type="range"] { appearance: none; height: 18px; margin: 0; background: transparent; }
-.eq-bands input[type="range"]::-webkit-slider-runnable-track, .crossfade input[type="range"]::-webkit-slider-runnable-track {
-  height: 3px; border-radius: var(--radius-pill);
-  background: linear-gradient(to right, var(--bar-fill) calc(var(--p, 0) * 100%),
-                              color-mix(in srgb, var(--text) 20%, transparent) calc(var(--p, 0) * 100%));
-}
-.eq-bands input[type="range"]::-webkit-slider-thumb, .crossfade input[type="range"]::-webkit-slider-thumb {
-  appearance: none; width: 13px; height: 13px; margin-top: -5px; border-radius: 50%;
-  background: var(--bar-fill); transition: transform var(--press) var(--ease);
-}
-.eq-bands input[type="range"]:hover::-webkit-slider-thumb, .crossfade input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.2); }
-
-/* The playlist's buttons on the page it shares with albums, and the album's hidden there */
-#album-page[data-kind="playlist"] :is([data-page-action="open"], [data-page-action="again"],
-  [data-page-action="tidy"], [data-page-action="watch"]),
-#album-page:not([data-kind="playlist"]) :is([data-page-action="shuffle"], [data-page-action="rename"],
-  [data-page-action="keep"], [data-page-action="export"], [data-page-action="delete"], [data-page-action="uncover"]) { display: none; }
-.album-actions .tool-btn:disabled, .album-actions .btn:disabled { opacity: 0.5; pointer-events: none; }
-/* What was listened to, told apart from one's own lists by its colour */
-.playlist-card.smart .card-cover { background: var(--selected); color: var(--accent-fg); }
-.playlist-card .card-cover { color: var(--text-subtle); }
-/* Over a cover, the two made from the listens keep their sign in a corner */
-.playlist-card.smart .card-cover img:not([hidden]) ~ .icon {
-  position: absolute; right: 8px; bottom: 8px; z-index: 1; width: 30px; height: 30px; padding: 8px;
-  border-radius: 50%; background: var(--accent); color: var(--on-accent); --icon-weight: 6px;
-  box-shadow: var(--shadow-xs);
-}
-/* Filling in tags is the albums' business */
-#view-library[data-tab="playlists"] #library-tidy { display: none; }
-.playlist-menu { max-height: min(360px, 70vh); overflow-y: auto; }
-
-/* The player's card in the settings */
-.crossfade { display: flex; align-items: center; gap: 12px; }
-.crossfade input { width: 180px; }
-.crossfade output { min-width: 32px; color: var(--text-subtle); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
-.token-field { flex: none; width: 240px; padding-right: 12px; }
-.confirm-field { height: var(--h); margin-top: 8px; }
-
-/* The picture of an empty screen: a crayon drawing, ASCII or none, as the
-   settings say (Appearance) */
-.crayon { display: none; width: 100%; height: 100%; background: center / contain no-repeat; }
-[data-art="crayon"] .crayon { display: block; }
-[data-art="none"] .scene { display: none; }
-[data-scene="cassette"] .crayon { background-image: url("art/crayon-downloads.webp"); }
-[data-scene="turntable"] .crayon { background-image: url("art/crayon-library.webp"); }
-[data-scene="radio"] .crayon { background-image: url("art/crayon-nothing.webp"); }
-[data-theme="dark"] [data-scene="cassette"] .crayon { background-image: url("art/crayon-downloads-dark.webp"); }
-[data-theme="dark"] [data-scene="turntable"] .crayon { background-image: url("art/crayon-library-dark.webp"); }
-[data-theme="dark"] [data-scene="radio"] .crayon { background-image: url("art/crayon-nothing-dark.webp"); }
-[data-art="crayon"] .empty .scene { width: 320px; height: 180px; }
+.empty-title { font-size: 14px; font-weight: bold; color: #333333; margin-bottom: 4px; }
+.empty-text { font-size: 12px; color: #777777; }
