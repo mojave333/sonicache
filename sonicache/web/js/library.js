@@ -116,10 +116,12 @@ async function loadLibrary() {
   renderLibrary();
   // What the folders held last time shows at once, and is replaced when read again
   let early = false;
+  let cachedSig = "";
   if (!library.items.length) {
     const cached = await Promise.resolve().then(() => api().library_cached(folders)).catch(() => []);
     if (token !== library.token) return;
     if (cached?.length) {
+      cachedSig = cached.map((it) => `${it.path}:${it.modified}`).join("|");
       Object.assign(library, { items: cached, folder });
       library.artists = null;
       renderLibrary({ enter: true });
@@ -136,15 +138,18 @@ async function loadLibrary() {
     items = [];
   }
   if (token !== library.token) return;
+  const freshSig = items.map((it) => `${it.path}:${it.modified}`).join("|");
   Object.assign(library, { items, folder, stale: false, loading: false });
   for (const [id, job] of library.pending) if (!ACTIVE.has(job.state)) library.pending.delete(id);
-  library.artists = null;
-  renderLibrary({ enter: !early });
-  if (state.view === "home") renderHome();
+  if (!early || freshSig !== cachedSig) {
+    library.artists = null;
+    renderLibrary({ enter: !early });
+    if (state.view === "home") renderHome();
+  }
   markInLibrary();
   prefetchCovers(items);
   if (library.tab === "tracks") loadTracks();
-  refreshGaps();
+  setTimeout(() => { if (token === library.token) refreshGaps(); }, 2000);
 }
 
 // Which entries have tags, a cover or lyrics missing. Every file is read for
@@ -1009,6 +1014,37 @@ function showBackdrop(page, src) {
   backdrop.src = src;
 }
 
+const thumbCache = new Map();
+let thumbCanvas = null;
+
+async function thumbUrl(src) {
+  if (!src || typeof createImageBitmap !== "function" || !src.startsWith("http://127.0.0.1:") || src.includes(".svg")) {
+    return src;
+  }
+  const hit = thumbCache.get(src);
+  if (hit) return hit;
+  const job = (async () => {
+    try {
+      const resp = await fetch(src);
+      const blob = await resp.blob();
+      if (blob.size < 65536) return src;
+      const bmp = await createImageBitmap(blob, { resizeWidth: 280, resizeHeight: 280, resizeQuality: "medium" });
+      thumbCanvas ||= Object.assign(document.createElement("canvas"), { width: 280, height: 280 });
+      const ctx = thumbCanvas.getContext("2d", { alpha: false });
+      ctx.drawImage(bmp, 0, 0, 280, 280);
+      bmp.close();
+      const small = await new Promise((resolve) => thumbCanvas.toBlob(resolve, "image/jpeg", 0.85));
+      return small ? URL.createObjectURL(small) : src;
+    } catch {
+      return src;
+    }
+  })();
+  thumbCache.set(src, job);
+  const out = await job;
+  thumbCache.set(src, out);
+  return out;
+}
+
 function loadCover(cover, src) {
   if (!src || !cover) return;
   const image = $("img", cover);
@@ -1016,6 +1052,15 @@ function loadCover(cover, src) {
   if (image.dataset.src === src && !image.hidden) return;
   image.dataset.src = src;
   image.decoding = "async";
-  image.addEventListener("load", () => { image.hidden = false; }, { once: true });
-  image.src = src;
+  const apply = (finalSrc) => {
+    if (image.dataset.src !== src) return;
+    image.addEventListener("load", () => { image.hidden = false; }, { once: true });
+    image.src = finalSrc;
+  };
+  const cached = thumbCache.get(src);
+  if (typeof cached === "string") {
+    apply(cached);
+  } else {
+    thumbUrl(src).then(apply);
+  }
 }

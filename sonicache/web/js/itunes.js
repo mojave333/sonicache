@@ -11,6 +11,7 @@ const itunesState = {
   cfIndex: 0,
   cfSelectedRow: null,
   cfRaf: 0,
+  trackChunkRaf: 0,
   cbArtist: "",
   cbAlbum: "",
   cbKey: "",
@@ -145,15 +146,18 @@ renderDeviceRows = function () {
     icon.setAttribute("aria-hidden", "true");
     icon.innerHTML = `<use href="#${isIpod ? "it-ipod" : "it-sd"}"/>`;
     row.prepend(icon);
-    const ej = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    ej.setAttribute("class", "i eject");
-    ej.setAttribute("aria-hidden", "true");
-    ej.innerHTML = '<use href="#it-eject"/>';
-    row.append(ej);
   }
 };
 
 /* ---------- Row & Card Enhancers ---------- */
+
+fadeThrough = function (change) {
+  change();
+};
+
+playEntrance = function (container) {
+  container?.classList.remove("entering");
+};
 
 const _origCreateLibraryRow = createLibraryRow;
 createLibraryRow = function (item, download = null) {
@@ -173,12 +177,14 @@ const _origCreateLibraryTrack = createLibraryTrack;
 createLibraryTrack = function (track) {
   const row = _origCreateLibraryTrack(track);
   coverObserver.unobserve(row);
+  track._genreFirst ??= genresOf(track.genre)[0] || "";
+  track._starsHtml ??= track.title === "How to Disappear Completely" ? "★★★★★" : trackStarsHtml(track.path || track.title);
   const genreCell = $(".cell-genre", row);
-  if (genreCell) genreCell.textContent = genresOf(track.genre)[0] || "";
+  if (genreCell) genreCell.textContent = track._genreFirst;
   const yearCell = $(".cell-year", row);
   if (yearCell) yearCell.textContent = track.year || "";
   const starsCell = $(".cell-stars", row);
-  if (starsCell) starsCell.innerHTML = track.title === "How to Disappear Completely" ? "★★★★★" : trackStarsHtml(track.path || track.title);
+  if (starsCell) starsCell.innerHTML = track._starsHtml;
   const playsCell = $(".cell-plays", row);
   if (playsCell) playsCell.textContent = trackPlayCount(track);
   const isNow = (player.info && player.info.path === track.path) || (!player.info && track.title === "How to Disappear Completely");
@@ -188,6 +194,47 @@ createLibraryTrack = function (track) {
     if (ind) ind.innerHTML = '<svg aria-hidden="true"><use href="#it-spk"/></svg>';
   }
   return row;
+};
+
+renderTracks = function () {
+  if (itunesState.trackChunkRaf) {
+    cancelAnimationFrame(itunesState.trackChunkRaf);
+    itunesState.trackChunkRaf = 0;
+  }
+  const list = state.library.trackList;
+  const needle = libraryQuery();
+  const found = list.items.filter((track) => {
+    if (!inGenre(track.genre)) return false;
+    if (!needle) return true;
+    track._search ??= `${track.title} ${track.artists} ${track.album}`.toLocaleLowerCase();
+    return track._search.includes(needle);
+  });
+  const albumOrder = TRACK_SORTS.album.value;
+  const shown = sortBy(found, TRACK_SORTS, state.library.sorts.tracks, (a, b) => compare(albumOrder(a), albumOrder(b)));
+  const box = $("#library-tracks");
+  const firstBatch = shown.slice(0, 120).map(createLibraryTrack);
+  if (firstBatch[0]) firstBatch[0].tabIndex = 0;
+  box.replaceChildren(...firstBatch);
+
+  if (shown.length > 120) {
+    let offset = 120;
+    const appendNext = () => {
+      if (state.library.tab !== "tracks") {
+        itunesState.trackChunkRaf = 0;
+        return;
+      }
+      const chunk = shown.slice(offset, offset + 250).map(createLibraryTrack);
+      box.append(...chunk);
+      offset += 250;
+      if (offset < shown.length) {
+        itunesState.trackChunkRaf = requestAnimationFrame(appendNext);
+      } else {
+        itunesState.trackChunkRaf = 0;
+      }
+    };
+    itunesState.trackChunkRaf = requestAnimationFrame(appendNext);
+  }
+  return shown.length;
 };
 
 const _origCreateArtistCard = createArtistCard;
@@ -237,7 +284,7 @@ function renderCoverFlow() {
   if (!stage || !tbody) return;
   const items = [...state.library.items]
     .sort((a, b) => (b.modified || 0) - (a.modified || 0))
-    .slice(0, 32);
+    .slice(0, 60);
   itunesState.cfItems = items;
   if (!items.length) {
     itunesState.cfKey = "";
@@ -350,6 +397,7 @@ function layoutCoverFlow() {
     itunesState.cfSelectedRow?.classList.remove("sel");
     nextRow?.classList.add("sel");
     itunesState.cfSelectedRow = nextRow;
+    nextRow?.scrollIntoView({ block: "nearest" });
   }
 }
 
@@ -770,10 +818,72 @@ function bindItunes() {
     }
   });
   for (const btn of $$("[data-cf-step]")) {
-    btn.addEventListener("click", () => {
-      scheduleCoverFlow(itunesState.cfIndex + Number(btn.dataset.cfStep));
+    let holdTimer = 0;
+    let holdInterval = 0;
+    const stopHold = () => {
+      clearTimeout(holdTimer);
+      clearInterval(holdInterval);
+      holdTimer = 0;
+      holdInterval = 0;
+    };
+    btn.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      const step = Number(btn.dataset.cfStep);
+      scheduleCoverFlow(itunesState.cfIndex + step);
+      stopHold();
+      holdTimer = setTimeout(() => {
+        holdInterval = setInterval(() => scheduleCoverFlow(itunesState.cfIndex + step), 75);
+      }, 280);
     });
+    btn.addEventListener("pointerup", stopHold);
+    btn.addEventListener("pointerleave", stopHold);
+    btn.addEventListener("pointercancel", stopHold);
   }
+  const cfTrack = $("#home-cf-track");
+  const cfScrollWrap = cfTrack?.closest(".cf-scroll");
+  let cfDragOffset = null;
+  const applyCfPointer = (clientX) => {
+    const len = itunesState.cfItems.length;
+    if (!cfTrack || len <= 1) return;
+    const rect = cfTrack.getBoundingClientRect();
+    if (!rect.width) return;
+    const wPct = Math.max(10, Math.min(40, (100 / len) * 3));
+    const thumbPx = (wPct / 100) * rect.width;
+    const travel = Math.max(1, rect.width - thumbPx);
+    const leftPx = cfDragOffset !== null
+      ? clientX - rect.left - cfDragOffset
+      : clientX - rect.left - thumbPx / 2;
+    const ratio = Math.max(0, Math.min(1, leftPx / travel));
+    scheduleCoverFlow(Math.round(ratio * (len - 1)));
+  };
+  cfTrack?.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const thumb = $("#home-cf-thumb");
+    if (event.target === thumb && thumb) {
+      const tRect = thumb.getBoundingClientRect();
+      cfDragOffset = event.clientX - tRect.left;
+    } else {
+      cfDragOffset = null;
+    }
+    cfScrollWrap?.classList.add("dragging");
+    cfTrack.setPointerCapture(event.pointerId);
+    applyCfPointer(event.clientX);
+  });
+  cfTrack?.addEventListener("pointermove", (event) => {
+    if (!cfTrack.hasPointerCapture(event.pointerId)) return;
+    applyCfPointer(event.clientX);
+  });
+  const endCfDrag = (event) => {
+    if (cfTrack?.hasPointerCapture(event.pointerId)) {
+      cfTrack.releasePointerCapture(event.pointerId);
+    }
+    cfScrollWrap?.classList.remove("dragging");
+    cfDragOffset = null;
+  };
+  cfTrack?.addEventListener("pointerup", endCfDrag);
+  cfTrack?.addEventListener("pointercancel", endCfDrag);
   let wheelLock = 0;
   $("#home-cf")?.addEventListener("wheel", (event) => {
     event.preventDefault();
@@ -828,21 +938,6 @@ function bindItunes() {
   $("#itunes-eq-pill")?.addEventListener("click", () => $("#player-eq")?.click());
   $("#itunes-lyrics-pill")?.addEventListener("click", () => $("#player-lyrics")?.click());
   $("#itunes-queue-pill")?.addEventListener("click", () => $("#player-queue")?.click());
-
-  // Top menu bar items
-  $("#itunes-menubar")?.addEventListener("click", (event) => {
-    const item = event.target.closest("[data-itunes-menu]");
-    if (!item) return;
-    const act = item.dataset.itunesMenu;
-    if (act === "file") $("#library-folder-add")?.click();
-    else if (act === "edit") $("#itunes-search-input")?.focus();
-    else if (act === "view") showView("library");
-    else if (act === "controls") $("#player-play")?.click();
-    else if (act === "help") {
-      showView("settings");
-      $("#set-about")?.scrollIntoView({ behavior: "smooth" });
-    }
-  });
 
   // Alternating LCD second line
   setInterval(() => {

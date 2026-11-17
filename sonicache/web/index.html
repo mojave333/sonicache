@@ -126,14 +126,7 @@
     <header class="itunes-top" id="itunes-top">
       <div class="itunes-menubar" id="itunes-menubar">
         <div class="itunes-appicon" aria-hidden="true"><svg><use href="#it-note"/></svg></div>
-        <span class="m" data-itunes-menu="file">Файл</span>
-        <span class="m" data-itunes-menu="edit">Правка</span>
-        <span class="m" data-itunes-menu="view">Вид</span>
-        <span class="m" data-itunes-menu="controls">Управление</span>
-        <span class="m" data-view="download">Загрузка</span>
-        <span class="m" data-view="sync">Устройства</span>
-        <span class="m" data-view="settings">Настройки</span>
-        <span class="m" data-itunes-menu="help">Справка</span>
+        <span class="itunes-wintitle">Sonicache</span>
       </div>
 
       <div id="player" class="player itunes-toolbar">
@@ -407,10 +400,6 @@
       <!-- ======= КАТАЛОГ (в духе iTunes Store) ======= -->
       <section id="view-search" class="view" aria-label="Каталог" hidden>
         <div class="toolbar catalogue-bar itunes-crumbs">
-          <div class="itunes-navbtns" aria-hidden="true">
-            <b id="store-nav-back"><svg><use href="#it-la"/></svg></b>
-            <b><svg><use href="#it-ra"/></svg></b>
-          </div>
           <svg class="crumbs-home" aria-hidden="true"><use href="#it-house"/></svg>
           <h1 class="settings-title crumbs-path">Каталог <span id="store-crumb-query"></span></h1>
           <div class="field" role="search">
@@ -926,14 +915,14 @@
             <button type="button" class="prefs-close-dot" onclick="document.querySelector('#settings-back').click()" title="Закрыть настройки" aria-label="Закрыть настройки"></button>
           </div>
           <nav class="settings-nav itunes-ptools" id="settings-nav" aria-label="Разделы настроек">
-            <a href="#set-look"><svg class="c-grey" aria-hidden="true"><use href="#it-gear"/></svg><span>Внешний вид</span></a>
+            <a href="#set-look"><svg class="c-grey" aria-hidden="true"><use href="#it-globe"/></svg><span>Язык</span></a>
             <a href="#set-save"><svg class="c-green" aria-hidden="true"><use href="#it-dl"/></svg><span>Куда сохранять</span></a>
             <a href="#set-sound"><svg class="c-blue" aria-hidden="true"><use href="#it-note"/></svg><span>Звук и тексты</span></a>
             <a href="#set-library"><svg class="c-orange" aria-hidden="true"><use href="#it-folder"/></svg><span>Библиотека</span></a>
             <a href="#set-player"><svg class="c-blue" aria-hidden="true"><use href="#it-play"/></svg><span>Плеер</span></a>
             <a href="#set-watch"><svg class="c-purple" aria-hidden="true"><use href="#it-ipod"/></svg><span>Слежение и фон</span></a>
             <a href="#set-profiles"><svg class="c-red" aria-hidden="true"><use href="#it-tag"/></svg><span>Профили</span></a>
-            <a href="#set-advanced"><svg class="c-blue" aria-hidden="true"><use href="#it-globe"/></svg><span>Продвинутые</span></a>
+            <a href="#set-advanced"><svg class="c-blue" aria-hidden="true"><use href="#it-gear"/></svg><span>Продвинутые</span></a>
             <a href="#set-about"><svg class="c-orange" aria-hidden="true"><use href="#it-eq"/></svg><span>О программе</span></a>
           </nav>
           <div class="list-scroll" id="settings-scroll">
@@ -955,11 +944,11 @@
               <div class="settings-cards">
                 <section class="settings-card" id="set-look" aria-labelledby="set-look-title">
                   <div class="card-head">
-                    <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></span>
-                    <div><h2 id="set-look-title">Внешний вид</h2><p>Как выглядит окно</p></div>
+                    <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#it-globe"/></svg></span>
+                    <div><h2 id="set-look-title">Язык</h2></div>
                   </div>
                   <div class="setting-group">
-                    <div class="setting stacked">
+                    <div class="setting stacked" hidden>
                       <span class="setting-label" id="theme-label">Тема</span>
                       <div id="theme" class="theme-choices" role="radiogroup" aria-labelledby="theme-label">
                         <button type="button" role="radio" class="theme-choice" data-theme-choice="light">
@@ -976,7 +965,7 @@
                         </button>
                       </div>
                     </div>
-                    <div class="setting stacked">
+                    <div class="setting stacked" hidden>
                       <div class="setting-label">
                         <p id="font-label">Шрифт названий</p>
                         <p class="setting-desc">Им набраны заголовки, названия альбомов и вкладки. Мелкий текст остаётся системным, чтобы легко читался</p>
@@ -996,7 +985,7 @@
                         </button>
                       </div>
                     </div>
-                    <div class="setting stacked">
+                    <div class="setting stacked" hidden>
                       <div class="setting-label">
                         <p id="art-label">Картинки на пустых экранах</p>
                         <p class="setting-desc">Что показывать, пока список пуст</p>
@@ -1353,10 +1342,8 @@
             </div>
           </div>
           <div class="itunes-prefs-foot">
-            <span class="prefs-help" aria-hidden="true">?</span>
             <span class="spacer"></span>
-            <button type="button" class="tool-btn" onclick="document.querySelector('#settings-back').click()">Закрыть</button>
-            <button type="button" class="btn primary aqua" onclick="document.querySelector('#settings-back').click()">OK</button>
+            <button type="button" class="btn primary aqua" onclick="document.querySelector('#settings-back').click()">Закрыть</button>
           </div>
         </div>
       </section>

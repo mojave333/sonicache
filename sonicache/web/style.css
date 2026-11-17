@@ -245,9 +245,11 @@ svg.i { width: 16px; height: 16px; fill: currentColor; flex: none; }
   padding: 2px 8px;
   border-radius: 3px;
 }
-.itunes-menubar span.m:hover {
-  background: #3d80df;
-  color: #ffffff;
+.itunes-menubar .itunes-wintitle {
+  font-size: 11.5px;
+  font-weight: bold;
+  color: #3a3a3a;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
 /* Window Controls in top-right of menu bar */
@@ -1053,8 +1055,19 @@ input.alu::-webkit-slider-thumb, #player-volume::-webkit-slider-thumb, #crossfad
   place-items: center;
   will-change: transform, opacity;
   backface-visibility: hidden;
-  transition: transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s;
-  -webkit-box-reflect: below 1px linear-gradient(transparent 58%, rgba(255, 255, 255, 0.3));
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.18s;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+}
+.cf-item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 58px;
+  margin-top: 2px;
+  background: linear-gradient(rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 85%);
+  pointer-events: none;
 }
 .cf-item .cover {
   position: relative;
@@ -1086,31 +1099,38 @@ input.alu::-webkit-slider-thumb, #player-volume::-webkit-slider-thumb, #crossfad
 .cf-scroll {
   position: absolute;
   left: 50%;
-  bottom: 16px;
+  bottom: 14px;
   transform: translateX(-50%);
   width: 52%;
-  height: 15px;
+  height: 17px;
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
+  z-index: 30;
 }
 .cf-scroll .arr {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: linear-gradient(#5a5a5a, #2c2c2c);
   border: 1px solid #6a6a6a;
   display: grid;
   place-items: center;
+  cursor: pointer;
 }
-.cf-scroll .arr svg { width: 7px; height: 7px; fill: #bbbbbb; }
+.cf-scroll .arr:active {
+  background: linear-gradient(#3a3a3a, #1c1c1c);
+}
+.cf-scroll .arr svg { width: 7px; height: 7px; fill: #bbbbbb; pointer-events: none; }
 .cf-scroll .trk {
   flex: 1;
-  height: 13px;
+  height: 14px;
   border-radius: 7px;
   background: linear-gradient(#0c0c0c, #262626);
   border: 1px solid #4a4a4a;
   position: relative;
+  cursor: pointer;
+  touch-action: none;
 }
 .cf-scroll .thumb {
   position: absolute;
@@ -1118,7 +1138,13 @@ input.alu::-webkit-slider-thumb, #player-volume::-webkit-slider-thumb, #crossfad
   bottom: 1px;
   border-radius: 6px;
   background: linear-gradient(#9a9a9a, #5f5f5f 50%, #545454 52%, #7a7a7a);
-  transition: left 0.4s cubic-bezier(0.2, 0.75, 0.25, 1);
+  cursor: grab;
+  transition: left 0.1s ease-out;
+}
+.cf-scroll.dragging .thumb {
+  cursor: grabbing;
+  transition: none;
+  background: linear-gradient(#b0b0b0, #707070 50%, #646464 52%, #8c8c8c);
 }
 .cf-full {
   position: absolute;
@@ -1899,7 +1925,6 @@ table.itunes-songs {
   height: 160px;
   aspect-ratio: 1;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
-  -webkit-box-reflect: below 1px linear-gradient(transparent 75%, rgba(255, 255, 255, 0.2));
 }
 #search-best .card.best .card-title {
   font-size: 26px;
