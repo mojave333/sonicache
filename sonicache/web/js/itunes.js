@@ -265,10 +265,21 @@ function syncSearchCardBuy(card) {
   const buy = $(".itunes-buy", card);
   if (!buy || !card._item) return;
   const have = Boolean(inLibrary(card._item));
+  const queued = !have && state.search.queued.has(card._item.link);
   buy.classList.toggle("have", have);
+  buy.classList.toggle("queued", queued);
   const label = $(".buy-text", buy);
-  if (label) label.textContent = have ? t("✓ В МЕДИАТЕКЕ") : t("СКАЧАТЬ");
+  if (label) {
+    label.textContent = have ? t("✓ В МЕДИАТЕКЕ") : queued ? t("✓ В ОЧЕРЕДИ") : t("СКАЧАТЬ");
+  }
 }
+
+const _origMarkQueued = markQueued;
+markQueued = function (button, link) {
+  _origMarkQueued(button, link);
+  const card = button.closest(".search-card");
+  if (card) syncSearchCardBuy(card);
+};
 
 const _origMarkInLibrary = markInLibrary;
 markInLibrary = function () {
@@ -938,6 +949,21 @@ function bindItunes() {
   $("#itunes-eq-pill")?.addEventListener("click", () => $("#player-eq")?.click());
   $("#itunes-lyrics-pill")?.addEventListener("click", () => $("#player-lyrics")?.click());
   $("#itunes-queue-pill")?.addEventListener("click", () => $("#player-queue")?.click());
+
+  // Store ".itunes-buy" button on album cards in Catalogue
+  $("#view-search")?.addEventListener("click", (event) => {
+    const buy = event.target.closest(".itunes-buy");
+    if (!buy) return;
+    const card = buy.closest(".search-card");
+    if (!card || !card._item) return;
+    event.stopPropagation();
+    const owned = inLibrary(card._item);
+    if (owned) {
+      openFromSearch(owned);
+    } else if (!state.search.queued.has(card._item.link)) {
+      queueFromSearch([card._item.link]);
+    }
+  }, true);
 
   // Alternating LCD second line
   setInterval(() => {

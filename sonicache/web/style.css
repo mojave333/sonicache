@@ -1532,7 +1532,8 @@ table.itunes-songs {
   place-items: center;
   z-index: 2;
 }
-.card:hover .play-btn, .card:hover .queue-btn { display: grid; }
+.card:hover .play-btn { display: grid; }
+.search-card .card-cover .queue-btn { display: none !important; }
 .card .play-btn .icon, .card .queue-btn .icon { width: 12px; height: 12px; }
 
 .cover-mark {
@@ -1541,20 +1542,20 @@ table.itunes-songs {
   display: grid;
   place-items: center;
 }
-.cover-mark.heart {
+.cover-mark.fav, .cover-mark.heart {
   left: 6px;
   bottom: 6px;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
   color: #d8434f;
   --icon-full: inline;
   --icon-line: none;
 }
-.cover-mark.heart .icon { width: 11px; height: 11px; }
-.cover-mark.missing, .cover-mark.new {
+.cover-mark.fav .icon, .cover-mark.heart .icon { width: 12px; height: 12px; fill: #d8434f; }
+.cover-mark.missing, .cover-mark.gap, .cover-mark.new {
   top: 6px;
   right: 6px;
   padding: 1px 6px;
@@ -1567,6 +1568,7 @@ table.itunes-songs {
   align-items: center;
   gap: 3px;
 }
+.cover-mark.gap .icon { width: 11px; height: 11px; }
 .card-title {
   margin-top: 7px;
   font-size: 11px;
@@ -1774,23 +1776,34 @@ table.itunes-songs {
 .status-icon.primary { color: var(--accent); }
 
 #jobs .tracks {
-  padding: 2px 22px 10px 84px;
+  padding: 4px 22px 10px 84px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px 20px;
+  gap: 4px 20px;
 }
 #jobs .track {
   display: grid;
-  grid-template-columns: 20px 1fr auto auto;
+  grid-template-columns: 20px minmax(0, 1fr) auto auto;
   gap: 6px;
   align-items: center;
-  height: 18px;
+  min-height: 20px;
+  height: auto;
   font-size: 11px;
   color: #444444;
 }
 #jobs .track .num { color: #999999; }
 #jobs .track .sub, #jobs .track .cell-release, #jobs .track .cell-source { display: none; }
-#jobs .track .bar { width: 60px; height: 8px; }
+#jobs .track .cell-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-end;
+}
+#jobs .track .status-line {
+  margin-top: 0;
+  white-space: nowrap;
+}
+#jobs .track .bar { width: 64px; height: 8px; flex: none; }
 
 /* ==========================================================================
    CATALOGUE VIEW (#view-search — iTunes Store)
@@ -1906,45 +1919,69 @@ table.itunes-songs {
   gap: 16px;
 }
 
-/* Best result hero banner */
+/* Best result hero banner (iTunes Store brushed silver/Aqua card) */
 #search-best-section > .search-head { display: none; }
 #search-best .card.best {
   display: grid;
-  grid-template-columns: 160px 1fr;
-  gap: 22px;
+  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: 18px;
+  row-gap: 3px;
   align-items: center;
-  padding: 20px;
-  border-radius: 8px;
-  color: #ffffff;
-  background: linear-gradient(135deg, #2b2b2b, #4a4038 60%, #6b5134);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  padding: 14px 18px;
+  border-radius: 6px;
+  border: 1px solid #b0bece;
+  color: #1c1c1c;
+  background: linear-gradient(180deg, #fafcfe 0%, #ebf1f8 52%, #dfe7f2 100%);
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 3px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+#search-best .card.best:hover {
+  border-color: #8fa6c2;
+  background: linear-gradient(180deg, #ffffff 0%, #eff4fb 52%, #e4ecf7 100%);
 }
 #search-best .card.best .card-cover,
 #search-best .card.best .artist-photo {
-  width: 160px;
-  height: 160px;
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  width: 96px;
+  height: 96px;
   aspect-ratio: 1;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 #search-best .card.best .card-title {
-  font-size: 26px;
-  color: #ffffff;
+  grid-column: 2;
+  align-self: end;
+  font-size: 18px;
+  font-weight: bold;
+  color: #1c1c1c;
+  text-shadow: 0 1px 0 #ffffff;
   margin: 0;
 }
 #search-best .card.best .card-title::before {
   content: "ЛУЧШИЙ РЕЗУЛЬТАТ";
   display: block;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: #f0c27a;
-  margin-bottom: 4px;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  color: #466996;
+  margin-bottom: 3px;
 }
 #search-best .card.best .card-sub {
-  font-size: 13px;
-  color: #cccccc;
-  margin-top: 4px;
+  grid-column: 2;
+  align-self: start;
+  font-size: 12px;
+  color: #556274;
+  margin: 0;
+  white-space: normal;
 }
-#search-best .card.best .itunes-buy { display: none; }
+#search-best .card.best .itunes-buy {
+  grid-column: 2;
+  align-self: start;
+  margin-top: 6px;
+}
 
 /* Store Buy / Download mini button on cards */
 .itunes-buy {
@@ -1952,15 +1989,25 @@ table.itunes-songs {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  height: 16px;
+  height: 17px;
   border-radius: 3px;
-  border: 1px solid #8e8e8e;
+  border: 1px solid #888888;
   font-size: 9px;
   font-weight: bold;
   letter-spacing: 0.04em;
-  color: #444444;
-  background: linear-gradient(#fcfcfc, #e2e2e2);
+  color: #333333;
+  background: linear-gradient(#fcfcfc, #e0e0e0);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
   overflow: hidden;
+  cursor: pointer;
+}
+.itunes-buy:hover {
+  border-color: #5a7fb2;
+  background: linear-gradient(#ffffff, #dce8f8);
+  color: #1e3f73;
+}
+.itunes-buy:active {
+  background: linear-gradient(#cfdcf0, #b8cce8);
 }
 .itunes-buy .buy-text { padding: 0 6px; }
 .itunes-buy i {
@@ -1968,14 +2015,19 @@ table.itunes-songs {
   border-left: 1px solid #b5b5b5;
   padding: 0 4px;
   font-size: 7px;
-  line-height: 14px;
+  line-height: 15px;
 }
 .itunes-buy.have {
   color: #3b9a45;
   border-color: #9bc59f;
   background: linear-gradient(#f6fff6, #e0f2e1);
 }
-.itunes-buy.have i { display: none; }
+.itunes-buy.queued {
+  color: #2c5da3;
+  border-color: #82a7de;
+  background: linear-gradient(#eef5ff, #d4e4fb);
+}
+.itunes-buy.have i, .itunes-buy.queued i { display: none; }
 .in-library { display: none !important; }
 
 /* Store Sidebar Charts */
@@ -1993,7 +2045,42 @@ table.itunes-songs {
   border: 1px solid #cfcfcf;
   border-top: 0;
   border-radius: 0 0 5px 5px;
-  padding: 6px;
+  padding: 4px 0;
+  display: block;
+}
+.itunes-store-side #search-artists .search-artist {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: center;
+  padding: 5px 10px;
+  border-bottom: 1px solid #e6e6e6;
+  cursor: pointer;
+}
+.itunes-store-side #search-artists .search-artist:nth-child(even) { background: #f5f8fc; }
+.itunes-store-side #search-artists .search-artist:last-child { border-bottom: 0; }
+.itunes-store-side #search-artists .search-artist:hover { background: #e8f0fb; }
+.itunes-store-side #search-artists .artist-photo {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 38px;
+  height: 38px;
+  border-radius: 3px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.itunes-store-side #search-artists .artist-photo .initials { font-size: 13px; }
+.itunes-store-side #search-artists .card-title {
+  grid-column: 2;
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: bold;
+  color: #1c1c1c;
+}
+.itunes-store-side #search-artists .card-sub {
+  grid-column: 2;
+  margin: 0;
+  font-size: 10.5px;
+  color: #666666;
 }
 .search-tracks .search-track {
   display: grid;
@@ -2458,7 +2545,78 @@ table.itunes-songs {
 .album-cover:hover .cover-edit { opacity: 1; }
 .album-title { font-size: 20px; font-weight: bold; color: #1c1c1c; }
 .album-sub { font-size: 12px; color: #666666; margin: 4px 0 10px; }
-.album-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.album-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 14px; }
+#album-page:not([data-kind="playlist"]) :is(
+  .cover-edit,
+  [data-page-action="shuffle"],
+  [data-page-action="rename"],
+  [data-page-action="uncover"],
+  [data-page-action="keep"],
+  [data-page-action="export"],
+  [data-page-action="delete"]
+),
+#album-page[data-kind="playlist"] :is(
+  [data-page-action="favourite"],
+  [data-page-action="open"],
+  [data-page-action="again"],
+  [data-page-action="tidy"],
+  [data-page-action="watch"],
+  .album-more
+) {
+  display: none !important;
+}
+.heart {
+  color: #555555;
+  --icon-line: inline;
+  --icon-full: none;
+}
+.heart[aria-pressed="true"] {
+  color: #d8434f !important;
+  border-color: #c23b47 !important;
+  background: linear-gradient(#fff2f3, #f8d4d8 50%, #f2bec4 52%, #fde4e6) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+  --icon-line: none;
+  --icon-full: inline;
+}
+.heart[aria-pressed="true"] .icon {
+  fill: #d8434f !important;
+  color: #d8434f !important;
+}
+
+/* Artist Page in Library & Catalogue */
+.artist-head {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  padding: 16px 20px;
+  margin-bottom: 18px;
+  border-radius: 6px;
+  border: 1px solid #b0bece;
+  background: linear-gradient(180deg, #fafcfe 0%, #ebf1f8 52%, #dfe7f2 100%);
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.artist-head .artist-photo {
+  width: 112px;
+  height: 112px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.artist-name {
+  font-size: 20px;
+  font-weight: bold;
+  color: #1c1c1c;
+  text-shadow: 0 1px 0 #ffffff;
+}
+.artist-releases .search-head {
+  margin: 18px 0 10px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #d6d6d6;
+}
+.artist-releases .cards {
+  margin-bottom: 18px;
+}
 .album-tracks { border: 1px solid #bdbdbd; }
 .album-track {
   display: grid;
@@ -2556,41 +2714,151 @@ table.itunes-songs {
 
 .menu {
   position: absolute;
-  z-index: 55;
-  min-width: 180px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid #888888;
-  border-radius: 5px;
-  padding: 4px 0;
-  box-shadow: var(--menu-shadow);
+  top: calc(100% + 5px);
+  right: 0;
+  z-index: 80;
+  min-width: 200px;
+  background: #ffffff;
+  border: 1px solid #7a7a7a;
+  border-radius: 6px;
+  padding: 5px 0;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
 }
-.context-menu { position: fixed; }
+.context-menu {
+  position: fixed;
+  top: 0;
+  right: auto;
+}
+.suggest.menu {
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+}
 .menu button {
   width: 100%;
-  height: 20px;
-  padding: 0 14px;
+  min-height: 22px;
+  height: auto;
+  padding: 4px 12px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: 12px;
+  color: #1c1c1c;
   text-align: left;
+}
+.menu button .check {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  opacity: 0;
+}
+.menu button[aria-checked="true"] .check {
+  opacity: 1;
 }
 .menu button:hover, .menu button:focus {
   background: linear-gradient(var(--sel-1), var(--sel-2));
   color: #ffffff;
   outline: none;
 }
+.menu button:hover .menu-note,
+.menu button:focus .menu-note {
+  color: rgba(255, 255, 255, 0.85);
+}
+.menu-name {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.menu-note {
+  font-size: 11px;
+  color: #6b7787;
+  margin-left: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.menu-empty {
+  padding: 6px 12px;
+  font-size: 11px;
+  color: #777777;
+}
 .menu-label {
-  padding: 4px 14px 2px;
+  padding: 6px 12px 3px;
   font-size: 10px;
   font-weight: bold;
-  color: #777777;
+  color: #6b7787;
   text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 .menu-divider {
   height: 1px;
   background: #dcdcdc;
-  margin: 4px 0;
+  margin: 5px 0;
+}
+
+/* Profile / Format / Folder Dropdown in Downloads (#profile-menu) */
+.target-menu {
+  width: 280px;
+  padding: 6px 10px 8px;
+}
+.target-menu .menu-label {
+  padding: 4px 2px 3px;
+}
+.target-menu #formats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  margin-bottom: 6px;
+}
+.target-menu #formats button {
+  justify-content: center;
+  text-align: center;
+  padding: 0 8px;
+  height: 22px;
+  min-height: 22px;
+}
+.target-menu #folder {
+  border-radius: 4px;
+  padding: 5px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.target-menu #folder .menu-name {
+  flex: 1;
+  font-weight: bold;
+}
+.target-menu #folder .menu-note {
+  flex: none;
+  color: #3a73cb;
+}
+.target-menu #folder:hover .menu-note,
+.target-menu #folder:focus .menu-note {
+  color: #ffffff;
+}
+.target-menu #profile-list button {
+  border-radius: 4px;
+  padding: 5px 8px;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  column-gap: 7px;
+  row-gap: 1px;
+  align-items: center;
+}
+.target-menu #profile-list button .check {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+.target-menu #profile-list button .menu-name {
+  grid-column: 2;
+  font-weight: bold;
+}
+.target-menu #profile-list button .menu-note {
+  grid-column: 2;
+  margin-left: 0;
+  font-size: 10.5px;
 }
 
 dialog.confirm {

@@ -102,7 +102,15 @@ function librarySummary() {
 
 // The music folder and the other folders the library shows
 function libraryFolders() {
-  return [state.settings.folder, ...(state.settings.library_folders || [])];
+  const main = state.settings.folder;
+  const mediaDir = state.itunesFolder ? state.itunesFolder.replace(/[\\/]+[^\\/]+$/, "") : "";
+  const extras = (state.settings.library_folders || []).filter((dir) => {
+    if (state.settings.itunes_sync && mediaDir && pathKey(dir) === pathKey(mediaDir) && pathKey(main) !== pathKey(state.itunesFolder)) {
+      return false;
+    }
+    return true;
+  });
+  return [main, ...extras];
 }
 
 async function loadLibrary() {
@@ -330,8 +338,15 @@ function renderAlbums(grid, enter) {
   const downloading = new Map();
   if (library.pending.size) {
     const present = new Set(library.items.map((item) => pathKey(item.path)));
+    const byName = new Map(library.items.filter((it) => it.album).map((it) => [
+      `${(it.artist || "").toLocaleLowerCase()}|${(it.title || "").toLocaleLowerCase()}`,
+      pathKey(it.path),
+    ]));
     for (const job of library.pending.values()) {
-      if (!job.single && present.has(pathKey(job.folder))) downloading.set(pathKey(job.folder), job);
+      const folderKey = pathKey(job.folder);
+      const nameKey = `${(job.artist || "").toLocaleLowerCase()}|${(job.title || "").toLocaleLowerCase()}`;
+      if (!job.single && present.has(folderKey)) downloading.set(folderKey, job);
+      else if (!job.single && byName.has(nameKey)) downloading.set(byName.get(nameKey), job);
       else if (!library.genre && !library.favouritesOnly && matches(job.artist, job.title)) fresh.push(job);
     }
   }

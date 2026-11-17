@@ -53,13 +53,22 @@ _ARTIST_LOCK = threading.Lock()
 # How deep the library looks into a folder: iTunes Media / Music / Artist / Album is four
 LIBRARY_DEPTH = 6
 
+_AUTO_ADD_FOLDERS = {
+    "automatically add to itunes",
+    "автоматически добавлять в itunes",
+    "automatically add to apple music",
+    "автоматически добавлять в apple music",
+    "automatically add to music.localized",
+    "automatically add to music",
+}
+
 def _library_items(root: Path, artist: str = "", depth: int = 0) -> list[dict]:
     """Every album and single track under a folder. Loose tracks count as
     single tracks at the top, where downloaded singles are put."""
     items = []
     for entry in folders.listing(root):
-        if entry.name.startswith((".", "$")):
-            continue  # hidden folders and the recycle bin
+        if entry.name.startswith((".", "$")) or entry.name.casefold() in _AUTO_ADD_FOLDERS:
+            continue  # hidden folders, the recycle bin, and the iTunes auto-add dropbox
         path = Path(entry.path)
         try:
             if not entry.is_dir():

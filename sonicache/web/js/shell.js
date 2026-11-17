@@ -22,16 +22,14 @@ function bindUi() {
   bindSwitch($("#discord"), (on) => updateSettings({ discord: on }));
   bindSwitch($("#itunes-sync"), (on) => {
     const patch = { itunes_sync: on };
-    if (on) {
-      if (state.settings.format === "opus") {
-        patch.format = "mp3";
-      }
-      if (state.itunesFolder) {
-        const mediaDir = state.itunesFolder.replace(/[\\/]+[^\\/]+$/, "");
-        const currentLib = state.settings.library_folders || [];
-        if (mediaDir && !currentLib.includes(mediaDir) && mediaDir !== state.settings.folder) {
-          patch.library_folders = [...currentLib, mediaDir];
-        }
+    if (on && state.settings.format === "opus") {
+      patch.format = "mp3";
+    }
+    if (on && state.itunesFolder && state.settings.folder !== state.itunesFolder) {
+      const mediaDir = state.itunesFolder.replace(/[\\/]+[^\\/]+$/, "");
+      const currentLib = state.settings.library_folders || [];
+      if (mediaDir && currentLib.includes(mediaDir)) {
+        patch.library_folders = currentLib.filter((dir) => dir !== mediaDir);
       }
     }
     updateSettings(patch);

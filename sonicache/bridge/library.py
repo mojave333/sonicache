@@ -21,6 +21,31 @@ from ..libraryscan import (FAVOURITES_FILE, SEEN_FILE, TIDIED_FILE, _embedded_ly
 from ..system import _recycle
 
 
+def _in_itunes_media(path: str) -> bool:
+    parts = {p.casefold() for p in Path(path).parts}
+    return bool(parts & {"itunes", "itunes media", "apple music"})
+
+
+def _dedupe_itunes_copies(items: list[dict]) -> list[dict]:
+    """If an album exists both in the primary music folder and as a duplicated
+    copy inside iTunes / Apple Music, keep only the primary album."""
+    primary_albums = {
+        (it.get("artist", "").casefold(), it.get("title", "").casefold())
+        for it in items
+        if it.get("album") and not _in_itunes_media(it.get("path", ""))
+    }
+    if not primary_albums:
+        return items
+    return [
+        it for it in items
+        if not (
+            it.get("album")
+            and _in_itunes_media(it.get("path", ""))
+            and (it.get("artist", "").casefold(), it.get("title", "").casefold()) in primary_albums
+        )
+    ]
+
+
 class Library:
     def library(self, roots: str | list[str]) -> list[dict]:
         """Album folders and single tracks in the music folder and the other
@@ -37,6 +62,7 @@ class Library:
                     if item["path"] not in seen:  # one folder inside another is read once
                         seen.add(item["path"])
                         items.append(item)
+        items = _dedupe_itunes_copies(items)
         items.sort(key=lambda item: item["modified"], reverse=True)
         _save_library_cache(_roots_key(roots), items)
         libraryscan._LIBRARY_LAST["read"] = (_roots_key(roots), time.monotonic(), items)
@@ -47,7 +73,7 @@ class Library:
         it is read again; nothing for folders not read before."""
         roots = [roots] if isinstance(roots, str) else [str(root) for root in roots or []]
         _load_library_cache()
-        return libraryscan._LIBRARY_CACHE["items"].get(_roots_key(roots), [])
+        return _dedupe_itunes_copies(libraryscan._LIBRARY_CACHE["items"].get(_roots_key(roots), []))
 
     def delete(self, paths: list[str]) -> dict:
         """Send albums and tracks to the recycle bin; a wrong pick stays undoable."""

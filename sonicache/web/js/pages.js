@@ -567,7 +567,7 @@ function fewNew() {
   return newCount.few;
 }
 
-function markCover(card, item) {
+function markCover(card, item, download = null) {
   const cover = $(".card-cover", card);
   if (isNew(item) && fewNew()) {
     const mark = document.createElement("span");
@@ -575,7 +575,7 @@ function markCover(card, item) {
     mark.textContent = t("Новое");
     cover.append(mark);
   }
-  const missing = item.album && item.link ? (item.expected || 0) - (item.tracks || 0) : 0;
+  const missing = !download && hasMissing(item) ? (item.expected || 0) - (item.tracks || 0) : 0;
   if (missing > 0) {
     const mark = document.createElement("span");
     mark.className = "cover-mark gap";
@@ -605,7 +605,7 @@ function createCard(item, index, download = null) {
   const year = item.album ? item.year : t("трек");
   $(".card-sub", card).textContent = [item.artist, year].filter(Boolean).join(" · ");
   if (state.library.selected.has(item.path)) card.classList.add("is-selected");
-  markCover(card, item);
+  markCover(card, item, download);
   if (isFavourite(item)) markFavourite(card);
   if (item.cover) coverObserver.observe(card);
   if (download) markDownloading(card, download);
