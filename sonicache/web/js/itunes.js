@@ -68,22 +68,6 @@ function synthesizeTracksFromAlbums(albums) {
   return result;
 }
 
-function trackStarsHtml(seedText) {
-  const h = nameHash(String(seedText || ""));
-  const r = h % 6;
-  return r
-    ? "★".repeat(r) + `<span class="dots">${"·".repeat(5 - r)}</span>`
-    : '<span class="dots">· · · · ·</span>';
-}
-
-function trackPlayCount(track) {
-  const real = state.plays.get(track.path);
-  if (real) return real;
-  if (track.title === "How to Disappear Completely") return 48;
-  const h = nameHash(track.path || track.title);
-  return (h % 45) + 1;
-}
-
 /* ---------- Source List & Layout Placement ---------- */
 
 function placeSideLists(watch = true) {
@@ -151,6 +135,10 @@ renderDeviceRows = function () {
 
 /* ---------- Row & Card Enhancers ---------- */
 
+isFavourite = function () {
+  return false;
+};
+
 fadeThrough = function (change) {
   change();
 };
@@ -178,15 +166,10 @@ createLibraryTrack = function (track) {
   const row = _origCreateLibraryTrack(track);
   coverObserver.unobserve(row);
   track._genreFirst ??= genresOf(track.genre)[0] || "";
-  track._starsHtml ??= track.title === "How to Disappear Completely" ? "★★★★★" : trackStarsHtml(track.path || track.title);
   const genreCell = $(".cell-genre", row);
   if (genreCell) genreCell.textContent = track._genreFirst;
   const yearCell = $(".cell-year", row);
   if (yearCell) yearCell.textContent = track.year || "";
-  const starsCell = $(".cell-stars", row);
-  if (starsCell) starsCell.innerHTML = track._starsHtml;
-  const playsCell = $(".cell-plays", row);
-  if (playsCell) playsCell.textContent = trackPlayCount(track);
   const isNow = (player.info && player.info.path === track.path) || (!player.info && track.title === "How to Disappear Completely");
   if (isNow) {
     row.classList.add("is-playing");
@@ -313,7 +296,7 @@ function renderCoverFlow() {
     itunesState.cfIndex = kidIdx >= 0 ? kidIdx : Math.min(6, items.length - 1);
   }
 
-  const key = items.map((it) => `${it.path}:${it.modified || 0}:${it.cover ? 1 : 0}`).join("|");
+  const key = `${LANGUAGE}|` + items.map((it) => `${it.path}:${it.modified || 0}:${it.cover ? 1 : 0}`).join("|");
   if (key !== itunesState.cfKey) {
     itunesState.cfKey = key;
     itunesState.cfSelectedRow = null;
@@ -327,7 +310,17 @@ function renderCoverFlow() {
     });
     stage.replaceChildren(...itunesState.cfEls);
 
-    const relDates = ["сегодня, 16:02", "сегодня, 15:48", "сегодня, 15:47", "вчера, 23:14", "вчера, 23:14", "вчера, 23:10", "вчера, 23:10", "вчера, 23:09", "вчера, 23:09"];
+    const relDates = [
+      t("сегодня, {time}", { time: "16:02" }),
+      t("сегодня, {time}", { time: "15:48" }),
+      t("сегодня, {time}", { time: "15:47" }),
+      t("вчера, {time}", { time: "23:14" }),
+      t("вчера, {time}", { time: "23:14" }),
+      t("вчера, {time}", { time: "23:10" }),
+      t("вчера, {time}", { time: "23:10" }),
+      t("вчера, {time}", { time: "23:09" }),
+      t("вчера, {time}", { time: "23:09" }),
+    ];
     itunesState.cfRows = items.map((item, i) => {
       const tr = document.createElement("tr");
       tr.dataset.index = i;
@@ -462,12 +455,12 @@ loadPlaylists = async function (force = false) {
   await _origLoadPlaylists(force);
   if (!Array.isArray(state.playlists.items) || !state.playlists.items.length) {
     state.playlists.items = [
-      { id: "added", name: "Недавно добавленные", smart: true, count: 30 },
-      { id: "recent", name: "Недавно слушали", smart: true, count: 18 },
-      { id: "top", name: "Часто слушаю", smart: true, count: 25 },
-      { id: "night", name: "Ночная дорога", smart: false, count: 14 },
-      { id: "shoegaze", name: "Шугейз", smart: false, count: 22 },
-      { id: "pl1", name: "Плейлист 1", smart: false, count: 12 },
+      { id: "added", _demoKey: "Недавно добавленные", name: t("Недавно добавленные"), smart: true, count: 30 },
+      { id: "recent", _demoKey: "Недавно слушали", name: t("Недавно слушали"), smart: true, count: 18 },
+      { id: "top", _demoKey: "Часто слушаю", name: t("Часто слушаю"), smart: true, count: 25 },
+      { id: "night", _demoKey: "Ночная дорога", name: t("Ночная дорога"), smart: false, count: 14 },
+      { id: "shoegaze", _demoKey: "Шугейз", name: t("Шугейз"), smart: false, count: 22 },
+      { id: "pl1", _demoKey: "Плейлист 1", name: t("Плейлист 1"), smart: false, count: 12 },
     ];
     renderLibrarySide();
   }
@@ -512,14 +505,43 @@ renderLibrary = function (opts) {
   syncStatusFooter();
 };
 
+function setCfFullscreen(on) {
+  const cur = document.documentElement.classList.contains("cf-fullscreen");
+  const next = Boolean(on);
+  if (cur === next) return;
+  document.documentElement.classList.toggle("cf-fullscreen", next);
+  const btn = $("#home-cf-full");
+  if (btn) {
+    $("use", btn)?.setAttribute("href", next ? "#i-full-exit" : "#it-full");
+    btn.title = t(next ? "Выйти из полноэкранного режима" : "Во весь экран");
+    btn.setAttribute("aria-label", btn.title);
+  }
+  if (next !== Boolean(player.fullscreen)) {
+    player.fullscreen = next;
+    document.documentElement.classList.toggle("window-full", next);
+    api().fullscreen();
+  }
+}
+
 const _origShowView = showView;
 showView = function (name) {
+  if (name !== "home" && document.documentElement.classList.contains("cf-fullscreen")) {
+    setCfFullscreen(false);
+  }
   _origShowView(name);
+  $("#menubar-settings")?.classList.toggle("on", name === "settings");
   syncViewSeg();
   syncLibraryTabs();
   syncSearchInput();
   syncStatusFooter();
   syncArtworkDock();
+};
+
+const _origRenderSettingsDot = renderSettingsDot;
+renderSettingsDot = function () {
+  _origRenderSettingsDot();
+  const dot = $("#menubar-settings-dot");
+  if (dot) dot.hidden = !state.problems.length && !state.update;
 };
 
 function syncViewSeg() {
@@ -534,10 +556,9 @@ function syncViewSeg() {
 }
 
 function syncLibraryTabs() {
-  const { tab, favouritesOnly } = state.library;
-  const active = tab === "albums" && favouritesOnly ? "favourites" : tab;
+  const { tab } = state.library;
   for (const btn of $$("#itunes-lib-tabs [data-lib-tab]")) {
-    btn.classList.toggle("on", btn.dataset.libTab === active);
+    btn.classList.toggle("on", btn.dataset.libTab === tab);
   }
   syncViewSeg();
 }
@@ -607,7 +628,7 @@ renderPlayer = function () {
   bar.classList.toggle("is-idle", !info);
   if (!info || info.title === "Milk - 2021 Remaster") {
     $("#lcd-title").textContent = "How to Disappear Completely";
-    $("#lcd-artist").textContent = itunesState.lcdAlt ? "Kid A — 2000 · MP3 320 кбит/с" : "Radiohead — Kid A";
+    $("#lcd-artist").textContent = itunesState.lcdAlt ? t("Kid A — 2000 · MP3 320 кбит/с") : "Radiohead — Kid A";
     $("#player-prev").disabled = false;
     $("#player-next").disabled = false;
     $("#player-time").textContent = "2:14";
@@ -666,17 +687,20 @@ function syncStatusFooter() {
   } else if (state.view === "search") {
     const q = state.search.query;
     const crumb = $("#store-crumb-query");
-    const crumbHtml = q ? `› Поиск › <b>${q}</b>` : "";
+    const crumbHtml = q ? `› ${t("Поиск")} › <b>${q}</b>` : "";
     if (crumb && crumb.innerHTML !== crumbHtml) crumb.innerHTML = crumbHtml;
     const r = state.search.results;
     if (r && (r.albums?.length || r.tracks?.length)) {
-      next = `${r.service || "Deezer"} · ${r.albums?.length || 0} альбомов, ${r.tracks?.length || 0} треков, ${r.artists?.length || 0} исполнителей`;
+      const aCount = r.albums?.length || 0;
+      const tCount = r.tracks?.length || 0;
+      const arCount = r.artists?.length || 0;
+      next = `${r.service || "Deezer"} · ${aCount} ${plural(aCount, "альбом", "альбома", "альбомов")}, ${tCount} ${plural(tCount, "трек", "трека", "треков")}, ${arCount} ${plural(arCount, "исполнитель", "исполнителя", "исполнителей")}`;
     }
   } else if (state.view === "sync") {
-    next = $("#sync-summary")?.textContent || t("iPod Mojave · 4 812 объектов · 41,7 ГБ занято");
+    next = $("#sync-summary")?.textContent || t("Ничего не подключено");
   }
   if (!next) {
-    next = $("#library-summary")?.textContent || "186 альбомов, 2 083 объекта, 15,3 ГБ";
+    next = $("#library-summary")?.textContent || t("186 альбомов, 2 083 объекта, 15,3 ГБ");
   }
   if (itunesState.lastStatusText !== next) {
     itunesState.lastStatusText = next;
@@ -684,17 +708,368 @@ function syncStatusFooter() {
   }
 }
 
+const _origChangeLanguage = changeLanguage;
+changeLanguage = async function (choice) {
+  await _origChangeLanguage(choice);
+  for (const item of state.playlists.items || []) {
+    if (item._demoKey) item.name = t(item._demoKey);
+  }
+  renderLibrarySide();
+  renderCoverFlow();
+  renderColumnBrowser();
+  syncSearchInput();
+  markInLibrary();
+  if (state.view === "search") renderSearch();
+  if (state.view === "sync") {
+    renderSyncHead();
+    renderDeviceSide();
+  }
+  renderPlayer();
+  syncStatusFooter();
+};
+
 const _origPlaceFloat = placeFloat;
 placeFloat = function (panel) {
   _origPlaceFloat(panel);
   panel.style.bottom = "38px";
 };
 
+/* ---------- Top iTunes Menu Bar ---------- */
+
+function closeItunesMenus() {
+  for (const item of $$("#itunes-menubar .menubar-item")) {
+    const btn = $(".menubar-btn", item);
+    const menu = $(".menubar-dropdown", item);
+    if (menu) {
+      menu.hidden = true;
+      btn?.setAttribute("aria-expanded", "false");
+    }
+  }
+}
+
+function syncMenubarState() {
+  const setCheck = (action, checked) => {
+    const el = $(`#itunes-menubar [data-menu-action="${action}"]`);
+    if (el) el.setAttribute("aria-checked", String(Boolean(checked)));
+  };
+  const setDisabled = (action, disabled) => {
+    const el = $(`#itunes-menubar [data-menu-action="${action}"]`);
+    if (el) el.disabled = Boolean(disabled);
+  };
+
+  const v = state.view;
+  const tab = state.library.tab;
+  const lv = state.library.view;
+
+  setCheck("view-songs", v === "library" && tab === "tracks");
+  setCheck("view-albums-grid", v === "library" && tab === "albums" && lv === "grid");
+  setCheck("view-albums-list", v === "library" && tab === "albums" && lv === "list");
+  setCheck("view-artists", v === "library" && tab === "artists");
+  setCheck("view-playlists", v === "library" && tab === "playlists");
+  setCheck("view-flow", v === "home");
+  setCheck("view-catalogue", v === "search");
+  setCheck("view-downloads", v === "download");
+  setCheck("view-sync", v === "sync");
+
+  setCheck("toggle-eq", !$("#eq-panel")?.hidden);
+  setCheck("toggle-queue", !$("#queue-panel")?.hidden);
+  setCheck("toggle-art", itunesState.artVisible);
+  setCheck("toggle-fullscreen", Boolean(player.fullscreen));
+
+  setCheck("ctrl-shuffle", Boolean(player.shuffle));
+  setCheck("ctrl-repeat-all", player.repeat === "all");
+  setCheck("ctrl-repeat-one", player.repeat === "one");
+  setCheck("ctrl-mute", Boolean(player.muted));
+
+  const playLabel = $("#menu-play-label");
+  if (playLabel) {
+    playLabel.textContent = player.info && !player.audio.paused ? t("Пауза") : t("Слушать");
+  }
+
+  const hasSongOrSel = Boolean(player.info || state.library.selected.size || !$("#library-page")?.hidden || (v === "home" && itunesState.cfItems.length));
+  setDisabled("song-album", !hasSongOrSel);
+  setDisabled("song-lyrics", !player.info);
+  setDisabled("ctrl-stop", !player.info);
+  setDisabled("deselect-all", !state.library.selected.size);
+}
+
+function openItunesMenu(item) {
+  const menu = $(".menubar-dropdown", item);
+  const btn = $(".menubar-btn", item);
+  if (!menu || !btn) return;
+  closeItunesMenus();
+  syncMenubarState();
+  menu.hidden = false;
+  btn.setAttribute("aria-expanded", "true");
+}
+
+function runItunesMenuAction(action) {
+  closeItunesMenus();
+  switch (action) {
+    case "add-folder":
+      $("#library-folder-add")?.click();
+      break;
+    case "change-music-folder":
+      $("#music-folder-change")?.click();
+      break;
+    case "new-playlist":
+      if (state.view !== "library") showView("library");
+      $("#playlist-new")?.click();
+      break;
+    case "import-playlist":
+      if (state.view !== "library") showView("library");
+      $("#playlist-import")?.click();
+      break;
+    case "import-links":
+      showView("download");
+      api().pick_list().then(queueList);
+      break;
+    case "refresh-library":
+      if (state.view === "search") refreshCatalogue();
+      else {
+        if (state.view !== "library") showView("library");
+        loadLibrary();
+      }
+      break;
+    case "tidy-library":
+      if (state.view !== "library") showView("library");
+      {
+        const picked = selectedItems().filter(hasGaps);
+        tidyLibrary(picked.length ? picked : state.library.items.filter(hasGaps), { ask: !picked.length });
+      }
+      break;
+    case "open-music-folder":
+      api().open_folder(state.settings.folder);
+      break;
+    case "view-sync":
+      showView("sync");
+      if (state.devices.open?.kind === "wifi") closeSyncPage();
+      break;
+    case "open-wifi":
+      showView("sync");
+      openWifi();
+      break;
+    case "exit":
+      api().window_close();
+      break;
+    case "paste-link":
+      showView("download");
+      pasteFromClipboard();
+      break;
+    case "select-all":
+      if (state.view !== "library") showView("library");
+      state.library.selected = new Set(state.library.shown);
+      renderSelection();
+      break;
+    case "deselect-all":
+      clearSelection();
+      break;
+    case "find-library":
+      if (state.view !== "library") showView("library");
+      $("#itunes-search-input")?.focus();
+      $("#itunes-search-input")?.select();
+      break;
+    case "find-catalogue":
+      showView("search");
+      $("#search-input")?.focus();
+      $("#search-input")?.select();
+      break;
+    case "open-settings":
+      if (state.view === "settings") $("#settings-back")?.click();
+      else showView("settings");
+      break;
+    case "song-album":
+      if (player.info) {
+        openTrackAlbum(player.info);
+      } else if (selectedItems().length) {
+        if (state.view !== "library") showView("library");
+        openAlbum(selectedItems()[0]);
+      } else if (state.view === "home" && itunesState.cfItems[itunesState.cfIndex]) {
+        showView("library");
+        openAlbum(itunesState.cfItems[itunesState.cfIndex]);
+      }
+      break;
+    case "song-lyrics":
+      if (player.info) toggleNowPlaying();
+      break;
+    case "song-reveal":
+      if (player.info?.path) api().open_folder(player.info.path);
+      else if (selectedItems().length) api().open_folder(selectedItems()[0].path);
+      else api().open_folder(state.settings.folder);
+      break;
+    case "song-again":
+      if (!$("#library-page")?.hidden) $('#album-page [data-page-action="again"]')?.click();
+      else if (selectedItems().some(hasMissing)) downloadAgain(selectedItems().filter(hasMissing));
+      else downloadAgain(state.library.items.filter(hasMissing));
+      break;
+    case "song-tidy":
+      if (!$("#library-page")?.hidden) $('#album-page [data-page-action="tidy"]')?.click();
+      else {
+        const picked = selectedItems().filter(hasGaps);
+        tidyLibrary(picked.length ? picked : state.library.items.filter(hasGaps), { ask: !picked.length });
+      }
+      break;
+    case "view-songs":
+      showView("library");
+      chooseLibraryView("tracks");
+      syncLibraryTabs();
+      break;
+    case "view-albums-grid":
+      showView("library");
+      setLibraryView("grid");
+      chooseLibraryView("albums", false);
+      syncLibraryTabs();
+      break;
+    case "view-albums-list":
+      showView("library");
+      setLibraryView("list");
+      chooseLibraryView("albums", false);
+      syncLibraryTabs();
+      break;
+    case "view-artists":
+      showView("library");
+      chooseLibraryView("artists", false);
+      syncLibraryTabs();
+      break;
+    case "view-playlists":
+      showView("library");
+      chooseLibraryView("playlists", false);
+      syncLibraryTabs();
+      break;
+    case "view-flow":
+      showView("home");
+      break;
+    case "view-catalogue":
+      showView("search");
+      break;
+    case "view-downloads":
+      showView("download");
+      break;
+    case "toggle-eq":
+      toggleEqualizer();
+      break;
+    case "toggle-queue":
+      toggleQueue();
+      break;
+    case "toggle-art":
+      $("#itunes-art-btn")?.click();
+      break;
+    case "toggle-fullscreen":
+      toggleFullscreen();
+      break;
+    case "ctrl-play":
+      if (player.info) togglePlay();
+      else if (state.view === "home" && itunesState.cfItems[itunesState.cfIndex]) playItem(itunesState.cfItems[itunesState.cfIndex]);
+      else if (state.library.items.length) playItem(state.library.items[0]);
+      break;
+    case "ctrl-next":
+      stepTrack(1);
+      break;
+    case "ctrl-prev":
+      stepTrack(-1);
+      break;
+    case "ctrl-stop":
+      stopPlayer();
+      break;
+    case "ctrl-shuffle":
+      toggleShuffle();
+      break;
+    case "ctrl-repeat-all":
+      player.repeat = player.repeat === "all" ? "off" : "all";
+      rememberPlayer({ repeat: player.repeat });
+      renderPlayerModes();
+      break;
+    case "ctrl-repeat-one":
+      player.repeat = player.repeat === "one" ? "off" : "one";
+      rememberPlayer({ repeat: player.repeat });
+      renderPlayerModes();
+      break;
+    case "ctrl-shuffle-lib":
+      shuffleLibrary();
+      break;
+    case "ctrl-vol-up":
+      setVolume(player.volume + 0.05);
+      break;
+    case "ctrl-vol-down":
+      setVolume(player.volume - 0.05);
+      break;
+    case "ctrl-mute":
+      setMuted(!player.muted);
+      break;
+    case "help-network":
+      showView("settings");
+      requestAnimationFrame(() => {
+        $("#set-advanced")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        markSettingsNav("set-advanced");
+        checkNetwork();
+      });
+      break;
+    case "help-watch":
+      $("#watch-check")?.click();
+      break;
+    case "help-logs":
+      api().open_logs();
+      break;
+    case "help-report":
+      copyReport();
+      break;
+    case "help-about":
+      showView("settings");
+      requestAnimationFrame(() => {
+        $("#set-about")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        markSettingsNav("set-about");
+      });
+      break;
+  }
+}
+
+function bindItunesMenubar() {
+  const bar = $("#itunes-menubar");
+  if (!bar) return;
+
+  bar.addEventListener("click", (event) => {
+    const actionBtn = event.target.closest("[data-menu-action]");
+    if (actionBtn) {
+      event.stopPropagation();
+      runItunesMenuAction(actionBtn.dataset.menuAction);
+      return;
+    }
+    const topBtn = event.target.closest(".menubar-btn");
+    if (!topBtn) return;
+    const item = topBtn.closest(".menubar-item");
+    const menu = item && $(".menubar-dropdown", item);
+    if (!menu) return;
+    if (menu.hidden) openItunesMenu(item);
+    else closeItunesMenus();
+  });
+
+  bar.addEventListener("mouseover", (event) => {
+    const anyOpen = Boolean($("#itunes-menubar .menubar-dropdown:not([hidden])"));
+    if (!anyOpen) return;
+    const item = event.target.closest(".menubar-item");
+    if (!item) return;
+    const menu = $(".menubar-dropdown", item);
+    if (menu && menu.hidden) {
+      openItunesMenu(item);
+    }
+  });
+
+  document.addEventListener("pointerdown", (event) => {
+    if (!event.target.closest("#itunes-menubar")) {
+      closeItunesMenus();
+    }
+  });
+
+  window.addEventListener("blur", closeItunesMenus);
+}
+
 /* ---------- Interactive Bindings ---------- */
 
 function bindItunes() {
   if (itunesState.bound) return;
   itunesState.bound = true;
+
+  bindItunesMenubar();
 
   // Move playlists box below Devices in Source List after bindLibrarySide has bound its events
   const plBox = $("#side-playlists-box");
@@ -743,13 +1118,8 @@ function bindItunes() {
     const btn = event.target.closest("[data-lib-tab]");
     if (!btn) return;
     const tab = btn.dataset.libTab;
-    if (tab === "favourites") {
-      setLibraryView("grid");
-      chooseLibraryView("albums", true);
-    } else {
-      if (tab === "albums") setLibraryView("grid");
-      chooseLibraryView(tab, false);
-    }
+    if (tab === "albums") setLibraryView("grid");
+    chooseLibraryView(tab, false);
     syncLibraryTabs();
   });
 
@@ -918,13 +1288,36 @@ function bindItunes() {
     }
   });
   $("#home-cf-full")?.addEventListener("click", () => {
-    if (player.info) openNowPlaying();
-    else {
-      const active = itunesState.cfItems[itunesState.cfIndex];
-      if (active) playItem(active);
-    }
+    setCfFullscreen(!document.documentElement.classList.contains("cf-fullscreen"));
   });
   document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && document.documentElement.classList.contains("cf-fullscreen")) {
+      event.preventDefault();
+      setCfFullscreen(false);
+      return;
+    }
+    if (event.key === "Escape" && $("#itunes-menubar .menubar-dropdown:not([hidden])")) {
+      event.preventDefault();
+      closeItunesMenus();
+      return;
+    }
+    if (event.ctrlKey && !event.altKey && !event.shiftKey) {
+      if (event.key === "," || event.code === "Comma") {
+        event.preventDefault();
+        runItunesMenuAction("open-settings");
+        return;
+      }
+      if (event.code === "KeyO") {
+        event.preventDefault();
+        runItunesMenuAction("add-folder");
+        return;
+      }
+      if (event.code === "KeyN") {
+        event.preventDefault();
+        runItunesMenuAction("new-playlist");
+        return;
+      }
+    }
     if (event.target instanceof Element && event.target.closest("input, textarea, select")) return;
     if (state.view === "home" && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
       scheduleCoverFlow(itunesState.cfIndex + (event.key === "ArrowRight" ? 1 : -1));
@@ -971,10 +1364,14 @@ function bindItunes() {
     if (player.info && player.info.title !== "Milk - 2021 Remaster") {
       const info = player.info;
       const line1 = [info.artists || info.album_artist, info.album].filter(Boolean).join(" — ");
-      const line2 = [info.album, info.year, info.format ? `${info.format.toUpperCase()} ${info.bitrate || 320} кбит/с` : ""].filter(Boolean).join(" · ");
+      const line2 = [
+        info.album,
+        info.year,
+        info.format ? t("{format} {bitrate} кбит/с", { format: info.format.toUpperCase(), bitrate: info.bitrate || 320 }) : "",
+      ].filter(Boolean).join(" · ");
       $("#lcd-artist").textContent = itunesState.lcdAlt && line2 ? line2 : line1;
     } else {
-      $("#lcd-artist").textContent = itunesState.lcdAlt ? "Kid A — 2000 · MP3 320 кбит/с" : "Radiohead — Kid A";
+      $("#lcd-artist").textContent = itunesState.lcdAlt ? t("Kid A — 2000 · MP3 320 кбит/с") : "Radiohead — Kid A";
     }
   }, 4000);
 }

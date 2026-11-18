@@ -904,7 +904,7 @@ function bindEqualizer() {
   $("#eq-open").addEventListener("click", () => toggleEqualizer(true));
   // Anywhere else closes it, as a menu is closed
   document.addEventListener("pointerdown", (event) => {
-    if (!event.target.closest("#eq-panel, #player-eq, #eq-open")) toggleEqualizer(false);
+    if (!event.target.closest("#eq-panel, #player-eq, #eq-open, #itunes-eq-pill")) toggleEqualizer(false);
   });
 }
 

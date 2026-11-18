@@ -124,9 +124,115 @@
   <div class="app">
     <!-- ======= ВЕРХНЯЯ ПАНЕЛЬ iTunes (меню + алюминиевый тулбар с плеером и LCD) ======= -->
     <header class="itunes-top" id="itunes-top">
-      <div class="itunes-menubar" id="itunes-menubar">
-        <div class="itunes-appicon" aria-hidden="true"><img src="art/logo.webp" alt=""></div>
-        <span class="itunes-wintitle">Sonicache</span>
+      <div class="itunes-menubar" id="itunes-menubar" role="menubar" aria-label="Меню">
+        <div class="menubar-item">
+          <button type="button" class="menubar-btn" aria-haspopup="menu" aria-expanded="false"><span>Файл</span></button>
+          <div class="menubar-dropdown" role="menu" hidden>
+            <button type="button" role="menuitem" data-menu-action="add-folder"><span>Добавить папку в медиатеку…</span><kbd class="m-key">Ctrl+O</kbd></button>
+            <button type="button" role="menuitem" data-menu-action="change-music-folder"><span>Указать папку для музыки…</span></button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" role="menuitem" data-menu-action="new-playlist"><span>Новый плейлист</span><kbd class="m-key">Ctrl+N</kbd></button>
+            <button type="button" role="menuitem" data-menu-action="import-playlist"><span>Импортировать плейлист (.m3u8)…</span></button>
+            <button type="button" role="menuitem" data-menu-action="import-links"><span>Скачать список из файла…</span></button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" role="menuitem" data-menu-action="refresh-library"><span>Обновить медиатеку</span><kbd class="m-key">F5</kbd></button>
+            <button type="button" role="menuitem" data-menu-action="tidy-library"><span>Дописать недостающие теги</span></button>
+            <button type="button" role="menuitem" data-menu-action="open-music-folder"><span>Открыть папку с музыкой</span></button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" role="menuitem" data-menu-action="view-sync"><span>Синхронизировать устройства</span></button>
+            <button type="button" role="menuitem" data-menu-action="open-wifi"><span>Телефон по Wi-Fi…</span></button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" role="menuitem" data-menu-action="exit"><span>Выход</span></button>
+          </div>
+        </div>
+
+        <div class="menubar-item">
+          <button type="button" class="menubar-btn" aria-haspopup="menu" aria-expanded="false"><span>Правка</span></button>
+          <div class="menubar-dropdown" role="menu" hidden>
+            <button type="button" role="menuitem" data-menu-action="paste-link"><span>Вставить ссылку</span><kbd class="m-key">Ctrl+V</kbd></button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" role="menuitem" data-menu-action="select-all"><span>Выбрать все</span><kbd class="m-key">Ctrl+A</kbd></button>
+            <button type="button" role="menuitem" data-menu-action="deselect-all"><span>Снять выделение</span><kbd class="m-key">Esc</kbd></button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" role="menuitem" data-menu-action="find-library"><span>Найти в медиатеке</span><kbd class="m-key">Ctrl+F</kbd></button>
+            <button type="button" role="menuitem" data-menu-action="find-catalogue"><span>Поиск в каталоге</span><kbd class="m-key">Ctrl+K</kbd></button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" role="menuitem" data-menu-action="open-settings"><span>Настройки…</span><kbd class="m-key">Ctrl+,</kbd></button>
+          </div>
+        </div>
+
+        <div class="menubar-item">
+          <button type="button" class="menubar-btn" aria-haspopup="menu" aria-expanded="false"><span>Песня</span></button>
+          <div class="menubar-dropdown" role="menu" hidden>
+            <button type="button" role="menuitem" data-menu-action="song-album"><span>Сведения об альбоме</span></button>
+            <button type="button" role="menuitem" data-menu-action="song-lyrics"><span>Текст песни</span><kbd class="m-key">L</kbd></button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" role="menuitem" data-menu-action="song-reveal"><span>Показать в проводнике</span></button>
+            <button type="button" role="menuitem" data-menu-action="song-again"><span>Докачать недостающее</span></button>
+            <button type="button" role="menuitem" data-menu-action="song-tidy"><span>Дописать теги</span></button>
+          </div>
+        </div>
+
+        <div class="menubar-item">
+          <button type="button" class="menubar-btn" aria-haspopup="menu" aria-expanded="false"><span>Вид</span></button>
+          <div class="menubar-dropdown" role="menu" hidden>
+            <button type="button" role="menuitemcheckbox" aria-checked="false" data-menu-action="view-songs"><span class="m-check" aria-hidden="true">✓</span><span>Как список песен</span></button>
+            <button type="button" role="menuitemcheckbox" aria-checked="false" data-menu-action="view-albums-grid"><span class="m-check" aria-hidden="true">✓</span><span>Как сетку альбомов</span></button>
+            <button type="button" role="menuitemcheckbox" aria-checked="false" data-menu-action="view-albums-list"><span class="m-check" aria-hidden="true">✓</span><span>Как список альбомов</span></button>
+            <button type="button" role="menuitemcheckbox" aria-checked="false" data-menu-action="view-artists"><span class="m-check" aria-hidden="true">✓</span><span>Как исполнителей</span></button>
+            <button type="button" role="menuitemcheckbox" aria-checked="false" data-menu-action="view-playlists"><span class="m-check" aria-hidden="true">✓</span><span>Как плейлисты</span></button>
+            <button type="button" role="menuitemcheckbox" aria-checked="false" data-menu-action="view-flow"><span class="m-check" aria-hidden="true">✓</span><span>Как Cover Flow</span></button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" role="menuitemcheckbox" aria-checked="false" data-menu-action="view-catalogue"><span class="m-check" aria-hidden="true">✓</span><span>Каталог</span><kbd class="m-key">Ctrl+2</kbd></button>
+            <button type="button" role="menuitemcheckbox" aria-checked="false" data-menu-action="view-downloads"><span class="m-check" aria-hidden="true">✓</span><span>Загрузки</span><kbd class="m-key">Ctrl+1</kbd></button>
+            <button type="button" role="menuitemcheckbox" aria-checked="false" data-menu-action="view-sync"><span class="m-check" aria-hidden="true">✓</span><span>Устройства / iPod</span></button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" role="menuitemcheckbox" aria-checked="false" data-menu-action="toggle-eq"><span class="m-check" aria-hidden="true">✓</span><span>Показать эквалайзер</span></button>
+            <button type="button" role="menuitemcheckbox" aria-checked="false" data-menu-action="toggle-queue"><span class="m-check" aria-hidden="true">✓</span><span>Показать очередь</span><kbd class="m-key">Q</kbd></button>
+            <button type="button" role="menuitemcheckbox" aria-checked="false" data-menu-action="toggle-art"><span class="m-check" aria-hidden="true">✓</span><span>Мини-обложка в углу</span></button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" role="menuitemcheckbox" aria-checked="false" data-menu-action="toggle-fullscreen"><span class="m-check" aria-hidden="true">✓</span><span>Во весь экран</span><kbd class="m-key">F</kbd></button>
+          </div>
+        </div>
+
+        <div class="menubar-item">
+          <button type="button" class="menubar-btn" aria-haspopup="menu" aria-expanded="false"><span>Управление</span></button>
+          <div class="menubar-dropdown" role="menu" hidden>
+            <button type="button" role="menuitem" data-menu-action="ctrl-play"><span id="menu-play-label">Воспроизвести / Пауза</span><kbd class="m-key">Space</kbd></button>
+            <button type="button" role="menuitem" data-menu-action="ctrl-next"><span>Следующая дорожка</span><kbd class="m-key">→</kbd></button>
+            <button type="button" role="menuitem" data-menu-action="ctrl-prev"><span>Предыдущая дорожка</span><kbd class="m-key">←</kbd></button>
+            <button type="button" role="menuitem" data-menu-action="ctrl-stop"><span>Остановить плеер</span></button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" role="menuitemcheckbox" aria-checked="false" data-menu-action="ctrl-shuffle"><span class="m-check" aria-hidden="true">✓</span><span>Слушать вперемешку</span></button>
+            <button type="button" role="menuitemcheckbox" aria-checked="false" data-menu-action="ctrl-repeat-all"><span class="m-check" aria-hidden="true">✓</span><span>Повторять очередь</span></button>
+            <button type="button" role="menuitemcheckbox" aria-checked="false" data-menu-action="ctrl-repeat-one"><span class="m-check" aria-hidden="true">✓</span><span>Повторять этот трек</span></button>
+            <button type="button" role="menuitem" data-menu-action="ctrl-shuffle-lib"><span>Слушать всю библиотеку вперемешку</span></button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" role="menuitem" data-menu-action="ctrl-vol-up"><span>Увеличить громкость</span><kbd class="m-key">↑</kbd></button>
+            <button type="button" role="menuitem" data-menu-action="ctrl-vol-down"><span>Уменьшить громкость</span><kbd class="m-key">↓</kbd></button>
+            <button type="button" role="menuitemcheckbox" aria-checked="false" data-menu-action="ctrl-mute"><span class="m-check" aria-hidden="true">✓</span><span>Без звука</span><kbd class="m-key">M</kbd></button>
+          </div>
+        </div>
+
+        <div class="menubar-item">
+          <button type="button" class="menubar-btn" id="menubar-settings" data-menu-action="open-settings" title="Настройки (Ctrl+,)">
+            <span>Настройки</span>
+            <span id="menubar-settings-dot" class="nav-dot" hidden></span>
+          </button>
+        </div>
+
+        <div class="menubar-item">
+          <button type="button" class="menubar-btn" aria-haspopup="menu" aria-expanded="false"><span>Справка</span></button>
+          <div class="menubar-dropdown" role="menu" hidden>
+            <button type="button" role="menuitem" data-menu-action="help-network"><span>Проверить доступ к сервисам</span></button>
+            <button type="button" role="menuitem" data-menu-action="help-watch"><span>Проверить подписки на релизы</span></button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" role="menuitem" data-menu-action="help-logs"><span>Открыть журнал работы</span></button>
+            <button type="button" role="menuitem" data-menu-action="help-report"><span>Скопировать отчёт</span></button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" role="menuitem" data-menu-action="help-about"><span>О программе</span></button>
+          </div>
+        </div>
       </div>
 
       <div id="player" class="player itunes-toolbar">
@@ -209,7 +315,7 @@
             <button type="button" class="side-item side-view rail-only" data-view="sync" title="Синхронизация" aria-label="Синхронизация">
               <svg class="i c-dark" aria-hidden="true"><use href="#it-ipod"/></svg><span class="side-name">Синхронизация</span>
             </button>
-            <button type="button" class="side-item side-view" data-view="settings" title="Настройки (Ctrl+4)" aria-label="Настройки">
+            <button type="button" class="side-item side-view" data-view="settings" title="Настройки (Ctrl+4)" aria-label="Настройки" hidden>
               <svg class="i c-grey" aria-hidden="true"><use href="#it-gear"/></svg><span class="side-name">Настройки</span>
               <span id="settings-dot" class="nav-dot" hidden></span>
             </button>
@@ -540,7 +646,7 @@
           <button type="button" class="side-item" data-side="artists"><svg class="i c-grey" aria-hidden="true"><use href="#it-person"/></svg><span class="side-name">Исполнители</span><span class="side-n"></span></button>
           <button type="button" class="side-item" id="side-genres" aria-expanded="false" aria-controls="side-genre-list"><svg class="i c-orange" aria-hidden="true"><use href="#it-tag"/></svg><span class="side-name">Жанры</span><svg class="icon sm side-chevron" aria-hidden="true"><use href="#i-chevron"/></svg><span class="side-n"></span></button>
           <div id="side-genre-list" class="side-sub" hidden></div>
-          <button type="button" class="side-item" data-side="favourites"><svg class="i c-red" aria-hidden="true"><use href="#it-heart"/></svg><span class="side-name">Избранное</span><span class="side-n"></span></button>
+          <button type="button" class="side-item" data-side="favourites" hidden><svg class="i c-red" aria-hidden="true"><use href="#it-heart"/></svg><span class="side-name">Избранное</span><span class="side-n"></span></button>
           <div id="side-playlists-box">
             <div class="side-head-row">
               <h4 class="side-head side-link" data-side="playlists" role="button" tabindex="0">Плейлисты</h4>
@@ -567,7 +673,6 @@
             <button type="button" data-lib-tab="albums" class="on">Альбомы</button>
             <button type="button" data-lib-tab="artists">Исполнители</button>
             <button type="button" data-lib-tab="tracks">Песни</button>
-            <button type="button" data-lib-tab="favourites">Избранное</button>
             <button type="button" data-lib-tab="playlists">Плейлисты</button>
           </div>
 
@@ -632,7 +737,7 @@
               <span></span><span role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="title">Альбом<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="artist">Исполнитель<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span class="num" role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="year">Год<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span role="columnheader">Жанр</span><span class="num" role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="tracks">Треков<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span class="num col-size" role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="size">Размер<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span class="col-date" role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="modified">Добавлен<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span></span>
             </div>
             <div class="list-head columns tracks-head" role="row" id="tracks-head" hidden>
-              <span></span><span></span><span role="columnheader">Название</span><span role="columnheader" class="num">Время</span><span role="columnheader" class="sorted">Исполнитель</span><span role="columnheader" class="h-album">Альбом</span><span role="columnheader">Жанр</span><span role="columnheader" class="num">Год</span><span role="columnheader">Рейтинг</span><span role="columnheader" class="num">Воспр.</span><span></span>
+              <span></span><span></span><span role="columnheader">Название</span><span role="columnheader" class="num">Время</span><span role="columnheader" class="sorted">Исполнитель</span><span role="columnheader" class="h-album">Альбом</span><span role="columnheader">Жанр</span><span role="columnheader" class="num">Год</span><span></span>
             </div>
             <div class="list-scroll" id="library-scroll">
               <div id="library-empty" class="empty">
@@ -664,7 +769,7 @@
                 <p class="album-sub"></p>
                 <div class="album-actions">
                   <button type="button" class="btn primary aqua" data-page-action="play"><svg class="icon sm" aria-hidden="true"><use href="#i-play"/></svg><span>Слушать</span></button>
-                  <button type="button" class="tool-btn icon-only heart" data-page-action="favourite" aria-pressed="false" title="В избранное" aria-label="В избранное"><svg class="icon sm" aria-hidden="true"><use href="#i-heart"/></svg></button>
+                  <button type="button" class="tool-btn icon-only heart" data-page-action="favourite" aria-pressed="false" title="В избранное" aria-label="В избранное" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-heart"/></svg></button>
                   <button type="button" class="tool-btn icon-only" data-page-action="open" title="Открыть папку в проводнике" aria-label="Открыть папку"><svg class="icon sm" aria-hidden="true"><use href="#i-folder"/></svg></button>
                   <button type="button" class="tool-btn" data-page-action="again"><span>Докачать недостающее</span></button>
                   <button type="button" class="tool-btn" data-page-action="tidy" title="Дописать жанры, обложки, тексты и недостающие теги, ничего не скачивая заново"><span>Дописать теги</span></button>
@@ -703,7 +808,7 @@
         <nav id="sync-side" class="lib-side" aria-label="Устройства">
           <h4 class="side-head side-link" role="button" tabindex="0">Устройства</h4>
           <div id="sync-devices"></div>
-          <button type="button" id="sync-none-side" class="side-item side-none"><svg class="i c-dark" aria-hidden="true"><use href="#it-ipod"/></svg><span class="side-name">iPod / Плеер</span></button>
+          <button type="button" id="sync-none-side" class="side-item side-none"><svg class="i c-grey" aria-hidden="true"><use href="#i-usb"/></svg><span class="side-name">Ничего не подключено</span></button>
           <button type="button" class="side-item" id="sync-wifi" title="iPhone и Android слушают библиотеку по домашней сети">
             <svg class="i c-blue" aria-hidden="true"><use href="#it-wifi"/></svg><span class="side-name">Телефон по Wi-Fi</span><span class="side-n" id="sync-wifi-state"></span>
           </button>
@@ -719,12 +824,6 @@
             </button>
             <span id="sync-summary" class="library-summary"></span>
           </div>
-          <div class="itunes-tabs">
-            <button type="button" class="on">Обзор</button>
-            <button type="button">Музыка</button>
-            <button type="button">Плейлисты</button>
-            <button type="button">Обложки</button>
-          </div>
           <button type="button" class="tool-btn icon-only" id="device-open" title="Открыть папку в проводнике" aria-label="Открыть папку" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-folder"/></svg></button>
           <button type="button" class="tool-btn" id="device-forget" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-x"/></svg><span>Убрать из списка</span></button>
         </div>
@@ -732,28 +831,14 @@
         <div id="sync-page" class="sync-body">
           <div id="sync-home" class="empty sync-empty itunes-devbody">
             <div class="itunes-box">
-              <h3>iPod</h3>
-              <div class="box-in ipod-sum">
-                <div class="ipod-graphic" aria-hidden="true">
-                  <div class="scr"><div><i>Музыка</i>Плейлисты<br>Исполнители<br>Альбомы<br>Песни<br>Жанры</div></div>
-                  <div class="wheel"><b style="left:27px;top:6px">MENU</b><b style="left:32px;bottom:5px">❚❚</b><b style="left:7px;top:31px">◀◀</b><b style="right:7px;top:31px">▶▶</b></div>
-                </div>
-                <div>
-                  <p class="empty-title dev-heading">iPod Mojave</p>
-                  <div class="ipod-kv">
-                    <span>Модель:</span><span>iPod classic, 6.5 поколение</span>
-                    <span>Ёмкость:</span><span>74,4 ГБ</span>
-                    <span>Версия ПО:</span><span>2.0.4</span>
-                    <span>Формат:</span><span>Windows (FAT32)</span>
-                    <span>Статус:</span><span>Включите режим диска и подключите кабель</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="itunes-box">
-              <h3>База iPod</h3>
+              <h3>Устройства</h3>
               <div class="box-in">
-                Sonicache записывает собственную базу iPod: песни появятся в <b>Музыка → Исполнители, Альбомы и Плейлисты</b>, а всё, что положил туда iTunes, останется на месте. Обложки рисуются на экране iPod.
+                <p class="empty-title" style="margin-bottom:6px">Ничего не подключено</p>
+                <p class="empty-text" style="margin-bottom:12px">Музыка из библиотеки — на плеер, iPod или телефон</p>
+                <div style="display:flex;gap:8px;justify-content:center">
+                  <button type="button" class="btn primary aqua" onclick="document.querySelector('#sync-folder').click()">Выбрать папку…</button>
+                  <button type="button" class="tool-btn" onclick="document.querySelector('#sync-wifi').click()">Телефон по Wi-Fi</button>
+                </div>
               </div>
             </div>
             <div class="itunes-box">
@@ -768,18 +853,11 @@
                 </ul>
               </div>
             </div>
-            <div class="itunes-capacity">
-              <div class="cap-title"><b>Ёмкость</b>74,4 ГБ</div>
-              <div>
-                <div class="capbar"><i class="seg-audio" style="width:51%"></i><i class="seg-pl" style="width:2%"></i><i class="seg-other" style="width:3%"></i></div>
-                <div class="cap-legend">
-                  <span><i class="seg-audio"></i>Аудио <em>38,2 ГБ</em></span>
-                  <span><i class="seg-pl"></i>Обложки <em>1,4 ГБ</em></span>
-                  <span><i class="seg-other"></i>Другое <em>2,1 ГБ</em></span>
-                  <span><i style="background:#fff"></i>Свободно <em>32,7 ГБ</em></span>
-                </div>
+            <div class="itunes-box">
+              <h3>База iPod</h3>
+              <div class="box-in">
+                Sonicache записывает собственную базу iPod: песни появятся в <b>Музыка → Исполнители, Альбомы и Плейлисты</b>, а всё, что положил туда iTunes, останется на месте. Обложки рисуются на экране iPod.
               </div>
-              <div style="display:flex;gap:8px"><button type="button" class="btn primary aqua" onclick="document.querySelector('#sync-folder').click()">Выбрать папку…</button></div>
             </div>
           </div>
 
@@ -1128,7 +1206,7 @@
                     <div class="setting">
                       <div class="setting-label">
                         <p><label for="crossfade">Плавный переход</label></p>
-                        <p class="setting-desc">Конец трек затихает, пока начинается следующий. Альбом, который играет по порядку, идёт без перехода</p>
+                        <p class="setting-desc">Конец трека затихает, пока начинается следующий. Альбом, который играет по порядку, идёт без перехода</p>
                       </div>
                       <div class="crossfade">
                         <input type="range" id="crossfade" min="0" max="12" step="1" value="0" aria-describedby="crossfade-value">
@@ -1543,8 +1621,6 @@
       <span class="sub cell-album"></span>
       <span class="sub cell-genre"></span>
       <span class="num sub cell-year"></span>
-      <span class="sub cell-stars"></span>
-      <span class="num sub cell-plays"></span>
       <button type="button" class="icon-btn row-more" tabindex="-1" title="Ещё" aria-label="Ещё" aria-haspopup="menu"><svg class="icon sm" aria-hidden="true"><use href="#i-more"/></svg></button>
     </li>
   </template>

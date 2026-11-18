@@ -97,6 +97,7 @@ function bindSyncSide() {
     if (state.view !== "sync" && target.closest("button, .side-link")) showView("sync");
     if (target.closest(".side-link, #sync-none-side")) {
       setSyncSideOpen(false);
+      closeSyncPage();
     } else if (device) {
       setSyncSideOpen(false);
       if (open?.kind !== "device" || open.id !== device.dataset.device) openDevice(device.dataset.device);
@@ -295,6 +296,10 @@ function openDevice(id) {
 }
 
 function fillDevicePage(device) {
+  const devName = $("#itunes-dev-name");
+  if (devName) devName.textContent = device.name;
+  const ipodGraphic = $("#device-page .ipod-graphic");
+  if (ipodGraphic) ipodGraphic.hidden = device.kind !== "ipod";
   $("#device-transcode").disabled = !device.ffmpeg;
   // An iPod plays mp3 and m4a only: anything else is made mp3 whether this is on or not
   $("#device-transcode-desc").textContent = !device.ffmpeg ? t("Для пережатия нужен ffmpeg")
