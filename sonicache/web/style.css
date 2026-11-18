@@ -233,14 +233,11 @@ svg.i { width: 16px; height: 16px; fill: currentColor; flex: none; }
 .itunes-appicon {
   width: 16px;
   height: 16px;
-  border-radius: 50%;
-  margin: 0 6px 0 2px;
-  background: radial-gradient(circle at 35% 30%, #bfe0ff 0, #4d9cf0 45%, #2a5fc2 100%);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35) inset;
+  margin: 0 5px 0 2px;
   display: grid;
   place-items: center;
 }
-.itunes-appicon svg { width: 10px; height: 10px; fill: #ffffff; }
+.itunes-appicon img, .itunes-appicon svg { width: 16px; height: 16px; display: block; }
 .itunes-menubar span.m {
   padding: 2px 8px;
   border-radius: 3px;
