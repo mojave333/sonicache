@@ -420,7 +420,43 @@ const sideWide = () => !railMedia.matches;
 function bindSide() {
   railMedia.addEventListener("change", () => placeSideLists());
   placeSideLists(false); // the first section looks for the devices
-  $("#settings-back").addEventListener("click", () => showView(state.settingsFrom || "home"));
+  $("#settings-back")?.addEventListener("click", closeSettings);
+  $("#prefs-close-btn")?.addEventListener("click", closeSettings);
+  $("#prefs-close-done")?.addEventListener("click", closeSettings);
+  $("#view-settings")?.addEventListener("click", (event) => {
+    if (event.target === $("#view-settings")) closeSettings();
+  });
+}
+
+function openSettings(sectionId = "") {
+  const modal = $("#view-settings");
+  if (!modal) return;
+  modal.hidden = false;
+  $("#menubar-settings")?.classList.add("on");
+  requestAnimationFrame(() => {
+    spySettings();
+    loadScrobbleAccounts();
+    if (sectionId) {
+      const target = $(`#${sectionId}`);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        markSettingsNav(sectionId);
+      }
+    }
+  });
+}
+
+function closeSettings() {
+  const modal = $("#view-settings");
+  if (!modal) return;
+  modal.hidden = true;
+  $("#menubar-settings")?.classList.remove("on");
+}
+
+function toggleSettings() {
+  const modal = $("#view-settings");
+  if (modal && !modal.hidden) closeSettings();
+  else openSettings();
 }
 
 // The lists go where the window's width puts them: into the column, or back to the head of their pages
@@ -476,8 +512,10 @@ function foldDevices() {
 }
 
 function showView(name) {
-  // The way back from the settings goes to where they were opened from
-  if (name === "settings" && state.view !== "settings") state.settingsFrom = state.view === "now" ? player.previousView : state.view;
+  if (name === "settings") {
+    openSettings();
+    return;
+  }
   state.view = name;
   for (const button of $$("[data-view]")) {
     if (button.dataset.view === name) button.setAttribute("aria-current", "page");

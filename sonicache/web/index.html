@@ -982,15 +982,15 @@
         </div>
       </section>
 
-      <!-- ======= НАСТРОЙКИ (в духе окна настроек iTunes / OS X) ======= -->
-      <section id="view-settings" class="view" aria-label="Настройки" hidden>
-        <div class="itunes-prefs-window">
+      <!-- ======= НАСТРОЙКИ (в окне поверх страницы в духе настроек iTunes / OS X) ======= -->
+      <section id="view-settings" class="prefs-overlay" role="dialog" aria-modal="true" aria-label="Настройки" hidden>
+        <div class="itunes-prefs-window" role="document">
           <div class="library-head settings-head itunes-prefs-titlebar">
             <div class="library-what">
               <h1 class="settings-title">Настройки</h1>
               <span class="library-summary">Всё сохраняется сразу, отдельная кнопка не нужна</span>
             </div>
-            <button type="button" class="prefs-close-dot" onclick="document.querySelector('#settings-back').click()" title="Закрыть настройки" aria-label="Закрыть настройки"></button>
+            <button type="button" class="prefs-close-dot" id="prefs-close-btn" title="Закрыть настройки" aria-label="Закрыть настройки"></button>
           </div>
           <nav class="settings-nav itunes-ptools" id="settings-nav" aria-label="Разделы настроек">
             <a href="#set-look"><svg class="c-grey" aria-hidden="true"><use href="#it-globe"/></svg><span>Язык</span></a>
@@ -1421,7 +1421,7 @@
           </div>
           <div class="itunes-prefs-foot">
             <span class="spacer"></span>
-            <button type="button" class="btn primary aqua" onclick="document.querySelector('#settings-back').click()">Закрыть</button>
+            <button type="button" class="btn primary aqua" id="prefs-close-done">Закрыть</button>
           </div>
         </div>
       </section>

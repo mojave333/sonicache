@@ -963,8 +963,7 @@ function runItunesMenuAction(action) {
       $("#search-input")?.select();
       break;
     case "open-settings":
-      if (state.view === "settings") $("#settings-back")?.click();
-      else showView("settings");
+      toggleSettings();
       break;
     case "song-album":
       if (state.view === "home" && itunesState.cfItems[itunesState.cfIndex]) {
@@ -1084,12 +1083,8 @@ function runItunesMenuAction(action) {
       setMuted(!player.muted);
       break;
     case "help-network":
-      showView("settings");
-      requestAnimationFrame(() => {
-        $("#set-advanced")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        markSettingsNav("set-advanced");
-        checkNetwork();
-      });
+      openSettings("set-advanced");
+      requestAnimationFrame(() => checkNetwork());
       break;
     case "help-watch":
       $("#watch-check")?.click();
@@ -1101,11 +1096,7 @@ function runItunesMenuAction(action) {
       copyReport();
       break;
     case "help-about":
-      showView("settings");
-      requestAnimationFrame(() => {
-        $("#set-about")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        markSettingsNav("set-about");
-      });
+      openSettings("set-about");
       break;
   }
 }
@@ -1410,10 +1401,17 @@ function bindItunes() {
       setCfFullscreen(false);
       return;
     }
-    if (event.key === "Escape" && $("#itunes-menubar .menubar-dropdown:not([hidden])")) {
-      event.preventDefault();
-      closeItunesMenus();
-      return;
+    if (event.key === "Escape") {
+      if (!$("#view-settings")?.hidden) {
+        event.preventDefault();
+        closeSettings();
+        return;
+      }
+      if ($("#itunes-menubar .menubar-dropdown:not([hidden])")) {
+        event.preventDefault();
+        closeItunesMenus();
+        return;
+      }
     }
     if (event.ctrlKey && !event.altKey && !event.shiftKey) {
       if (event.key === "," || event.code === "Comma") {
