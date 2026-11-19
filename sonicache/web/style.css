@@ -1031,9 +1031,11 @@ input.alu::-webkit-slider-thumb, #player-volume::-webkit-slider-thumb, #crossfad
   border-left: 1px solid #2a5fa6;
   background: linear-gradient(var(--aqua-1), var(--aqua-2) 50%, var(--aqua-3) 52%, var(--aqua-4));
   color: #ffffff;
-  font-size: 7px;
-  line-height: 7px;
-  text-align: center;
+}
+.itunes-popup-btn .popup-cap svg {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
 }
 .select {
   height: 24px;
