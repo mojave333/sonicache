@@ -190,6 +190,7 @@ function fillPlaylistPage(data) {
       artists.textContent = [t("{count} {timesWord}", { count: track.plays, timesWord: plural(track.plays, "раз", "раза", "раз") }),
         artists.textContent].filter(Boolean).join(" · ");
     }
+    artists.title = artists.textContent;
     row.draggable = !data.smart;
     return addRowMore(row);
   });

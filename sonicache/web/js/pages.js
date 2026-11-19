@@ -414,7 +414,9 @@ function createAlbumTrack(track, item) {
   number.className = "n";
   number.textContent = track.number || "";
   const title = document.createElement("span");
+  title.className = "title";
   title.textContent = track.title;
+  title.title = track.title;
   if (track.missing) {
     const gone = document.createElement("span");
     gone.className = "gone";
@@ -424,6 +426,7 @@ function createAlbumTrack(track, item) {
   const artists = document.createElement("span");
   artists.className = "artists";
   artists.textContent = track.artists || item.artist;
+  artists.title = artists.textContent;
   const time = document.createElement("span");
   time.className = "num";
   time.textContent = track.duration ? formatDuration(track.duration) : "";

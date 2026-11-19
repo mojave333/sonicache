@@ -2993,11 +2993,23 @@ table.itunes-songs {
 .album-tracks { border: 1px solid #bdbdbd; }
 .album-track {
   display: grid;
-  grid-template-columns: 32px 1fr 180px 56px 28px;
+  grid-template-columns: 32px minmax(160px, 2fr) minmax(140px, 1.6fr) 56px 28px;
   align-items: center;
   height: 20px;
   padding: 0 var(--cell-px);
   font-size: 11px;
+}
+.album-tracks.no-artists .album-track {
+  grid-template-columns: 32px minmax(200px, 1fr) 56px 28px;
+}
+.album-tracks.no-artists .artists {
+  display: none;
+}
+.album-track > * {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 .album-track.album-head {
   background: linear-gradient(#fcfcfc, #e2e2e2);
@@ -3005,6 +3017,8 @@ table.itunes-songs {
   font-weight: bold;
 }
 .album-list .album-track:nth-child(even) { background: var(--stripe); }
+.album-list .album-track:hover:not(.is-playing) { background: #e8f0fb; }
+.album-list .album-track:hover .row-more { opacity: 1; }
 .album-list .album-track.is-playing { background: var(--row-sel); color: #ffffff; }
 .disc-head, .album-note {
   padding: 5px var(--cell-px);
