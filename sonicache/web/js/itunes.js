@@ -9,6 +9,8 @@ const itunesState = {
   cfRows: [],
   cfKey: "",
   cfIndex: 0,
+  cfFlipped: false,
+  cfFlipToken: 0,
   cfSelectedRow: null,
   cfRaf: 0,
   trackChunkRaf: 0,
@@ -21,52 +23,6 @@ const itunesState = {
   lastStatusText: "",
   bound: false,
 };
-
-const DEMO_TRACK_LISTS = {
-  "m b v": [["she found now", 305], ["only tomorrow", 381], ["who sees you", 372], ["is this and yes", 306], ["if i am", 234], ["new you", 299], ["in another way", 331], ["nothing is", 214], ["wonder 2", 351]],
-  "Doolittle": [["Debaser", 172], ["Tame", 115], ["Wave of Mutilation", 124], ["I Bleed", 154], ["Here Comes Your Man", 201], ["Dead", 141], ["Monkey Gone to Heaven", 176], ["Mr. Grieves", 125], ["Crackity Jones", 84], ["La La Love You", 163], ["No. 13 Baby", 231], ["There Goes My Gun", 109], ["Hey", 211], ["Silver", 145], ["Gouge Away", 165]],
-  "Kid A": [["Everything In Its Right Place", 251], ["Kid A", 284], ["The National Anthem", 351], ["How to Disappear Completely", 356], ["Treefingers", 222], ["Optimistic", 315], ["In Limbo", 211], ["Idioteque", 309], ["Morning Bell", 275], ["Motion Picture Soundtrack", 421]],
-  "Slowdive": [["Slomo", 414], ["Star Roving", 336], ["Don't Know Why", 280], ["Sugar for the Pill", 270], ["Everyone Knows", 317], ["No Longer Making Time", 371], ["Go Get It", 369], ["Falling Ashes", 480]],
-  "Remain In Light": [["Born Under Punches", 349], ["Crosseyed and Painless", 288], ["The Great Curve", 388], ["Once in a Lifetime", 260], ["Houses in Motion", 272], ["Seen and Not Seen", 203], ["Listening Wind", 283], ["The Overload", 362]],
-  "Rumspringa": [["Opening", 198], ["Rumspringa", 244], ["Copper Wire", 215], ["Glass House", 263], ["Night Shift", 229], ["Static Field", 190], ["Low Tide", 252], ["Amber", 211], ["Relay", 237], ["Closing", 276]],
-};
-
-function synthesizeTracksFromAlbums(albums) {
-  const result = [];
-  const order = ["m b v", "Doolittle", "Kid A", "Slowdive", "Remain In Light"];
-  const picked = albums.filter((a) => order.includes(a.title));
-  const sorted = (picked.length ? picked : albums.filter((a) => a.artist)).sort((a, b) => {
-    const ia = order.indexOf(a.title);
-    const ib = order.indexOf(b.title);
-    if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-    return COLLATOR.compare(a.artist || "", b.artist || "");
-  });
-  for (const item of sorted.slice(0, 10)) {
-    const known = DEMO_TRACK_LISTS[item.title];
-    const count = known ? known.length : Math.min(Math.max(item.tracks || 1, 1), 10);
-    for (let i = 0; i < count; i++) {
-      const [name, dur] = known ? known[i] : [`${item.title} — Track ${i + 1}`, 185 + ((i * 37) % 140)];
-      result.push({
-        title: name,
-        artists: item.artist || "",
-        album_artist: item.artist || "",
-        album: item.title || "",
-        number: i + 1,
-        disc: 1,
-        year: item.year || "",
-        genre: item.genre || "",
-        duration: dur,
-        bitrate: 320,
-        format: "mp3",
-        path: `${item.path}\\${String(i + 1).padStart(2, "0")}. ${name}.mp3`,
-        entry: item.path,
-        cover: false,
-        modified: item.modified || 0,
-      });
-    }
-  }
-  return result;
-}
 
 /* ---------- Source List & Layout Placement ---------- */
 
@@ -90,8 +46,12 @@ function renderSidePane() {
 }
 
 function foldDevices() {
+  const { items, wifi } = state.devices;
+  const shown = items.length > 0 || Boolean(wifi?.running) || state.view === "sync";
   const list = $("#side-device-list");
-  if (list) list.hidden = false;
+  if (list) list.hidden = !shown;
+  const box = $("#side-devices");
+  if (box) box.hidden = !shown;
 }
 
 /* ---------- Source List Icons & Badges ---------- */
@@ -170,11 +130,13 @@ createLibraryTrack = function (track) {
   if (genreCell) genreCell.textContent = track._genreFirst;
   const yearCell = $(".cell-year", row);
   if (yearCell) yearCell.textContent = track.year || "";
-  const isNow = (player.info && player.info.path === track.path) || (!player.info && track.title === "How to Disappear Completely");
-  if (isNow) {
-    row.classList.add("is-playing");
-    const ind = $(".cell-ind", row);
-    if (ind) ind.innerHTML = '<svg aria-hidden="true"><use href="#it-spk"/></svg>';
+  const isNow = Boolean(player.info && player.info.path === track.path);
+  row.classList.toggle("is-playing", isNow);
+  const ind = $(".cell-ind", row);
+  if (ind) {
+    ind.innerHTML = isNow
+      ? '<svg aria-hidden="true"><use href="#it-spk"/></svg>'
+      : '<svg class="play-ind" aria-hidden="true"><use href="#it-play"/></svg>';
   }
   return row;
 };
@@ -186,14 +148,22 @@ renderTracks = function () {
   }
   const list = state.library.trackList;
   const needle = libraryQuery();
+  const cbArtist = itunesState.cbArtist;
+  const cbAlbum = itunesState.cbAlbum;
   const found = list.items.filter((track) => {
     if (!inGenre(track.genre)) return false;
+    if (cbAlbum && track.entry !== cbAlbum) return false;
+    if (cbArtist) {
+      const art = (track.album_artist || track.artists || "").toLocaleLowerCase();
+      if (art !== cbArtist && !(track.artists || "").toLocaleLowerCase().includes(cbArtist)) return false;
+    }
     if (!needle) return true;
     track._search ??= `${track.title} ${track.artists} ${track.album}`.toLocaleLowerCase();
     return track._search.includes(needle);
   });
   const albumOrder = TRACK_SORTS.album.value;
   const shown = sortBy(found, TRACK_SORTS, state.library.sorts.tracks, (a, b) => compare(albumOrder(a), albumOrder(b)));
+  list.shown = shown;
   const box = $("#library-tracks");
   const firstBatch = shown.slice(0, 120).map(createLibraryTrack);
   if (firstBatch[0]) firstBatch[0].tabIndex = 0;
@@ -299,13 +269,27 @@ function renderCoverFlow() {
   const key = `${LANGUAGE}|` + items.map((it) => `${it.path}:${it.modified || 0}:${it.cover ? 1 : 0}`).join("|");
   if (key !== itunesState.cfKey) {
     itunesState.cfKey = key;
+    itunesState.cfFlipped = false;
     itunesState.cfSelectedRow = null;
     itunesState.cfEls = items.map((item, i) => {
       const el = document.createElement("div");
       el.className = "cf-item";
       el.dataset.index = i;
       el.dataset.path = item.path;
-      el.innerHTML = '<div class="cover"><img alt="" decoding="async" hidden><svg class="icon" aria-hidden="true"><use href="#it-note"/></svg></div>';
+      el.innerHTML = `
+        <div class="cover"><img alt="" decoding="async" hidden><svg class="icon" aria-hidden="true"><use href="#it-note"/></svg></div>
+        <div class="cf-back">
+          <div class="cf-back-head" title="${t("Свернуть")}">
+            <div class="cf-back-titles">
+              <b class="cf-back-title"></b>
+              <span class="cf-back-sub"></span>
+            </div>
+            <button type="button" class="cf-back-close" title="${t("Свернуть")}" aria-label="${t("Свернуть")}"><svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-x"/></svg></button>
+          </div>
+          <ol class="cf-back-list"></ol>
+        </div>`;
+      $(".cf-back-title", el).textContent = item.title;
+      $(".cf-back-sub", el).textContent = [item.artist, item.year].filter(Boolean).join(" · ");
       return el;
     });
     stage.replaceChildren(...itunesState.cfEls);
@@ -325,7 +309,7 @@ function renderCoverFlow() {
       const tr = document.createElement("tr");
       tr.dataset.index = i;
       tr.dataset.path = item.path;
-      const isNow = (player.info && player.info.entry === item.path) || (i === itunesState.cfIndex);
+      const isNow = Boolean(player.info && (player.info.entry === item.path || player.info.path === item.path));
       const when = relDates[i] || new Date((item.modified || Date.now() / 1000) * 1000).toLocaleDateString(LANGUAGE, { day: "numeric", month: "short" });
       tr.innerHTML = `
         <td class="ind">${isNow ? '<svg aria-hidden="true"><use href="#it-spk"/></svg>' : ""}</td>
@@ -346,11 +330,95 @@ function renderCoverFlow() {
   layoutCoverFlow();
 }
 
+function renderCfBackTracks(el, item, data) {
+  const list = $(".cf-back-list", el);
+  if (!list) return;
+  const all = [
+    ...(data.tracks || []).map((track) => ({
+      ...track,
+      album: track.album || item.title,
+      album_artist: track.album_artist || item.artist,
+      missing: false,
+    })),
+    ...(data.missing || []).map((track) => ({ ...track, missing: true })),
+  ];
+  all.sort((a, b) => (a.disc || 1) - (b.disc || 1) || (a.number || 999) - (b.number || 999));
+  el._cfTracks = all;
+  if (!all.length) {
+    list.innerHTML = `<li class="cf-back-empty">${t("В папке пока нет музыки")}</li>`;
+    return;
+  }
+  const rows = all.map((track, idx) => {
+    const li = document.createElement("li");
+    const isNow = Boolean(player.info && track.path && player.info.path === track.path);
+    li.className = `cf-track${track.missing ? " missing" : ""}${isNow ? " is-playing" : ""}`;
+    if (track.path) li.dataset.path = track.path;
+    const num = document.createElement("span");
+    num.className = "cf-track-n";
+    num.dataset.num = String(track.number || idx + 1);
+    if (isNow) {
+      num.innerHTML = '<svg aria-hidden="true"><use href="#it-spk"/></svg>';
+    } else {
+      num.textContent = num.dataset.num;
+    }
+    const title = document.createElement("span");
+    title.className = "cf-track-title";
+    title.textContent = track.title;
+    title.title = track.title;
+    const time = document.createElement("span");
+    time.className = "cf-track-time";
+    time.textContent = track.duration ? formatDuration(track.duration) : "";
+    li.append(num, title, time);
+    return li;
+  });
+  list.replaceChildren(...rows);
+}
+
+async function loadCfBackTracks(el, item) {
+  if (!el || !item) return;
+  if (el._cfData) {
+    renderCfBackTracks(el, item, el._cfData);
+    return;
+  }
+  const list = $(".cf-back-list", el);
+  if (list && !list.children.length) {
+    list.innerHTML = `<li class="cf-back-empty">${t("Читаем папку…")}</li>`;
+  }
+  const token = ++itunesState.cfFlipToken;
+  let data;
+  try {
+    data = await api().album(item.path);
+  } catch (error) {
+    console.error(error);
+    data = { tracks: [], missing: [] };
+  }
+  el._cfData = data;
+  if (token !== itunesState.cfFlipToken && !el.classList.contains("is-flipped")) return;
+  renderCfBackTracks(el, item, data);
+}
+
+function toggleCfFlip(index = itunesState.cfIndex, forceOpen = null) {
+  const items = itunesState.cfItems;
+  if (!items.length) return;
+  const clamped = Math.max(0, Math.min(items.length - 1, index));
+  if (clamped !== itunesState.cfIndex) {
+    itunesState.cfIndex = clamped;
+    itunesState.cfFlipped = Boolean(forceOpen);
+  } else {
+    itunesState.cfFlipped = forceOpen !== null ? Boolean(forceOpen) : !itunesState.cfFlipped;
+  }
+  layoutCoverFlow();
+  if (itunesState.cfFlipped) {
+    loadCfBackTracks(itunesState.cfEls[itunesState.cfIndex], items[itunesState.cfIndex]);
+  }
+}
+
 function scheduleCoverFlow(nextIndex) {
   const len = itunesState.cfItems.length;
   if (!len) return;
   const clamped = Math.max(0, Math.min(len - 1, nextIndex));
   if (clamped === itunesState.cfIndex) return;
+  itunesState.cfFlipped = false;
   itunesState.cfIndex = clamped;
   if (itunesState.cfRaf) return;
   itunesState.cfRaf = requestAnimationFrame(() => {
@@ -369,6 +437,8 @@ function layoutCoverFlow() {
     const el = els[i];
     const d = i - cfi;
     const ad = Math.abs(d);
+    const flipped = d === 0 && itunesState.cfFlipped;
+    el.classList.toggle("is-flipped", flipped);
     if (ad > 6) {
       if (el.style.display !== "none") el.style.display = "none";
       continue;
@@ -382,7 +452,7 @@ function layoutCoverFlow() {
     el.style.zIndex = String(100 - ad);
     el.style.opacity = ad > 5 ? "0" : "1";
     el.style.transform = d === 0
-      ? "translate3d(0, 0, 90px)"
+      ? `translate3d(0, 0, ${flipped ? 105 : 90}px)`
       : `translate3d(${sg * (150 + (ad - 1) * 50)}px, 0, 0) rotateY(${-sg * 68}deg)`;
   }
   const active = items[cfi];
@@ -467,16 +537,6 @@ loadPlaylists = async function (force = false) {
   return state.playlists.items;
 };
 
-const _origLoadTracks = loadTracks;
-loadTracks = async function () {
-  await _origLoadTracks();
-  if (!state.library.trackList.items.length && state.library.items.length) {
-    state.library.trackList.items = synthesizeTracksFromAlbums(state.library.items);
-    state.library.sorts.tracks = { key: "artist", dir: 1 };
-    renderLibrary({ enter: true });
-  }
-};
-
 const _origDrawAscii = drawAscii;
 drawAscii = function () {
   if (document.documentElement.dataset.art !== "ascii" && state.view !== "settings") return;
@@ -492,11 +552,8 @@ renderHome = async function () {
 const _origRenderLibrary = renderLibrary;
 renderLibrary = function (opts) {
   if (!Array.isArray(state.playlists.items)) state.playlists.items = [];
-  if (state.library.tab === "tracks" && !state.library.trackList.items.length && state.library.items.length) {
-    state.library.trackList.items = synthesizeTracksFromAlbums(state.library.items);
-    state.library.trackList.loading = false;
-    state.library.trackList.stale = false;
-    state.library.sorts.tracks = { key: "artist", dir: 1 };
+  if (state.library.tab === "tracks" && state.library.trackList.stale && !state.library.trackList.loading) {
+    loadTracks();
   }
   _origRenderLibrary(opts);
   renderColumnBrowser();
@@ -609,13 +666,31 @@ async function syncArtworkDock() {
 const _origMarkPlayingRows = markPlayingRows;
 markPlayingRows = function () {
   _origMarkPlayingRows();
-  if (!player.info || player.info.title === "Milk - 2021 Remaster") {
-    for (const row of $$("#library-tracks .track-item")) {
-      const match = $(".title", row)?.textContent === "How to Disappear Completely";
-      row.classList.toggle("is-playing", match);
-      const ind = $(".cell-ind", row);
-      if (ind) ind.innerHTML = match ? '<svg aria-hidden="true"><use href="#it-spk"/></svg>' : "";
+  const path = player.info?.path || "";
+  const entry = player.info?.entry || "";
+  for (const row of $$("#library-tracks .track-item")) {
+    const match = Boolean(path && row.dataset.path === path);
+    row.classList.toggle("is-playing", match);
+    const ind = $(".cell-ind", row);
+    if (ind) {
+      ind.innerHTML = match
+        ? '<svg aria-hidden="true"><use href="#it-spk"/></svg>'
+        : '<svg class="play-ind" aria-hidden="true"><use href="#it-play"/></svg>';
     }
+  }
+  for (const row of $$("#home-cf-stage .cf-track")) {
+    const match = Boolean(path && row.dataset.path === path);
+    row.classList.toggle("is-playing", match);
+    const num = $(".cf-track-n", row);
+    if (num) {
+      if (match) num.innerHTML = '<svg aria-hidden="true"><use href="#it-spk"/></svg>';
+      else num.textContent = num.dataset.num || "";
+    }
+  }
+  for (const tr of itunesState.cfRows) {
+    const match = Boolean(player.info && (tr.dataset.path === entry || tr.dataset.path === path));
+    const ind = $(".ind", tr);
+    if (ind) ind.innerHTML = match ? '<svg aria-hidden="true"><use href="#it-spk"/></svg>' : "";
   }
 };
 
@@ -879,14 +954,13 @@ function runItunesMenuAction(action) {
       else showView("settings");
       break;
     case "song-album":
-      if (player.info) {
+      if (state.view === "home" && itunesState.cfItems[itunesState.cfIndex]) {
+        toggleCfFlip(itunesState.cfIndex);
+      } else if (player.info) {
         openTrackAlbum(player.info);
       } else if (selectedItems().length) {
         if (state.view !== "library") showView("library");
         openAlbum(selectedItems()[0]);
-      } else if (state.view === "home" && itunesState.cfItems[itunesState.cfIndex]) {
-        showView("library");
-        openAlbum(itunesState.cfItems[itunesState.cfIndex]);
       }
       break;
     case "song-lyrics":
@@ -1169,30 +1243,55 @@ function bindItunes() {
     if (ar) {
       itunesState.cbArtist = ar.dataset.cbArtist;
       itunesState.cbAlbum = "";
-      const libFilter = $("#library-filter");
-      if (libFilter) libFilter.value = itunesState.cbArtist ? ar.textContent.trim() : "";
+      if (state.library.tab !== "tracks") {
+        const libFilter = $("#library-filter");
+        if (libFilter) libFilter.value = itunesState.cbArtist ? ar.textContent.trim() : "";
+      }
       renderLibrary();
       return;
     }
     const al = event.target.closest("[data-cb-album]");
     if (al) {
       itunesState.cbAlbum = al.dataset.cbAlbum;
-      const libFilter = $("#library-filter");
-      if (libFilter) libFilter.value = itunesState.cbAlbum ? al.textContent.trim() : "";
+      if (state.library.tab !== "tracks") {
+        const libFilter = $("#library-filter");
+        if (libFilter) libFilter.value = itunesState.cbAlbum ? al.textContent.trim() : "";
+      }
       renderLibrary();
     }
   });
 
-  // Cover Flow interactions
+  // Cover Flow interactions (iPod-style in-carousel flip & track playback)
   $("#home-cf-stage")?.addEventListener("click", (event) => {
     const item = event.target.closest(".cf-item");
     if (!item) return;
     const idx = Number(item.dataset.index);
-    if (idx === itunesState.cfIndex) {
+    if (event.target.closest(".cf-back-head, .cf-back-close")) {
+      event.stopPropagation();
+      toggleCfFlip(idx, false);
+      return;
+    }
+    const trackRow = event.target.closest(".cf-track");
+    if (trackRow) {
+      event.stopPropagation();
+      if (trackRow.classList.contains("missing") || !trackRow.dataset.path) return;
+      if (player.info && player.info.path === trackRow.dataset.path) {
+        togglePlay();
+        return;
+      }
+      const playable = (item._cfTracks || []).filter((t) => t.path && !t.missing);
+      if (!playable.length) return;
+      rememberTracks(playable);
+      const paths = playable.map((t) => t.path);
+      const start = Math.max(0, paths.indexOf(trackRow.dataset.path));
       const entry = itemByPath(item.dataset.path);
-      if (entry) {
-        showView("library");
-        openAlbum(entry);
+      if (entry) markSeen(entry);
+      playQueue(paths, start, "album", trackArtists(playable));
+      return;
+    }
+    if (idx === itunesState.cfIndex) {
+      if (!item.classList.contains("is-flipped")) {
+        toggleCfFlip(idx, true);
       }
     } else {
       scheduleCoverFlow(idx);
@@ -1267,6 +1366,7 @@ function bindItunes() {
   cfTrack?.addEventListener("pointercancel", endCfDrag);
   let wheelLock = 0;
   $("#home-cf")?.addEventListener("wheel", (event) => {
+    if (event.target.closest(".cf-back-list")) return;
     event.preventDefault();
     const now = performance.now();
     if (now - wheelLock < 45) return;
@@ -1279,18 +1379,19 @@ function bindItunes() {
     scheduleCoverFlow(Number(tr.dataset.index));
   });
   $("#home-cf-tbody")?.addEventListener("dblclick", (event) => {
-    const tr = event.target.closest("tr[data-path]");
+    const tr = event.target.closest("tr[data-index]");
     if (!tr) return;
-    const entry = itemByPath(tr.dataset.path);
-    if (entry) {
-      showView("library");
-      openAlbum(entry);
-    }
+    toggleCfFlip(Number(tr.dataset.index), true);
   });
   $("#home-cf-full")?.addEventListener("click", () => {
     setCfFullscreen(!document.documentElement.classList.contains("cf-fullscreen"));
   });
   document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && state.view === "home" && itunesState.cfFlipped) {
+      event.preventDefault();
+      toggleCfFlip(itunesState.cfIndex, false);
+      return;
+    }
     if (event.key === "Escape" && document.documentElement.classList.contains("cf-fullscreen")) {
       event.preventDefault();
       setCfFullscreen(false);
@@ -1321,6 +1422,9 @@ function bindItunes() {
     if (event.target instanceof Element && event.target.closest("input, textarea, select")) return;
     if (state.view === "home" && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
       scheduleCoverFlow(itunesState.cfIndex + (event.key === "ArrowRight" ? 1 : -1));
+    } else if (state.view === "home" && event.key === "Enter" && !(event.target instanceof Element && event.target.closest("button"))) {
+      event.preventDefault();
+      toggleCfFlip(itunesState.cfIndex);
     }
   });
 

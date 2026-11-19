@@ -142,8 +142,9 @@ function bindUi() {
   $(".artist-albums").addEventListener("click", onCardsClick);
   $(".artist-albums").addEventListener("keydown", onCardsKey);
   $("#library-tracks").addEventListener("dblclick", (event) => {
+    if (event.target.closest(".row-more")) return;
     const row = event.target.closest(".track-item");
-    if (row) openTrack(row);
+    if (row) playLibraryTrack(row);
   });
   $("#library-tracks").addEventListener("keydown", onTracksKey);
   bindLibrarySide();

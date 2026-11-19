@@ -701,14 +701,39 @@ function createLibraryTrack(track) {
   return row;
 }
 
-// A track in the Tracks tab plays from its cover; the list as shown is the queue
+function playLibraryTrack(row, { toggle = false } = {}) {
+  const path = row?.dataset.path;
+  if (!path) return;
+  if (player.info && player.info.path === path) {
+    if (toggle) togglePlay();
+    else if (player.audio.paused) {
+      wakeSound();
+      player.audio.play();
+    }
+    return;
+  }
+  const shown = state.library.trackList.shown?.length
+    ? state.library.trackList.shown
+    : state.library.trackList.items;
+  rememberTracks(shown);
+  const paths = shown.map((track) => track.path).filter(Boolean);
+  const index = paths.indexOf(path);
+  if (index === -1) {
+    const rows = [...$$("#library-tracks .track-item")];
+    playQueue(rows.map((r) => r.dataset.path), Math.max(0, rows.indexOf(row)), "tracks",
+              trackArtists(state.library.trackList.items));
+    return;
+  }
+  playQueue(paths, index, "tracks", trackArtists(shown));
+}
+
+// A track in the Tracks tab plays on click; the list as shown is the queue
 function onTrackCoverClick(event) {
-  const cover = event.target.closest("#library-tracks .track-item .cover");
-  if (!cover) return;
-  event.stopPropagation();
-  const rows = [...$$("#library-tracks .track-item")];
-  playQueue(rows.map((row) => row.dataset.path), rows.indexOf(cover.closest(".track-item")), "tracks",
-            trackArtists(state.library.trackList.items));
+  if (event.target.closest(".row-more")) return;
+  const row = event.target.closest("#library-tracks .track-item");
+  if (!row) return;
+  const onInd = Boolean(event.target.closest(".cell-ind, .cover"));
+  playLibraryTrack(row, { toggle: onInd });
 }
 
 function openTrack(row) {
@@ -720,9 +745,9 @@ function onTracksKey(event) {
   const rows = [...$$("#library-tracks .track-item")];
   const current = rows.indexOf(document.activeElement.closest(".track-item"));
   if (current === -1) return;
-  if (event.key === "Enter") {
+  if (event.key === "Enter" || event.key === " ") {
     event.preventDefault();
-    openTrack(rows[current]);
+    playLibraryTrack(rows[current], { toggle: true });
     return;
   }
   const step = { ArrowDown: 1, ArrowUp: -1, Home: "first", End: "last" }[event.key];

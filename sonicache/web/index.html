@@ -320,11 +320,11 @@
               <span id="settings-dot" class="nav-dot" hidden></span>
             </button>
           </div>
-          <div id="side-devices">
+          <div id="side-devices" hidden>
             <button type="button" class="side-item" id="side-sync" data-view="sync" hidden>
               <span class="side-name">Синхронизация</span>
             </button>
-            <div id="side-device-list"></div>
+            <div id="side-device-list" hidden></div>
           </div>
           <div id="side-playlists-slot"></div>
         </div>
@@ -737,7 +737,7 @@
               <span></span><span role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="title">Альбом<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="artist">Исполнитель<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span class="num" role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="year">Год<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span role="columnheader">Жанр</span><span class="num" role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="tracks">Треков<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span class="num col-size" role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="size">Размер<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span class="col-date" role="columnheader" aria-sort="none"><button type="button" class="sort" data-sort="modified">Добавлен<svg class="icon sm sort-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></span><span></span>
             </div>
             <div class="list-head columns tracks-head" role="row" id="tracks-head" hidden>
-              <span></span><span></span><span role="columnheader">Название</span><span role="columnheader" class="num">Время</span><span role="columnheader" class="sorted">Исполнитель</span><span role="columnheader" class="h-album">Альбом</span><span role="columnheader">Жанр</span><span role="columnheader" class="num">Год</span><span></span>
+              <span></span><span role="columnheader">Название</span><span role="columnheader" class="num">Время</span><span role="columnheader" class="sorted">Исполнитель</span><span role="columnheader" class="h-album">Альбом</span><span role="columnheader">Жанр</span><span role="columnheader" class="num">Год</span><span></span>
             </div>
             <div class="list-scroll" id="library-scroll">
               <div id="library-empty" class="empty">
@@ -1613,7 +1613,6 @@
   <template id="library-track-template">
     <li class="row track-item" tabindex="-1">
       <span class="cell-ind"></span>
-      <span class="cell-chk"><span class="chk"></span></span>
       <div class="cover" hidden><img alt="" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-note"/></svg></div>
       <span class="title"></span>
       <span class="num sub cell-time"></span>

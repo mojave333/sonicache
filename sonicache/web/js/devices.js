@@ -8,7 +8,7 @@
 
 const DEVICE_POLL = 3000; // how often the drives are looked for while the synchronisation page is open
 
-const DEVICE_POLL_SIDE = 10000; // and while only the column at the side shows them
+const DEVICE_POLL_SIDE = 3000; // and while only the column at the side shows them
 
 // Drives come and go: they are looked for again every few seconds while the page is on screen, and less often
 // while they are only rows in the column at the side. A narrow window's column has no rows to keep.
@@ -185,6 +185,7 @@ function bindWifi() {
 }
 
 async function loadDevices() {
+  const known = state.devices.loaded ? new Set(state.devices.items.map((entry) => entry.id)) : new Set();
   let items = [];
   try {
     items = await api().devices() || [];
@@ -194,6 +195,12 @@ async function loadDevices() {
   state.devices.items = items;
   const first = !state.devices.loaded;
   state.devices.loaded = true;
+  const connected = items.find((entry) => !known.has(entry.id) && (!first || entry.kind !== "folder"));
+  if (connected) {
+    if (state.view !== "sync") showView("sync");
+    openDevice(connected.id);
+    return;
+  }
   if (openFirstDevice()) return; // the drives were read for the first time, or one was plugged in while there were none
   if (first && state.view === "sync") showSyncPage();
   renderDeviceSide();
