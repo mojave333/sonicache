@@ -1686,7 +1686,22 @@ table.itunes-songs {
   justify-content: space-between;
   font-size: 11px;
 }
-.list-head.columns .sort-arrow { width: 9px; height: 9px; opacity: 0.7; }
+.list-head.columns .sort-arrow {
+  display: none;
+  width: 9px;
+  height: 9px;
+  opacity: 0.7;
+  flex-shrink: 0;
+  transition: transform 120ms ease;
+}
+.list-head.columns > span[aria-sort="ascending"] .sort-arrow {
+  display: inline-block;
+  transform: rotate(180deg);
+}
+.list-head.columns > span[aria-sort="descending"] .sort-arrow {
+  display: inline-block;
+  transform: rotate(0deg);
+}
 
 #library-head,
 #library .library-row {
@@ -2310,14 +2325,7 @@ table.itunes-songs {
 .itunes-buy:active {
   background: linear-gradient(#cfdcf0, #b8cce8);
 }
-.itunes-buy .buy-text { padding: 0 6px; }
-.itunes-buy i {
-  font-style: normal;
-  border-left: 1px solid #b5b5b5;
-  padding: 0 4px;
-  font-size: 7px;
-  line-height: 15px;
-}
+.itunes-buy .buy-text { padding: 0 8px; }
 .itunes-buy.have {
   color: #3b9a45;
   border-color: #9bc59f;
@@ -2328,7 +2336,6 @@ table.itunes-songs {
   border-color: #82a7de;
   background: linear-gradient(#eef5ff, #d4e4fb);
 }
-.itunes-buy.have i, .itunes-buy.queued i { display: none; }
 .in-library { display: none !important; }
 
 /* Store Sidebar Charts */
@@ -3020,7 +3027,10 @@ table.itunes-songs {
   column-gap: 32px;
   row-gap: 14px;
   padding: var(--pad-page-y) var(--pad-page-x) var(--pad-page-b);
-  align-items: start;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
 .now-backdrop { display: none !important; }
 .now-close {
@@ -3033,6 +3043,7 @@ table.itunes-songs {
 .now-side {
   grid-column: 1;
   grid-row: 2;
+  align-self: start;
 }
 .now-cover {
   width: 260px;
@@ -3049,12 +3060,29 @@ table.itunes-songs {
 .now-lyrics {
   grid-column: 2;
   grid-row: 2;
+  align-self: stretch;
+  width: 100%;
   height: 100%;
+  min-height: 0;
   overflow-y: auto;
   font-size: 16px;
   line-height: 1.65;
   color: rgba(255, 255, 255, 0.55);
   padding: 0 16px 24px 0;
+  box-sizing: border-box;
+}
+.now-lyrics::-webkit-scrollbar {
+  width: 8px;
+}
+.now-lyrics::-webkit-scrollbar-track {
+  background: transparent;
+}
+.now-lyrics::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+}
+.now-lyrics::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.45);
 }
 .lyric-line {
   display: block;

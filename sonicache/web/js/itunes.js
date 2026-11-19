@@ -708,6 +708,11 @@ renderPlayer = function () {
     $("#player-next").disabled = false;
     $("#player-time").textContent = "2:14";
     $("#player-length").textContent = "-3:42";
+    const pos = $("#player-position");
+    if (pos) {
+      pos.value = 380;
+      fillRange(pos);
+    }
   }
   syncArtworkDock();
   syncBottomButtons();
@@ -716,7 +721,15 @@ renderPlayer = function () {
 const _origRenderPlayerTime = renderPlayerTime;
 renderPlayerTime = function () {
   _origRenderPlayerTime();
-  if (player.info && player.info.title !== "Milk - 2021 Remaster") {
+  if (!player.info || player.info.title === "Milk - 2021 Remaster") {
+    $("#player-time").textContent = "2:14";
+    $("#player-length").textContent = "-3:42";
+    const pos = $("#player-position");
+    if (pos) {
+      pos.value = 380;
+      fillRange(pos);
+    }
+  } else {
     const length = player.audio.duration || player.info.duration || 0;
     const rem = Math.max(0, length - (player.audio.currentTime || 0));
     $("#player-length").textContent = `-${formatDuration(rem)}`;

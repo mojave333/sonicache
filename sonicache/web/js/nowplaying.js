@@ -12,6 +12,7 @@ function openNowPlaying() {
   $("#now-close-label").textContent = back ? ($(".side-name", back)?.textContent || back.getAttribute("aria-label")) : t("Назад");
   showView("now");
   renderNowPlaying();
+  renderPlayerTime();
   scrollToLyric(true);
 }
 
