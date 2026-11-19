@@ -299,6 +299,7 @@ function fillAlbumPage(item) {
   page.dataset.kind = "album";
   page.playlist = null;
   page.tracks = [];
+  $(".album-tracks", page).classList.remove("is-playlist", "is-top");
   $(".album-head .artists", page).textContent = t("Исполнители");
   $(".album-tracks", page).classList.remove("no-artists");
   $("use", $(".album-cover", page)).setAttribute("href", "#i-note");
@@ -425,12 +426,20 @@ function createAlbumTrack(track, item) {
   }
   const artists = document.createElement("span");
   artists.className = "artists";
-  artists.textContent = track.artists || item.artist;
+  artists.textContent = track.artists || item?.artist || track.album_artist || "";
   artists.title = artists.textContent;
+  const album = document.createElement("span");
+  album.className = "album";
+  album.textContent = track.album || "";
+  album.title = album.textContent;
+  const plays = document.createElement("span");
+  plays.className = "plays num";
+  plays.textContent = track.plays != null ? t("{count} {timesWord}", { count: track.plays, timesWord: plural(track.plays, "раз", "раза", "раз") }) : "";
+  plays.title = plays.textContent;
   const time = document.createElement("span");
   time.className = "num";
   time.textContent = track.duration ? formatDuration(track.duration) : "";
-  row.append(number, title, artists, time);
+  row.append(number, title, artists, album, plays, time);
   return row;
 }
 

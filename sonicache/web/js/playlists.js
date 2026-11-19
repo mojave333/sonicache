@@ -180,17 +180,16 @@ function fillPlaylistPage(data) {
   $("[data-page-action=uncover]", page).hidden = !data.custom;
   $("[data-page-action=delete]", page).hidden = data.smart;
   $("[data-page-action=keep]", page).hidden = !data.smart || !data.tracks.length;
-  $(".album-head .artists", page).textContent = t("Исполнитель · альбом");
-  $(".album-tracks", page).classList.remove("no-artists");
+  const isTop = data.id === "top";
+  const tracksBox = $(".album-tracks", page);
+  tracksBox.classList.add("is-playlist");
+  tracksBox.classList.toggle("is-top", isTop);
+  $(".album-head .artists", page).textContent = t("Исполнитель");
+  $(".album-head .album", page).textContent = t("Альбом");
+  $(".album-head .plays", page).textContent = t("Счётчик");
+  tracksBox.classList.remove("no-artists");
   const rows = data.tracks.map((track, index) => {
     const row = createAlbumTrack({ ...track, number: index + 1 }, { artist: "" });
-    const artists = $(".artists", row);
-    artists.textContent = [track.artists || track.album_artist, track.album].filter(Boolean).join(" · ");
-    if (data.id === "top") {
-      artists.textContent = [t("{count} {timesWord}", { count: track.plays, timesWord: plural(track.plays, "раз", "раза", "раз") }),
-        artists.textContent].filter(Boolean).join(" · ");
-    }
-    artists.title = artists.textContent;
     row.draggable = !data.smart;
     return addRowMore(row);
   });

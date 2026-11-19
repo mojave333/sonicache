@@ -675,6 +675,7 @@ const TRANSLATIONS = {
   "Установлено из AUR. Обновите пакет sonicache-bin, например командой yay -Syu sonicache-bin":
     "Installed from the AUR. Update the sonicache-bin package, for example with yay -Syu sonicache-bin",
   "Исполнитель · альбом": "Artist · album",
+  "Счётчик": "Plays",
   "{count} {timesWord}": "{count} {timesWord}",
   "{count} {playlistWord}": "{count} {playlistWord}",
   "Здесь появятся треки, когда вы их послушаете": "Tracks show up here once you have listened to them",

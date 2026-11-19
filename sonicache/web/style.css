@@ -2993,11 +2993,15 @@ table.itunes-songs {
 .album-tracks { border: 1px solid #bdbdbd; }
 .album-track {
   display: grid;
-  grid-template-columns: 32px minmax(160px, 2fr) minmax(140px, 1.6fr) 56px 28px;
+  grid-template-columns: 32px minmax(180px, 2fr) minmax(140px, 1.5fr) 56px 28px;
   align-items: center;
   height: 20px;
   padding: 0 var(--cell-px);
   font-size: 11px;
+}
+.album-track .album,
+.album-track .plays {
+  display: none;
 }
 .album-tracks.no-artists .album-track {
   grid-template-columns: 32px minmax(200px, 1fr) 56px 28px;
@@ -3005,11 +3009,31 @@ table.itunes-songs {
 .album-tracks.no-artists .artists {
   display: none;
 }
+.album-tracks.is-playlist .album-track {
+  grid-template-columns: 32px minmax(160px, 2fr) minmax(130px, 1.4fr) minmax(130px, 1.4fr) 56px 28px;
+}
+.album-tracks.is-playlist .album-track .album {
+  display: block;
+}
+.album-tracks.is-playlist.is-top .album-track {
+  grid-template-columns: 32px minmax(150px, 2fr) minmax(120px, 1.3fr) minmax(120px, 1.3fr) 68px 56px 28px;
+}
+.album-tracks.is-playlist.is-top .album-track .plays {
+  display: block;
+}
 .album-track > * {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
+}
+.album-track .plays {
+  text-align: right;
+  padding-right: 6px;
+  color: #555555;
+}
+.album-list .album-track.is-playing .plays {
+  color: #ffffff;
 }
 .album-track.album-head {
   background: linear-gradient(#fcfcfc, #e2e2e2);
