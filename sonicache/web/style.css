@@ -2216,11 +2216,15 @@ table.itunes-songs {
 }
 .search-row-head, .itunes-store-main .search-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
+  gap: 10px;
   border-bottom: 1px solid #d6d6d6;
-  padding-bottom: 4px;
+  padding-bottom: 5px;
   margin-bottom: 12px;
+}
+.search-more {
+  flex: none;
 }
 .search-head {
   font-size: 14px;
@@ -2232,6 +2236,20 @@ table.itunes-songs {
   padding: 0;
   grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
   gap: 16px;
+}
+#view-search .home-cards {
+  grid-template-rows: auto;
+  grid-auto-rows: 0;
+  row-gap: 0;
+  overflow: hidden;
+}
+#view-search .home-cards > .card {
+  padding-bottom: 2px;
+}
+#view-search .search-section.expanded .home-cards {
+  grid-auto-rows: auto;
+  row-gap: 16px;
+  overflow: visible;
 }
 
 /* Best result hero banner (iTunes Store brushed silver/Aqua card) */
