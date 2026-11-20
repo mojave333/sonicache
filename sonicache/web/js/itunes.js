@@ -620,29 +620,19 @@ function syncSearchInput() {
 async function syncArtworkDock() {
   const img = $("#itunes-artpane-img");
   if (!img) return;
-  const setArt = (src) => {
-    if (!src) return;
+  if (player.info?.cover) {
+    const src = player.info.cover;
     if (itunesState.lastArtSrc !== src) {
       itunesState.lastArtSrc = src;
       img.decoding = "async";
       img.src = src;
     }
     img.hidden = false;
-  };
-  if (player.info?.cover) {
-    setArt(player.info.cover);
     return;
   }
-  const active = itunesState.cfItems[itunesState.cfIndex];
-  if (active?.cover) {
-    if (!state.covers.has(active.path)) state.covers.set(active.path, api().cover(active.path));
-    const src = await state.covers.get(active.path);
-    if (src) {
-      setArt(src);
-      return;
-    }
-  }
+  itunesState.lastArtSrc = "";
   img.hidden = true;
+  img.removeAttribute("src");
 }
 
 const _origMarkPlayingRows = markPlayingRows;
