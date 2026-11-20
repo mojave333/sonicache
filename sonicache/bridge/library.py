@@ -6,15 +6,20 @@ One part of gui.Api: the methods the page calls on window.pywebview.api.
 
 from __future__ import annotations
 
+import base64
+import os
 import threading
 import time
 from pathlib import Path
+
+import webview
 
 from .. import libraryscan, logs
 from ..engine import folders, lyrics
 from ..engine.downloader import read_marker
 from ..engine.models import Album, Track
 from ..engine.tidy import tidy as tidy_up
+from ..i18n import t
 from ..libraryscan import (FAVOURITES_FILE, SEEN_FILE, TIDIED_FILE, _embedded_lyrics, _entry_files, _favourites,
                            _files_signature, _forget_in_library_cache, _has_gaps, _library_items, _library_just_read,
                            _load_library_cache, _remember_tidied, _roots_key, _save_library_cache, _seen, _tags)
@@ -277,3 +282,134 @@ class Library:
         if not found:
             return {"synced": "", "plain": "", "source": ""}
         return {"synced": found.synced, "plain": found.plain, "source": "lrclib"}
+
+    def track_tags(self, path: str) -> dict:
+        """Reads editable metadata for one audio file."""
+        target = Path(path)
+        if not folders.is_audio(target) or not target.is_file():
+            return {"ok": False, "error": t("Файл не найден")}
+        info = _tags(target)
+        cover = self.cover(str(target)) or self.cover(str(target.parent)) or ""
+        return {
+            "ok": True,
+            "path": str(target),
+            "title": info.get("title", ""),
+            "artists": info.get("artists", ""),
+            "album": info.get("album", ""),
+            "album_artist": info.get("album_artist", ""),
+            "genre": info.get("genre", ""),
+            "year": info.get("year", ""),
+            "number": info.get("number", 0) or "",
+            "disc": info.get("disc", 0) or "",
+            "format": info.get("format", ""),
+            "cover": cover,
+        }
+
+    def choose_tag_cover(self) -> str | None:
+        """Asks for an image file to embed as track cover art."""
+        result = self._window.create_file_dialog(
+            webview.FileDialog.OPEN, directory=str(Path.home()),
+            file_types=(t("Картинки (*.jpg;*.jpeg;*.png;*.webp)"), t("Все файлы (*.*)")))
+        return os.path.normpath(result[0]) if result else None
+
+    def save_tags(self, path: str, data: dict) -> dict:
+        """Writes edited metadata tags (and optional cover) back to an audio file."""
+        target = Path(path)
+        if not folders.is_audio(target) or not target.is_file():
+            return {"ok": False, "error": t("Файл не найден")}
+        try:
+            _write_edited_tags(target, data or {})
+        except Exception as e:
+            return {"ok": False, "error": t("Не удалось сохранить теги: {error}", error=str(e))}
+        libraryscan._LIBRARY_LAST["read"] = None
+        return {"ok": True, "tags": self.track_tags(str(target))}
+
+
+def _write_edited_tags(target: Path, data: dict) -> None:
+    """Updates standard audio tags across MP3 (ID3), M4A (MP4), FLAC and Opus/Ogg."""
+    from mutagen import File as MutagenFile
+    from mutagen.flac import FLAC, Picture
+    from mutagen.id3 import APIC, ID3, TALB, TCON, TDRC, TIT2, TPE1, TPE2, TPOS, TRCK, ID3NoHeaderError
+    from mutagen.mp4 import MP4, MP4Cover
+
+    title = str(data.get("title") or "").strip()
+    artists = str(data.get("artists") or "").strip()
+    album = str(data.get("album") or "").strip()
+    album_artist = str(data.get("album_artist") or "").strip()
+    genre = str(data.get("genre") or "").strip()
+    year = str(data.get("year") or "").strip()
+    number = str(data.get("number") or "").strip()
+    disc = str(data.get("disc") or "").strip()
+    cover_path = str(data.get("cover_path") or "").strip()
+    cover_bytes, cover_mime = None, ""
+    if cover_path:
+        cp = Path(cover_path)
+        if cp.is_file() and cp.stat().st_size <= 8 * 1024 * 1024:
+            cover_bytes = cp.read_bytes()
+            ext = cp.suffix.lower()
+            cover_mime = "image/png" if ext == ".png" else "image/webp" if ext == ".webp" else "image/jpeg"
+
+    suffix = target.suffix.lower()
+    if suffix == ".mp3":
+        try:
+            tags = ID3(str(target))
+        except ID3NoHeaderError:
+            tags = ID3()
+        for frame_id, cls, val in (
+            ("TIT2", TIT2, title), ("TPE1", TPE1, artists), ("TALB", TALB, album),
+            ("TPE2", TPE2, album_artist), ("TCON", TCON, genre), ("TDRC", TDRC, year),
+            ("TRCK", TRCK, number), ("TPOS", TPOS, disc),
+        ):
+            tags.delall(frame_id)
+            if val:
+                tags.add(cls(encoding=3, text=val))
+        if cover_bytes:
+            tags.delall("APIC")
+            tags.add(APIC(encoding=3, mime=cover_mime, type=3, desc="Cover", data=cover_bytes))
+        tags.save(str(target), v2_version=3)
+    elif suffix in (".m4a", ".mp4", ".aac"):
+        audio = MP4(str(target))
+        for key, val in (
+            ("\xa9nam", title), ("\xa9ART", artists), ("\xa9alb", album),
+            ("aART", album_artist), ("\xa9gen", genre), ("\xa9day", year),
+        ):
+            if val:
+                audio[key] = [val]
+            else:
+                audio.pop(key, None)
+        if number.isdigit():
+            audio["trkn"] = [(int(number), 0)]
+        elif not number:
+            audio.pop("trkn", None)
+        if disc.isdigit():
+            audio["disk"] = [(int(disc), 0)]
+        elif not disc:
+            audio.pop("disk", None)
+        if cover_bytes:
+            fmt = MP4Cover.FORMAT_PNG if cover_mime == "image/png" else MP4Cover.FORMAT_JPEG
+            audio["covr"] = [MP4Cover(cover_bytes, imageformat=fmt)]
+        audio.save()
+    else:
+        audio = MutagenFile(str(target))
+        if audio is None:
+            raise ValueError("Unsupported format")
+        for key, val in (
+            ("title", title), ("artist", artists), ("album", album),
+            ("albumartist", album_artist), ("genre", genre), ("date", year),
+            ("tracknumber", number), ("discnumber", disc),
+        ):
+            if val:
+                audio[key] = [val]
+            else:
+                audio.pop(key, None)
+        if cover_bytes:
+            pic = Picture()
+            pic.type = 3
+            pic.mime = cover_mime
+            pic.data = cover_bytes
+            if isinstance(audio, FLAC):
+                audio.clear_pictures()
+                audio.add_picture(pic)
+            else:
+                audio["metadata_block_picture"] = [base64.b64encode(pic.write()).decode("ascii")]
+        audio.save()

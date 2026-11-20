@@ -410,7 +410,10 @@ function createAlbumTrack(track, item) {
   const row = document.createElement("div");
   row.className = `album-track${track.missing ? " missing" : ""}`;
   row.setAttribute("role", "row");
-  if (track.path) row.dataset.path = track.path;
+  if (track.path) {
+    row.dataset.path = track.path;
+    row.draggable = true;
+  }
   const number = document.createElement("span");
   number.className = "n";
   number.textContent = track.number || "";
@@ -611,6 +614,7 @@ function markSeen(item) {
 function createCard(item, index, download = null) {
   const card = $("#card-template").content.firstElementChild.cloneNode(true);
   card.dataset.path = item.path;
+  card.draggable = true;
   card.style.setProperty("--i", Math.min(index, 24));
   $(".card-title", card).textContent = item.title;
   $(".card-title", card).title = item.title;
@@ -701,6 +705,7 @@ function createLibraryTrack(track) {
   const row = $("#library-track-template").content.firstElementChild.cloneNode(true);
   row.dataset.path = track.path;
   row.dataset.entry = track.entry;
+  row.draggable = true;
   $(".title", row).textContent = track.title;
   $(".title", row).title = track.path;
   $(".cell-artists", row).textContent = track.artists;

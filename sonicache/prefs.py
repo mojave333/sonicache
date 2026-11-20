@@ -21,6 +21,7 @@ SETTINGS_FILE = Path.home() / ".sonicache.json"
 FORMER_SETTINGS_FILE = Path.home() / ".trackhound.json"
 
 THEMES = ("system", "light", "dark")
+NOTIFY_SOUNDS = ("builtin", "system", "custom", "off")
 
 # The faces the names can be set in (web/style.css); the first is a new installation's
 FONTS = ("onest", "source-serif", "comic")
@@ -113,6 +114,9 @@ def _normalize(settings: dict) -> dict:
         "tray": bool(settings.get("tray", True)),
         # A notice when downloads finish and the window is not in use
         "notify": bool(settings.get("notify", True)),
+        "notify_sound": (settings.get("notify_sound")
+                         if settings.get("notify_sound") in NOTIFY_SOUNDS else "builtin"),
+        "notify_sound_path": str(settings.get("notify_sound_path") or "").strip(),
         "profiles": _profiles(settings.get("profiles")),
         # Folders besides the music folder that the library shows, left where they are
         "library_folders": _library_folders(settings.get("library_folders"),

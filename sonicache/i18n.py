@@ -153,4 +153,8 @@ ENGLISH.update({
     "Устройство не отвечает: {error}": "The device does not answer: {error}",
     "Не удалось открыть порт {port}: {error}": "Could not open port {port}: {error}",
     "Без исполнителя": "No artist",
+    "Звуки WAV (*.wav)": "WAV sounds (*.wav)",
+    "Проверка уведомлений": "Notification test",
+    "Файл не найден": "File not found",
+    "Не удалось сохранить теги: {error}": "Could not save tags: {error}",
 })

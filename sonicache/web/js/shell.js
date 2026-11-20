@@ -52,6 +52,24 @@ function bindUi() {
 
   radioGroup($("#language"), "data-language", changeLanguage);
   $("#cookies").addEventListener("change", (event) => updateSettings({ cookies_browser: event.target.value }));
+  $("#notify-sound")?.addEventListener("change", async (event) => {
+    const mode = event.target.value;
+    if (mode === "custom" && !state.settings.notify_sound_path) {
+      const picked = await api().choose_notify_sound();
+      if (picked) {
+        updateSettings({ notify_sound: "custom", notify_sound_path: picked });
+      } else {
+        renderSettings();
+      }
+      return;
+    }
+    updateSettings({ notify_sound: mode });
+  });
+  $("#notify-sound-pick")?.addEventListener("click", async () => {
+    const picked = await api().choose_notify_sound();
+    if (picked) updateSettings({ notify_sound: "custom", notify_sound_path: picked });
+  });
+  $("#notify-test")?.addEventListener("click", () => api().test_notify());
   $("#rate").addEventListener("change", (event) => updateSettings({ rate_limit: Number(event.target.value) }));
   $("#track-name").addEventListener("change", (event) => updateSettings({ track_name: event.target.value }));
   $("#folder-layout").addEventListener("change", (event) => updateSettings({ folder_name: event.target.value }));

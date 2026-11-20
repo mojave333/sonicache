@@ -118,6 +118,7 @@ createLibraryRow = function (item, download = null) {
   const playing = player.info && (player.info.entry === item.path || player.info.path === item.path);
   const ind = $(".cell-ind", row);
   if (ind && playing) ind.innerHTML = '<svg aria-hidden="true"><use href="#it-spk"/></svg>';
+  row.draggable = true;
   return row;
 };
 
@@ -309,6 +310,7 @@ function renderCoverFlow() {
       const tr = document.createElement("tr");
       tr.dataset.index = i;
       tr.dataset.path = item.path;
+      tr.draggable = true;
       const isNow = Boolean(player.info && (player.info.entry === item.path || player.info.path === item.path));
       const when = relDates[i] || new Date((item.modified || Date.now() / 1000) * 1000).toLocaleDateString(LANGUAGE, { day: "numeric", month: "short" });
       tr.innerHTML = `
@@ -520,23 +522,6 @@ function renderColumnBrowser() {
 
 /* ---------- Hooks into Core Render Functions ---------- */
 
-const _origLoadPlaylists = loadPlaylists;
-loadPlaylists = async function (force = false) {
-  await _origLoadPlaylists(force);
-  if (!Array.isArray(state.playlists.items) || !state.playlists.items.length) {
-    state.playlists.items = [
-      { id: "added", _demoKey: "Недавно добавленные", name: t("Недавно добавленные"), smart: true, count: 30 },
-      { id: "recent", _demoKey: "Недавно слушали", name: t("Недавно слушали"), smart: true, count: 18 },
-      { id: "top", _demoKey: "Часто слушаю", name: t("Часто слушаю"), smart: true, count: 25 },
-      { id: "night", _demoKey: "Ночная дорога", name: t("Ночная дорога"), smart: false, count: 14 },
-      { id: "shoegaze", _demoKey: "Шугейз", name: t("Шугейз"), smart: false, count: 22 },
-      { id: "pl1", _demoKey: "Плейлист 1", name: t("Плейлист 1"), smart: false, count: 12 },
-    ];
-    renderLibrarySide();
-  }
-  return state.playlists.items;
-};
-
 const _origDrawAscii = drawAscii;
 drawAscii = function () {
   if (document.documentElement.dataset.art !== "ascii" && state.view !== "settings") return;
@@ -644,23 +629,20 @@ async function syncArtworkDock() {
     }
     img.hidden = false;
   };
-  const items = state.library.items || [];
-  const kidA = items.find((it) => it.title === "Kid A" && it.cover) || items.find((it) => it.cover);
-  if (player.info?.cover && player.info.title !== "Milk - 2021 Remaster") {
+  if (player.info?.cover) {
     setArt(player.info.cover);
     return;
   }
-  if (kidA) {
-    if (!state.covers.has(kidA.path)) state.covers.set(kidA.path, api().cover(kidA.path));
-    const src = await state.covers.get(kidA.path);
+  const active = itunesState.cfItems[itunesState.cfIndex];
+  if (active?.cover) {
+    if (!state.covers.has(active.path)) state.covers.set(active.path, api().cover(active.path));
+    const src = await state.covers.get(active.path);
     if (src) {
       setArt(src);
       return;
     }
   }
-  if (player.info?.cover) {
-    setArt(player.info.cover);
-  }
+  img.hidden = true;
 }
 
 const _origMarkPlayingRows = markPlayingRows;
@@ -701,16 +683,16 @@ renderPlayer = function () {
   _origRenderPlayer();
   bar.hidden = false;
   bar.classList.toggle("is-idle", !info);
-  if (!info || info.title === "Milk - 2021 Remaster") {
-    $("#lcd-title").textContent = "How to Disappear Completely";
-    $("#lcd-artist").textContent = itunesState.lcdAlt ? t("Kid A — 2000 · MP3 320 кбит/с") : "Radiohead — Kid A";
-    $("#player-prev").disabled = false;
-    $("#player-next").disabled = false;
-    $("#player-time").textContent = "2:14";
-    $("#player-length").textContent = "-3:42";
+  if (!info) {
+    $("#lcd-title").textContent = "Sonicache";
+    $("#lcd-artist").textContent = "";
+    $("#player-prev").disabled = true;
+    $("#player-next").disabled = true;
+    $("#player-time").textContent = "0:00";
+    $("#player-length").textContent = "0:00";
     const pos = $("#player-position");
     if (pos) {
-      pos.value = 380;
+      pos.value = 0;
       fillRange(pos);
     }
   }
@@ -721,12 +703,12 @@ renderPlayer = function () {
 const _origRenderPlayerTime = renderPlayerTime;
 renderPlayerTime = function () {
   _origRenderPlayerTime();
-  if (!player.info || player.info.title === "Milk - 2021 Remaster") {
-    $("#player-time").textContent = "2:14";
-    $("#player-length").textContent = "-3:42";
+  if (!player.info) {
+    $("#player-time").textContent = "0:00";
+    $("#player-length").textContent = "0:00";
     const pos = $("#player-position");
     if (pos) {
-      pos.value = 380;
+      pos.value = 0;
       fillRange(pos);
     }
   } else {
@@ -965,6 +947,13 @@ function runItunesMenuAction(action) {
     case "open-settings":
       toggleSettings();
       break;
+    case "song-tags": {
+      const targetPath = player.info?.path
+        || document.activeElement?.closest(".track-item[data-path], .album-track[data-path]")?.dataset.path;
+      if (targetPath) openTagEditor(targetPath);
+      else announce(t("Выберите трек или включите воспроизведение"));
+      break;
+    }
     case "song-album":
       if (state.view === "home" && itunesState.cfItems[itunesState.cfIndex]) {
         toggleCfFlip(itunesState.cfIndex);
@@ -1402,6 +1391,11 @@ function bindItunes() {
       return;
     }
     if (event.key === "Escape") {
+      if (!$("#tag-editor")?.hidden) {
+        event.preventDefault();
+        closeTagEditor();
+        return;
+      }
       if (!$("#view-settings")?.hidden) {
         event.preventDefault();
         closeSettings();
@@ -1417,6 +1411,11 @@ function bindItunes() {
       if (event.key === "," || event.code === "Comma") {
         event.preventDefault();
         runItunesMenuAction("open-settings");
+        return;
+      }
+      if (event.code === "KeyI") {
+        event.preventDefault();
+        runItunesMenuAction("song-tags");
         return;
       }
       if (event.code === "KeyO") {
@@ -1473,10 +1472,12 @@ function bindItunes() {
     }
   }, true);
 
+  bindDragAndDrop();
+
   // Alternating LCD second line
   setInterval(() => {
     itunesState.lcdAlt = !itunesState.lcdAlt;
-    if (player.info && player.info.title !== "Milk - 2021 Remaster") {
+    if (player.info) {
       const info = player.info;
       const line1 = [info.artists || info.album_artist, info.album].filter(Boolean).join(" — ");
       const line2 = [
@@ -1485,10 +1486,134 @@ function bindItunes() {
         info.format ? t("{format} {bitrate} кбит/с", { format: info.format.toUpperCase(), bitrate: info.bitrate || 320 }) : "",
       ].filter(Boolean).join(" · ");
       $("#lcd-artist").textContent = itunesState.lcdAlt && line2 ? line2 : line1;
-    } else {
-      $("#lcd-artist").textContent = itunesState.lcdAlt ? t("Kid A — 2000 · MP3 320 кбит/с") : "Radiohead — Kid A";
     }
   }, 4000);
+}
+
+function bindDragAndDrop() {
+  const MIME = "application/x-sonicache-drag";
+  let payload = null;
+
+  document.addEventListener("dragstart", (event) => {
+    const el = event.target instanceof Element ? event.target : null;
+    if (!el) return;
+    const trackRow = el.closest("#library-tracks .track-item[data-path], .album-track[data-path]");
+    const albumEl = el.closest("#library-cards .card[data-path], #library .library-row[data-path], #home-cf-tbody tr[data-path]");
+    if (trackRow) {
+      const path = trackRow.dataset.path;
+      const entry = trackRow.dataset.entry || $("#album-page")?.dataset.path || "";
+      payload = { kind: "track", path, entry };
+    } else if (albumEl) {
+      payload = { kind: "entry", path: albumEl.dataset.path };
+    } else {
+      payload = null;
+      return;
+    }
+    try {
+      event.dataTransfer.setData(MIME, JSON.stringify(payload));
+      event.dataTransfer.effectAllowed = "copy";
+    } catch {
+      // ignore if dataTransfer is unavailable
+    }
+  });
+
+  document.addEventListener("dragend", () => {
+    payload = null;
+    for (const node of $$(".drop-target")) node.classList.remove("drop-target");
+  });
+
+  const side = $("#side");
+  if (!side) return;
+
+  const findDropTarget = (node) => {
+    const pl = node.closest("button[data-playlist]");
+    if (pl) {
+      const id = pl.dataset.playlist;
+      const entry = (state.playlists.items || []).find((p) => p.id === id);
+      if (entry && !entry.smart) return { type: "playlist", el: pl, id, name: entry.name };
+    }
+    const dev = node.closest("#sync-devices .side-item[data-device]");
+    if (dev) {
+      const id = dev.dataset.device;
+      const device = (state.devices.items || []).find((d) => d.id === id);
+      if (device) return { type: "device", el: dev, id, name: device.name, device };
+    }
+    return null;
+  };
+
+  side.addEventListener("dragover", (event) => {
+    if (!payload) return;
+    const target = event.target instanceof Element ? findDropTarget(event.target) : null;
+    for (const node of $$("#side .drop-target")) {
+      if (!target || node !== target.el) node.classList.remove("drop-target");
+    }
+    if (!target) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    target.el.classList.add("drop-target");
+  });
+
+  side.addEventListener("dragleave", (event) => {
+    const el = event.target instanceof Element ? event.target.closest(".drop-target") : null;
+    if (el && !el.contains(event.relatedTarget)) el.classList.remove("drop-target");
+  });
+
+  side.addEventListener("drop", async (event) => {
+    const target = event.target instanceof Element ? findDropTarget(event.target) : null;
+    for (const node of $$("#side .drop-target")) node.classList.remove("drop-target");
+    if (!target) return;
+    let data = payload;
+    if (!data) {
+      try { data = JSON.parse(event.dataTransfer.getData(MIME)); } catch { data = null; }
+    }
+    payload = null;
+    if (!data) return;
+    event.preventDefault();
+
+    if (target.type === "playlist") {
+      let tracks = [];
+      if (data.kind === "track") {
+        const found = (state.library.tracks || []).find((tr) => tr.path === data.path)
+          || ($("#album-page")?.tracks || []).find((tr) => tr.path === data.path);
+        tracks = [found || { path: data.path }];
+      } else if (data.kind === "entry") {
+        const item = itemByPath(data.path);
+        if (item?.album) {
+          const album = await api().album(data.path);
+          tracks = (album?.tracks || []).filter((tr) => tr.path);
+        } else {
+          tracks = [{ path: data.path }];
+        }
+      }
+      if (!tracks.length) return;
+      const entry = await api().add_to_playlist(target.id, tracks);
+      if (entry) {
+        state.playlists.stale = true;
+        loadPlaylists(true);
+        announce(t("Добавлено в «{name}»: {count}", { name: entry.name, count: tracks.length }));
+      }
+    } else if (target.type === "device") {
+      const entryPath = data.kind === "entry" ? data.path : data.entry;
+      const item = entryPath ? itemByPath(entryPath) : null;
+      if (!item) return;
+      const sel = structuredClone(target.device.selection || { all: false, albums: [], playlists: [] });
+      if (sel.all) {
+        announce(t("На «{name}» уже синхронизируется вся библиотека", { name: target.name }));
+        return;
+      }
+      if (!sel.albums.includes(item.path)) {
+        sel.albums.push(item.path);
+        await api().save_device(target.id, sel);
+        target.device.selection = sel;
+        if (openDeviceId() === target.id) {
+          state.devices.selection = structuredClone(sel);
+          renderDevicePicks();
+          previewDevice();
+        }
+      }
+      announce(t("Добавлено на «{name}»: {title}", { name: target.name, title: item.title }));
+    }
+  });
 }
 
 const _origBindUi = bindUi;

@@ -164,6 +164,7 @@
         <div class="menubar-item">
           <button type="button" class="menubar-btn" aria-haspopup="menu" aria-expanded="false"><span>Песня</span></button>
           <div class="menubar-dropdown" role="menu" hidden>
+            <button type="button" role="menuitem" data-menu-action="song-tags"><span>Сведения (теги)…</span><kbd class="m-key">Ctrl+I</kbd></button>
             <button type="button" role="menuitem" data-menu-action="song-album"><span>Сведения об альбоме</span></button>
             <button type="button" role="menuitem" data-menu-action="song-lyrics"><span>Текст песни</span><kbd class="m-key">L</kbd></button>
             <div class="menu-divider" role="separator"></div>
@@ -254,16 +255,16 @@
           <button type="button" class="player-track lcd-track" id="player-open" title="Сейчас играет">
             <span class="player-cover cover" hidden><img alt="" hidden><svg class="icon sm" aria-hidden="true"><use href="#i-note"/></svg></span>
             <span class="player-names">
-              <span class="player-title" id="lcd-title">How to Disappear Completely</span>
-              <span class="player-artist" id="lcd-artist">Radiohead — Kid A</span>
+              <span class="player-title" id="lcd-title">Sonicache</span>
+              <span class="player-artist" id="lcd-artist"></span>
             </span>
           </button>
           <div class="player-seek lcd-prog">
-            <span class="player-time" id="player-time">2:14</span>
+            <span class="player-time" id="player-time">0:00</span>
             <div class="lcd-bar">
-              <input type="range" id="player-position" min="0" max="1000" value="380" step="1" aria-label="Позиция">
+              <input type="range" id="player-position" min="0" max="1000" value="0" step="1" aria-label="Позиция">
             </div>
-            <span class="player-time" id="player-length">-3:42</span>
+            <span class="player-time" id="player-length">0:00</span>
           </div>
           <button type="button" class="icon-btn lcd-side r" id="player-queue" title="Очередь (Q)" aria-label="Очередь" aria-pressed="false" aria-controls="queue-panel"><svg class="icon sm" aria-hidden="true"><use href="#it-queue"/></svg></button>
         </div>
@@ -1316,6 +1317,22 @@
                       </div>
                       <button type="button" id="notify" class="switch" role="switch" aria-checked="false" aria-labelledby="notify-label"></button>
                     </div>
+                    <div class="setting" id="notify-sound-setting">
+                      <div class="setting-label">
+                        <p><label for="notify-sound">Звук уведомления</label></p>
+                        <p class="setting-desc" id="notify-sound-path">Встроенный сигнал при завершении загрузок</p>
+                      </div>
+                      <div class="btn-group">
+                        <select id="notify-sound" class="select">
+                          <option value="builtin">Встроенный</option>
+                          <option value="system">Системный</option>
+                          <option value="custom">Свой файл…</option>
+                          <option value="off">Без звука</option>
+                        </select>
+                        <button type="button" id="notify-sound-pick" class="tool-btn" hidden>Выбрать…</button>
+                        <button type="button" id="notify-test" class="tool-btn">Проверить</button>
+                      </div>
+                    </div>
                   </div>
                 </section>
 
@@ -1488,7 +1505,7 @@
         <button type="button" class="sq" id="itunes-repeat-btn" title="Повтор" aria-label="Повтор"><svg><use href="#it-repeat"/></svg></button>
         <button type="button" class="sq on" id="itunes-art-btn" title="Обложка" aria-label="Обложка"><svg><use href="#it-art"/></svg></button>
       </div>
-      <div class="status" id="itunes-status">2 083 объекта, 6,1 дня, 15,3 ГБ</div>
+      <div class="status" id="itunes-status"></div>
       <div class="rbtns">
         <button type="button" class="pill" id="itunes-eq-pill"><svg><use href="#it-eq"/></svg><span>Эквалайзер</span></button>
         <button type="button" class="pill" id="itunes-lyrics-pill"><svg><use href="#it-lyr"/></svg><span>Текст</span></button>
@@ -1520,6 +1537,7 @@
       <button type="button" role="menuitem" data-action="queue">Добавить в очередь</button>
       <button type="button" role="menuitem" data-action="playlist">Добавить в плейлист…</button>
       <div class="menu-divider" data-group="more"></div>
+      <button type="button" role="menuitem" data-action="tags">Сведения (теги)…</button>
       <button type="button" role="menuitem" data-action="album">Открыть альбом</button>
       <button type="button" role="menuitem" data-action="open">Показать в проводнике</button>
       <button type="button" role="menuitem" data-action="remove" class="danger-item">Убрать из плейлиста</button>
@@ -1569,6 +1587,45 @@
         <button type="button" class="btn danger" id="confirm-ok"></button>
       </div>
     </dialog>
+    <section id="tag-editor" class="prefs-overlay" role="dialog" aria-modal="true" aria-label="Сведения о треке" hidden>
+      <form class="itunes-prefs-window tag-editor-window" id="tag-editor-form" role="document">
+        <div class="library-head settings-head itunes-prefs-titlebar">
+          <div class="library-what">
+            <h2 class="settings-title" id="tag-editor-heading">Сведения</h2>
+          </div>
+          <button type="button" class="prefs-close-dot" id="tag-editor-close" title="Закрыть (Esc)" aria-label="Закрыть"></button>
+        </div>
+        <div class="tag-editor-body">
+          <div class="tag-editor-top">
+            <div class="tag-cover-box">
+              <div class="tag-cover cover"><img id="tag-cover-img" alt="" hidden><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg></div>
+              <button type="button" class="tool-btn" id="tag-cover-pick">Сменить обложку…</button>
+            </div>
+            <div class="tag-grid">
+              <label class="tag-row"><span>Название</span><input id="tag-title" type="text" autocomplete="off"></label>
+              <label class="tag-row"><span>Исполнитель</span><input id="tag-artists" type="text" autocomplete="off"></label>
+              <label class="tag-row"><span>Альбом</span><input id="tag-album" type="text" autocomplete="off"></label>
+              <label class="tag-row"><span>Исполнитель альбома</span><input id="tag-album-artist" type="text" autocomplete="off"></label>
+              <div class="tag-row-split">
+                <label class="tag-row"><span>Жанр</span><input id="tag-genre" type="text" autocomplete="off"></label>
+                <label class="tag-row tag-small"><span>Год</span><input id="tag-year" type="text" autocomplete="off" maxlength="10"></label>
+              </div>
+              <div class="tag-row-split">
+                <label class="tag-row tag-small"><span>Трек №</span><input id="tag-number" type="text" autocomplete="off" maxlength="6"></label>
+                <label class="tag-row tag-small"><span>Диск №</span><input id="tag-disc" type="text" autocomplete="off" maxlength="4"></label>
+              </div>
+            </div>
+          </div>
+          <p class="tag-editor-path" id="tag-editor-path"></p>
+          <p class="tag-editor-error" id="tag-editor-error" hidden></p>
+        </div>
+        <div class="itunes-prefs-foot">
+          <span class="spacer"></span>
+          <button type="button" class="tool-btn" id="tag-editor-cancel">Отмена</button>
+          <button type="submit" class="btn primary aqua" id="tag-editor-save">Сохранить</button>
+        </div>
+      </form>
+    </section>
     <div id="toast" class="toast" role="status" hidden>
       <span class="toast-text"></span>
       <button type="button" class="tool-btn toast-action" hidden></button>

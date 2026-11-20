@@ -52,6 +52,8 @@ class TestNormalize:
             "lyrics": True,
             "tray": True,
             "notify": True,
+            "notify_sound": "builtin",
+            "notify_sound_path": "",
             "profiles": [],
             "library_folders": [],
             "library_view": "grid",

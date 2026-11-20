@@ -110,6 +110,28 @@ function renderSettings() {
   syncSwitch($("#lyrics"), settings.lyrics);
   syncSwitch($("#tray"), settings.tray);
   syncSwitch($("#notify"), settings.notify);
+  const soundMode = settings.notify_sound || "builtin";
+  const soundRow = $("#notify-sound-setting");
+  if (soundRow) soundRow.hidden = !settings.notify;
+  const soundSel = $("#notify-sound");
+  if (soundSel) soundSel.value = soundMode;
+  const soundPick = $("#notify-sound-pick");
+  if (soundPick) soundPick.hidden = soundMode !== "custom";
+  const soundDesc = $("#notify-sound-path");
+  if (soundDesc) {
+    if (soundMode === "custom" && settings.notify_sound_path) {
+      soundDesc.textContent = settings.notify_sound_path;
+      soundDesc.classList.add("setting-path");
+    } else {
+      soundDesc.classList.remove("setting-path");
+      soundDesc.textContent = t({
+        builtin: "Встроенный сигнал при завершении загрузок",
+        system: "Стандартный звук уведомлений системы",
+        custom: "Выберите WAV-файл на компьютере",
+        off: "Уведомление появляется без звука",
+      }[soundMode] || "Встроенный сигнал при завершении загрузок");
+    }
+  }
   syncSwitch($("#discord"), settings.discord);
   const hasItunes = Boolean(state.itunesFolder);
   $("#set-itunes").hidden = !hasItunes;

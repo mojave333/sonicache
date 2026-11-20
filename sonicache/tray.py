@@ -28,6 +28,7 @@ SUPPORTED = sys.platform == "win32"
 
 _WM_DESTROY = 0x0002
 _WM_CLOSE = 0x0010
+_WM_SETICON = 0x0080
 _WM_NULL = 0x0000
 _WM_CONTEXTMENU = 0x007B
 _WM_LBUTTONUP = 0x0202
@@ -136,7 +137,8 @@ class Tray:
         """A notice from the icon; Windows shows it as a notification of its own."""
         if not self.shown:
             return False
-        data = self._data(_NIF_INFO)
+        data = self._data(_NIF_ICON | _NIF_INFO)
+        data.hIcon = self._icon
         data.szInfoTitle = title[:63]
         data.szInfo = text[:255] or " "
         data.dwInfoFlags = _NIIF_USER | _NIIF_LARGE_ICON | (_NIIF_NOSOUND if silent else 0)
@@ -151,7 +153,7 @@ class Tray:
         data = _NotifyIconData()
         data.cbSize = ctypes.sizeof(_NotifyIconData)
         data.hWnd = self._hwnd
-        data.uID = 1
+        data.uID = 2
         data.uFlags = flags
         return data
 
@@ -188,6 +190,8 @@ class Tray:
             small = _user32.GetSystemMetrics(_SM_CXSMICON)
             self._icon = _user32.LoadImageW(None, str(self._icon_path), _IMAGE_ICON, small, small, _LR_LOADFROMFILE)
             self._picture = _user32.LoadImageW(None, str(self._icon_path), _IMAGE_ICON, 256, 256, _LR_LOADFROMFILE)
+            _user32.PostMessageW(hwnd, _WM_SETICON, 0, self._icon)
+            _user32.PostMessageW(hwnd, _WM_SETICON, 1, self._picture or self._icon)
             self._hwnd = hwnd
             if not self._add():
                 raise OSError(ctypes.get_last_error(), "Shell_NotifyIconW")

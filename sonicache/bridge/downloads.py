@@ -92,17 +92,42 @@ class Downloads:
         nobody is looking at the window: it is in the tray, minimized or behind others."""
         with self._lock:
             finished, self._finished = self._finished, []
-        if not finished or (self._focused and not self._hidden) or not prefs._load_settings()["notify"]:
+        settings = prefs._load_settings()
+        if not finished or (self._focused and not self._hidden) or not settings["notify"]:
             return
         title, text = _notice(finished)
-        sound = WEB_DIR / "notify.wav"
-        has_sound = sound.is_file()
+        self._send_notification(title, text, settings)
+
+    def _send_notification(self, title: str, text: str, settings: dict | None = None) -> bool:
+        settings = settings or prefs._load_settings()
+        mode = settings.get("notify_sound", "builtin")
+        sound: Path | None = None
+        if mode == "builtin":
+            sound = WEB_DIR / "notify.wav"
+        elif mode == "custom":
+            custom = settings.get("notify_sound_path", "")
+            sound = Path(custom) if custom and Path(custom).is_file() else WEB_DIR / "notify.wav"
+        has_sound = bool(sound and sound.is_file())
+        silent = mode == "off" or has_sound
+        shown = False
         if self._tray is not None and self._tray.shown:
-            if self._tray.notify(title, text, silent=has_sound) and has_sound:
-                tray.play_sound(sound)
+            shown = self._tray.notify(title, text, silent=silent)
         elif not tray.SUPPORTED:
-            if tray.notify_elsewhere(title, text) and has_sound:
-                tray.play_sound(sound)
+            shown = tray.notify_elsewhere(title, text)
+        if has_sound and (shown or mode in ("builtin", "custom")):
+            tray.play_sound(sound)
+        return shown or has_sound
+
+    def choose_notify_sound(self) -> str | None:
+        """Asks for a WAV file to play when downloads finish."""
+        result = self._window.create_file_dialog(
+            webview.FileDialog.OPEN, directory=str(Path.home()),
+            file_types=(t("Звуки WAV (*.wav)"), t("Все файлы (*.*)")))
+        return os.path.normpath(result[0]) if result else None
+
+    def test_notify(self) -> bool:
+        """Shows a test notification and plays the chosen sound."""
+        return self._send_notification("Sonicache", t("Проверка уведомлений"))
 
     def choose_folder(self, current: str) -> str | None:
         start = current if current and Path(current).is_dir() else str(Path.home())
