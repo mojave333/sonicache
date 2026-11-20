@@ -1562,19 +1562,21 @@
           <div class="welcome-row"><span class="welcome-name">Каталог</span><span class="welcome-text">Ищет исполнителей и альбомы, показывает новинки и чарт.</span></div>
           <div class="welcome-row"><span class="welcome-name">Загрузка</span><span class="welcome-text">Принимает ссылку или название, находит запись в открытом доступе и сохраняет с тегами, обложкой и текстом песни.</span></div>
         </div>
-        <div class="welcome-folder">
+        <div class="welcome-itunes" id="welcome-itunes" hidden>
+          <p class="welcome-label" id="welcome-itunes-label">Куда сохранять музыку</p>
+          <div id="welcome-itunes-mode" class="segmented welcome-seg" role="radiogroup" aria-labelledby="welcome-itunes-label">
+            <button type="button" role="radio" data-welcome-itunes="off">В свою папку</button>
+            <button type="button" role="radio" data-welcome-itunes="copy">В папку + iTunes</button>
+            <button type="button" role="radio" data-welcome-itunes="only">Только в iTunes</button>
+          </div>
+          <p class="welcome-desc" id="welcome-itunes-hint"></p>
+        </div>
+        <div class="welcome-folder" id="welcome-folder-box">
           <div class="welcome-where">
             <p class="welcome-label">Музыка будет здесь</p>
             <p id="welcome-path" class="welcome-path"></p>
           </div>
           <button type="button" class="tool-btn" id="welcome-folder"><span>Изменить…</span></button>
-        </div>
-        <div class="welcome-itunes" id="welcome-itunes" hidden>
-          <div class="welcome-where">
-            <p class="welcome-label" id="welcome-itunes-label">Отправлять копию в iTunes</p>
-            <p class="welcome-desc">Треки сохранятся в папку выше, а копия сразу появится в медиатеке iTunes</p>
-          </div>
-          <button type="button" id="welcome-itunes-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="welcome-itunes-label"></button>
         </div>
         <p class="confirm-text">Формат, названия файлов, прокси и остальное — в настройках.</p>
       </div>

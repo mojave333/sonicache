@@ -697,6 +697,16 @@ const TRANSLATIONS = {
   "Отправлять копию в iTunes": "Also copy tracks to iTunes",
   "Треки сохранятся в папку выше, а копия сразу появится в медиатеке iTunes":
     "Tracks stay in the folder above, and a copy appears in your iTunes library",
+  "Куда сохранять музыку": "Where to save music",
+  "В свою папку": "My folder",
+  "В папку + iTunes": "Folder + iTunes",
+  "Только в iTunes": "iTunes only",
+  "Треки лежат только в вашей папке. iTunes не затрагивается":
+    "Tracks stay only in your folder. iTunes is not touched",
+  "Треки остаются в вашей папке, а копия сразу появляется в медиатеке iTunes":
+    "Tracks stay in your folder, and a copy appears in your iTunes library",
+  "Треки сразу уходят в медиатеку iTunes без отдельной копии":
+    "Tracks go straight into your iTunes library with no separate copy",
   // Notification sound, Tag Editor & Drag-and-drop
   "Звук уведомления": "Notification sound",
   "Встроенный сигнал при завершении загрузок": "Built-in chime when downloads finish",

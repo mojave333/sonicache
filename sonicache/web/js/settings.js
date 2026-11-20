@@ -8,36 +8,47 @@
 function showWelcome() {
   const dialog = $("#welcome");
   const path = () => { $("#welcome-path").textContent = state.settings.folder; };
-  path();
   const itunesRow = $("#welcome-itunes");
-  const itunesSwitch = $("#welcome-itunes-switch");
-  if (itunesRow && itunesSwitch) {
-    itunesRow.hidden = !state.itunesFolder;
-    syncSwitch(itunesSwitch, itunesMode() === "copy");
-  }
-  const toggleItunes = async (event) => {
-    if (event.target.closest("button") && event.target.closest("button") !== itunesSwitch) return;
-    const next = itunesSwitch.getAttribute("aria-checked") !== "true";
-    await setItunesMode(next ? "copy" : "off");
-    syncSwitch(itunesSwitch, itunesMode() === "copy");
+  const itunesGroup = $("#welcome-itunes-mode");
+  const folderBox = $("#welcome-folder-box");
+  const itunesHint = $("#welcome-itunes-hint");
+  const WELCOME_ITUNES_HINTS = {
+    off: "Треки лежат только в вашей папке. iTunes не затрагивается",
+    copy: "Треки остаются в вашей папке, а копия сразу появляется в медиатеке iTunes",
+    only: "Треки сразу уходят в медиатеку iTunes без отдельной копии",
+  };
+  const syncWelcome = () => {
+    path();
+    const mode = itunesMode();
+    if (itunesRow) itunesRow.hidden = !state.itunesFolder;
+    if (itunesGroup) syncRadios(itunesGroup, "data-welcome-itunes", mode);
+    if (itunesHint) itunesHint.textContent = t(WELCOME_ITUNES_HINTS[mode] || WELCOME_ITUNES_HINTS.off);
+    if (folderBox) folderBox.hidden = Boolean(state.itunesFolder && mode === "only");
+  };
+  syncWelcome();
+  const onModeClick = async (event) => {
+    const btn = event.target.closest("[data-welcome-itunes]");
+    if (!btn) return;
+    await setItunesMode(btn.dataset.welcomeItunes);
+    syncWelcome();
   };
   const choose = async () => {
     const folder = await api().choose_folder(state.settings.folder);
     if (folder) {
       updateSettings({ folder });
-      path();
+      syncWelcome();
     }
   };
   const start = () => {
     $("#welcome-folder").removeEventListener("click", choose);
-    itunesRow?.removeEventListener("click", toggleItunes);
+    itunesGroup?.removeEventListener("click", onModeClick);
     document.documentElement.classList.remove("welcoming");
     if (dialog.open) dialog.close();
     api().save_settings(state.settings);
     $("#link")?.focus();
   };
   $("#welcome-folder").addEventListener("click", choose);
-  itunesRow?.addEventListener("click", toggleItunes);
+  itunesGroup?.addEventListener("click", onModeClick);
   $("#welcome-start").addEventListener("click", start, { once: true });
   dialog.addEventListener("cancel", start, { once: true }); // Escape starts too: nothing here must be decided
   document.documentElement.classList.add("welcoming");
