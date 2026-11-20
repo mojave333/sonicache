@@ -676,6 +676,24 @@ const TRANSLATIONS = {
     "Installed from the AUR. Update the sonicache-bin package, for example with yay -Syu sonicache-bin",
   "Исполнитель · альбом": "Artist · album",
   "Счётчик": "Plays",
+  // Settings (General, Download & iTunes)
+  "Основные": "General",
+  "Язык программы": "App language",
+  "Меняется сразу, перезапуск не нужен": "Takes effect right away, no restart needed",
+  "Формат, папка для музыки и имена файлов": "Format, music folder and file names",
+  "Что делать со скачанными треками, если на компьютере есть iTunes": "What to do with downloaded tracks when iTunes is installed",
+  "Не добавлять в iTunes": "Do not add to iTunes",
+  "Треки лежат только в папке для музыки": "Tracks stay only in your music folder",
+  "Сохранять у себя и копию в iTunes": "Keep in your folder and copy to iTunes",
+  "Треки остаются в папке для музыки, а копия сама появляется в медиатеке iTunes. Удобно, чтобы потом перенести их на iPhone или iPod":
+    "Tracks stay in your music folder, and a copy appears in the iTunes library. Handy for syncing to an iPhone or iPod",
+  "Сохранять только в iTunes": "Save only to iTunes",
+  "Треки сразу уходят в медиатеку iTunes, отдельной копии не остаётся. iTunes сам разложит их по своим папкам":
+    "Tracks go straight into the iTunes library with no separate copy. iTunes organizes them into its own folders",
+  "iTunes принимает только mp3 и m4a: если выбран opus, формат сменится на mp3":
+    "iTunes only accepts mp3 and m4a: if opus is selected, the format switches to mp3",
+  "iTunes не принимает opus": "iTunes does not accept opus",
+  "Формат сменён на mp3: iTunes не принимает opus": "Format switched to mp3: iTunes does not accept opus",
   "{count} {timesWord}": "{count} {timesWord}",
   "{count} {playlistWord}": "{count} {playlistWord}",
   "Здесь появятся треки, когда вы их послушаете": "Tracks show up here once you have listened to them",

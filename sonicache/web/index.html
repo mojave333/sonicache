@@ -988,17 +988,17 @@
           <div class="library-head settings-head itunes-prefs-titlebar">
             <div class="library-what">
               <h1 class="settings-title">Настройки</h1>
-              <span class="library-summary">Всё сохраняется сразу, отдельная кнопка не нужна</span>
             </div>
             <button type="button" class="prefs-close-dot" id="prefs-close-btn" title="Закрыть настройки" aria-label="Закрыть настройки"></button>
           </div>
           <nav class="settings-nav itunes-ptools" id="settings-nav" aria-label="Разделы настроек">
-            <a href="#set-look"><svg class="c-grey" aria-hidden="true"><use href="#it-globe"/></svg><span>Язык</span></a>
-            <a href="#set-save"><svg class="c-green" aria-hidden="true"><use href="#it-dl"/></svg><span>Куда сохранять</span></a>
+            <a href="#set-look"><svg class="c-grey" aria-hidden="true"><use href="#it-globe"/></svg><span>Основные</span></a>
+            <a href="#set-save"><svg class="c-green" aria-hidden="true"><use href="#it-dl"/></svg><span>Загрузка</span></a>
+            <a href="#set-itunes" id="nav-itunes" hidden><svg class="c-purple" aria-hidden="true"><use href="#it-note"/></svg><span>iTunes</span></a>
             <a href="#set-sound"><svg class="c-blue" aria-hidden="true"><use href="#it-note"/></svg><span>Звук и тексты</span></a>
             <a href="#set-library"><svg class="c-orange" aria-hidden="true"><use href="#it-folder"/></svg><span>Библиотека</span></a>
             <a href="#set-player"><svg class="c-blue" aria-hidden="true"><use href="#it-play"/></svg><span>Плеер</span></a>
-            <a href="#set-watch"><svg class="c-purple" aria-hidden="true"><use href="#it-ipod"/></svg><span>Слежение и фон</span></a>
+            <a href="#set-watch"><svg class="c-green" aria-hidden="true"><use href="#it-wifi"/></svg><span>Слежение и фон</span></a>
             <a href="#set-profiles"><svg class="c-red" aria-hidden="true"><use href="#it-tag"/></svg><span>Профили</span></a>
             <a href="#set-advanced"><svg class="c-blue" aria-hidden="true"><use href="#it-gear"/></svg><span>Продвинутые</span></a>
             <a href="#set-about"><svg class="c-orange" aria-hidden="true"><use href="#it-eq"/></svg><span>О программе</span></a>
@@ -1023,7 +1023,7 @@
                 <section class="settings-card" id="set-look" aria-labelledby="set-look-title">
                   <div class="card-head">
                     <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#it-globe"/></svg></span>
-                    <div><h2 id="set-look-title">Язык</h2></div>
+                    <div><h2 id="set-look-title">Основные</h2><p>Язык программы</p></div>
                   </div>
                   <div class="setting-group">
                     <div class="setting stacked" hidden>
@@ -1084,7 +1084,10 @@
                       </div>
                     </div>
                     <div class="setting">
-                      <span class="setting-label" id="language-label">Язык</span>
+                      <div class="setting-label">
+                        <p id="language-label">Язык</p>
+                        <p class="setting-desc">Меняется сразу, перезапуск не нужен</p>
+                      </div>
                       <div id="language" class="segmented" role="radiogroup" aria-labelledby="language-label">
                         <button type="button" role="radio" data-language="ru">Русский</button>
                         <button type="button" role="radio" data-language="en">English</button>
@@ -1096,22 +1099,28 @@
                 <section class="settings-card" id="set-save" aria-labelledby="set-save-title">
                   <div class="card-head">
                     <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg></span>
-                    <div><h2 id="set-save-title">Куда сохранять</h2><p>Папка для музыки и то, как в ней называются альбомы и треки</p></div>
+                    <div><h2 id="set-save-title">Загрузка</h2><p>Формат, папка для музыки и имена файлов</p></div>
                   </div>
                   <div class="setting-group">
+                    <div class="setting">
+                      <div class="setting-label">
+                        <p id="settings-format-label">Формат</p>
+                        <p class="setting-desc" id="settings-format-hint"></p>
+                      </div>
+                      <div id="settings-formats" class="segmented" role="radiogroup" aria-labelledby="settings-format-label">
+                        <button type="button" role="radio" data-format="mp3">mp3</button>
+                        <button type="button" role="radio" data-format="m4a">m4a</button>
+                        <button type="button" role="radio" data-format="opus">opus</button>
+                      </div>
+                    </div>
                     <div class="setting">
                       <div class="setting-label">
                         <p>Папка для музыки</p>
                         <p class="setting-desc setting-path" id="music-folder"></p>
                       </div>
-                      <div class="btn-group">
-                        <button type="button" id="music-folder-itunes" class="tool-btn" hidden title="Загружать напрямую в медиатеку iTunes">
-                          <span>В iTunes</span>
-                        </button>
-                        <button type="button" id="music-folder-change" class="tool-btn">
-                          <span>Изменить…</span>
-                        </button>
-                      </div>
+                      <button type="button" id="music-folder-change" class="tool-btn">
+                        <span>Изменить…</span>
+                      </button>
                     </div>
                     <div class="setting">
                       <div class="setting-label">
@@ -1139,13 +1148,39 @@
                       <span class="naming-label">Так будет выглядеть альбом:</span>
                       <code id="naming-preview"></code>
                     </div>
-                    <div class="setting toggle" id="itunes-sync-setting" hidden>
-                      <div class="setting-label">
-                        <p id="itunes-sync-label">Дублировать в iTunes</p>
-                        <p class="setting-desc">Сохранять треки в папку для музыки и отправлять копию в медиатеку iTunes</p>
-                      </div>
-                      <button type="button" id="itunes-sync" class="switch" role="switch" aria-checked="false" aria-labelledby="itunes-sync-label"></button>
+                  </div>
+                </section>
+
+                <section class="settings-card" id="set-itunes" aria-labelledby="set-itunes-title" hidden>
+                  <div class="card-head">
+                    <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#it-note"/></svg></span>
+                    <div><h2 id="set-itunes-title">iTunes</h2><p>Что делать со скачанными треками, если на компьютере есть iTunes</p></div>
+                  </div>
+                  <div class="setting-group">
+                    <div class="choice-list" id="itunes-mode" role="radiogroup" aria-labelledby="set-itunes-title">
+                      <button type="button" role="radio" class="choice" data-itunes-mode="off">
+                        <span class="choice-dot" aria-hidden="true"></span>
+                        <span class="choice-text">
+                          <span class="choice-name">Не добавлять в iTunes</span>
+                          <span class="choice-desc">Треки лежат только в папке для музыки</span>
+                        </span>
+                      </button>
+                      <button type="button" role="radio" class="choice" data-itunes-mode="copy">
+                        <span class="choice-dot" aria-hidden="true"></span>
+                        <span class="choice-text">
+                          <span class="choice-name">Сохранять у себя и копию в iTunes</span>
+                          <span class="choice-desc">Треки остаются в папке для музыки, а копия сама появляется в медиатеке iTunes. Удобно, чтобы потом перенести их на iPhone или iPod</span>
+                        </span>
+                      </button>
+                      <button type="button" role="radio" class="choice" data-itunes-mode="only">
+                        <span class="choice-dot" aria-hidden="true"></span>
+                        <span class="choice-text">
+                          <span class="choice-name">Сохранять только в iTunes</span>
+                          <span class="choice-desc">Треки сразу уходят в медиатеку iTunes, отдельной копии не остаётся. iTunes сам разложит их по своим папкам</span>
+                        </span>
+                      </button>
                     </div>
+                    <p class="setting-note" id="itunes-note">iTunes принимает только mp3 и m4a: если выбран opus, формат сменится на mp3</p>
                   </div>
                 </section>
 
@@ -1420,6 +1455,7 @@
             </div>
           </div>
           <div class="itunes-prefs-foot">
+            <span class="prefs-foot-note">Всё сохраняется сразу, отдельная кнопка не нужна</span>
             <span class="spacer"></span>
             <button type="button" class="btn primary aqua" id="prefs-close-done">Закрыть</button>
           </div>

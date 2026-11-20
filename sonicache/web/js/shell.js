@@ -20,22 +20,14 @@ function bindUi() {
   bindSwitch($("#tray"), (on) => updateSettings({ tray: on }));
   bindSwitch($("#notify"), (on) => updateSettings({ notify: on }));
   bindSwitch($("#discord"), (on) => updateSettings({ discord: on }));
-  bindSwitch($("#itunes-sync"), (on) => {
-    const patch = { itunes_sync: on };
-    if (on && state.settings.format === "opus") {
-      patch.format = "mp3";
-    }
-    if (on && state.itunesFolder && state.settings.folder !== state.itunesFolder) {
-      const mediaDir = state.itunesFolder.replace(/[\\/]+[^\\/]+$/, "");
-      const currentLib = state.settings.library_folders || [];
-      if (mediaDir && currentLib.includes(mediaDir)) {
-        patch.library_folders = currentLib.filter((dir) => dir !== mediaDir);
-      }
-    }
-    updateSettings(patch);
-  });
+  radioGroup($("#itunes-mode"), "data-itunes-mode", setItunesMode);
   bindSettingsNav();
-  radioGroup($("#formats"), "data-format", (format) => updateSettings({ format }));
+  const chooseFormat = (format) => {
+    if (format === "opus" && itunesMode() !== "off") return; // iTunes would not take it
+    updateSettings({ format });
+  };
+  radioGroup($("#formats"), "data-format", chooseFormat);
+  radioGroup($("#settings-formats"), "data-format", chooseFormat);
   darkMedia.addEventListener("change", applyTheme);
 
   const chooseMusicFolder = async () => {
@@ -44,26 +36,6 @@ function bindUi() {
   };
   $("#folder").addEventListener("click", chooseMusicFolder);
   $("#music-folder-change").addEventListener("click", chooseMusicFolder);
-  $("#music-folder-itunes")?.addEventListener("click", () => {
-    if (!state.itunesFolder) return;
-    const patch = { folder: state.itunesFolder };
-    if (state.settings.format === "opus") {
-      patch.format = "mp3";
-    }
-    const mediaDir = state.itunesFolder.replace(/[\\/]+[^\\/]+$/, "");
-    const currentLib = state.settings.library_folders || [];
-    const needed = [];
-    if (state.settings.folder && state.settings.folder !== state.itunesFolder && !currentLib.includes(state.settings.folder)) {
-      needed.push(state.settings.folder);
-    }
-    if (mediaDir && mediaDir !== state.itunesFolder && !currentLib.includes(mediaDir)) {
-      needed.push(mediaDir);
-    }
-    if (needed.length) {
-      patch.library_folders = [...currentLib, ...needed];
-    }
-    updateSettings(patch);
-  });
   $("#library-folder-add").addEventListener("click", async () => {
     const folder = await api().choose_folder("");
     const known = libraryFolders();
@@ -671,7 +643,8 @@ function bindSettingsNav() {
 
 function spySettings() {
   const scroller = $("#settings-scroll");
-  const cards = $$(".settings-card", scroller);
+  const cards = $$(".settings-card:not([hidden])", scroller);
+  if (!cards.length) return;
   const line = scroller.getBoundingClientRect().top + scroller.clientHeight / 3;
   let current = cards[0];
   for (const card of cards) if (card.getBoundingClientRect().top <= line) current = card;

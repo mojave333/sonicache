@@ -111,15 +111,21 @@ function renderSettings() {
   syncSwitch($("#tray"), settings.tray);
   syncSwitch($("#notify"), settings.notify);
   syncSwitch($("#discord"), settings.discord);
-  const itunesSyncSetting = $("#itunes-sync-setting");
-  if (itunesSyncSetting) {
-    itunesSyncSetting.hidden = !state.itunesFolder;
-  }
-  syncSwitch($("#itunes-sync"), Boolean(settings.itunes_sync));
+  const hasItunes = Boolean(state.itunesFolder);
+  $("#set-itunes").hidden = !hasItunes;
+  $("#nav-itunes").hidden = !hasItunes;
+  syncRadios($("#itunes-mode"), "data-itunes-mode", itunesMode());
   renderPlayerSettings();
   $("#tray-setting").hidden = !state.traySupported; // the notification area is Windows' own
   syncRadios($("#language"), "data-language", settings.language);
   syncRadios($("#formats"), "data-format", settings.format);
+  syncRadios($("#settings-formats"), "data-format", settings.format);
+  $("#settings-format-hint").textContent = t(FORMAT_HINTS[settings.format] || "");
+  // iTunes does not take opus: while tracks go there, it cannot be chosen
+  for (const opus of $$('[data-format="opus"]')) {
+    opus.disabled = itunesMode() !== "off";
+    opus.title = opus.disabled ? t("iTunes не принимает opus") : t(FORMAT_HINTS.opus);
+  }
   renderProfiles();
   syncRadios($("#mode-menu"), "data-dry-run", String(settings.dry_run));
   const folder = $("#folder");
@@ -128,12 +134,6 @@ function renderSettings() {
   folder.setAttribute("aria-label", t("Папка для музыки: {folder}", { folder: settings.folder }));
   $("#threads").textContent = settings.threads;
   $("#music-folder").textContent = settings.folder;
-  const itunesBtn = $("#music-folder-itunes");
-  if (itunesBtn) {
-    itunesBtn.hidden = !state.itunesFolder;
-    const isItunes = Boolean(state.itunesFolder && settings.folder === state.itunesFolder);
-    itunesBtn.classList.toggle("on", isItunes);
-  }
   renderLibraryFolders();
   $("#cookies").value = settings.cookies_browser;
   $("#rate").value = String(settings.rate_limit);
@@ -154,6 +154,54 @@ function updateSettings(patch) {
   renderSettings();
   api().save_settings(state.settings);
   if (lyricsChanged && state.library.items.length) refreshGaps(); // missing lyrics count only while they are on
+}
+
+/* iTunes: three plain ways in place of a button and a switch that overlapped */
+
+// The folder used before "only in iTunes", so turning it off goes back there
+const FOLDER_BEFORE_ITUNES = "sonicache.folderBeforeItunes";
+
+function itunesMode(settings = state.settings) {
+  if (!state.itunesFolder) return "off";
+  if (settings.folder === state.itunesFolder) return "only";
+  return settings.itunes_sync ? "copy" : "off";
+}
+
+async function setItunesMode(mode) {
+  const settings = state.settings;
+  if (!state.itunesFolder || mode === itunesMode()) return;
+  // iTunes keeps what it was given in its media folder, next to the auto-add one
+  const mediaDir = state.itunesFolder.replace(/[\\/]+[^\\/]+$/, "");
+  let folders = [...(settings.library_folders || [])];
+  const patch = {};
+  if (mode === "only") {
+    localStorage.setItem(FOLDER_BEFORE_ITUNES, settings.folder);
+    // What was downloaded before stays in the library
+    if (settings.folder && !folders.includes(settings.folder)) folders.push(settings.folder);
+    if (mediaDir && !folders.includes(mediaDir)) folders.push(mediaDir);
+    patch.folder = state.itunesFolder;
+    patch.itunes_sync = false;
+  } else {
+    if (settings.folder === state.itunesFolder) {
+      let back = localStorage.getItem(FOLDER_BEFORE_ITUNES) || "";
+      if (!back || back === state.itunesFolder) back = await api().choose_folder("");
+      if (!back) {
+        renderSettings(); // the choice was cancelled: the radio goes back to where it was
+        return;
+      }
+      patch.folder = back;
+      folders = folders.filter((dir) => dir !== back);
+    }
+    patch.itunes_sync = mode === "copy";
+    // The copies land in iTunes' folder; listing it too would show every track twice
+    if (mode === "copy" && mediaDir) folders = folders.filter((dir) => dir !== mediaDir);
+  }
+  if (mode !== "off" && settings.format === "opus") {
+    patch.format = "mp3";
+    announce(t("Формат сменён на mp3: iTunes не принимает opus"));
+  }
+  if (JSON.stringify(folders) !== JSON.stringify(settings.library_folders || [])) patch.library_folders = folders;
+  updateSettings(patch);
 }
 
 // Switching the language repaints the markup and redraws everything the
