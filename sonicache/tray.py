@@ -141,8 +141,7 @@ class Tray:
         data.hIcon = self._icon
         data.szInfoTitle = title[:63]
         data.szInfo = text[:255] or " "
-        data.dwInfoFlags = _NIIF_USER | _NIIF_LARGE_ICON | (_NIIF_NOSOUND if silent else 0)
-        data.hBalloonIcon = self._picture or self._icon
+        data.dwInfoFlags = _NIIF_NOSOUND if silent else 0
         return bool(_shell32.Shell_NotifyIconW(_NIM_MODIFY, ctypes.byref(data)))
 
     def close(self) -> None:
@@ -187,7 +186,7 @@ class Tray:
             # stretching a smaller one out of focus, and once the window has made the process
             # DPI-aware, which happens after this, it refuses one smaller than SM_CXICON
             # (ERROR_INCORRECT_SIZE) and no notice is shown at all
-            small = _user32.GetSystemMetrics(_SM_CXSMICON)
+            small = max(_user32.GetSystemMetrics(_SM_CXSMICON), 48)
             self._icon = _user32.LoadImageW(None, str(self._icon_path), _IMAGE_ICON, small, small, _LR_LOADFROMFILE)
             self._picture = _user32.LoadImageW(None, str(self._icon_path), _IMAGE_ICON, 256, 256, _LR_LOADFROMFILE)
             _user32.PostMessageW(hwnd, _WM_SETICON, 0, self._icon)
