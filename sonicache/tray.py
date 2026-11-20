@@ -141,7 +141,8 @@ class Tray:
         data.hIcon = self._icon
         data.szInfoTitle = title[:63]
         data.szInfo = text[:255] or " "
-        data.dwInfoFlags = _NIIF_NOSOUND if silent else 0
+        data.dwInfoFlags = _NIIF_USER | _NIIF_LARGE_ICON | (_NIIF_NOSOUND if silent else 0)
+        data.hBalloonIcon = self._picture or self._icon
         return bool(_shell32.Shell_NotifyIconW(_NIM_MODIFY, ctypes.byref(data)))
 
     def close(self) -> None:
