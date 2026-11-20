@@ -354,6 +354,12 @@ async function init() {
   window.addEventListener("blur", () => api().focus(false));
   if (data.first_run) showWelcome();
   else offerClipboard(); // a link copied before the program was started
+  // Flush layout and reveal the window only once the UI is actually painted
+  void document.body.offsetHeight;
+  setTimeout(async () => {
+    await api().ready?.();
+    if (data.frameless) refreshMaximized();
+  }, 40);
 }
 
 // The theme, the face the names are set in and the pictures of the empty screens

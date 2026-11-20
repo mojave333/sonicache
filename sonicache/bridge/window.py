@@ -103,6 +103,15 @@ class Window:
             self._tray.notify(t("Sonicache работает в фоне"),
                               t("Загрузки и слежение продолжаются. Открыть окно или выйти — через значок у часов"))
 
+    def ready(self) -> None:
+        """Reveals the window once the page has finished its initial render, avoiding blank flashes."""
+        with self._lock:
+            if getattr(self, "_revealed", False) or self._window is None:
+                return
+            self._revealed = True
+        self._keep_frame_style()
+        self._window.show()
+
     def show_window(self) -> None:
         if self._window is None:
             return

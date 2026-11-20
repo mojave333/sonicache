@@ -31,12 +31,12 @@ from .i18n import LANGUAGES, set_language, t
 from .libraryscan import _favourites, _seen
 from .mediaserver import _CoverServer
 from .prefs import _adopt_former_settings, _normalize
-from .system import _system_dark, find_itunes_folder
+from .system import find_itunes_folder
 
 WEBVIEW2_SETUP_URL = "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
 
-# The page's background in each theme (--bg in web/style.css): the window takes it before the page is drawn
-PAGE_LIGHT, PAGE_DARK = "#F6F0DE", "#23212C"
+# The page's background (iTunes Aluminium light): keeps the window neutral before the page paints
+PAGE_LIGHT, PAGE_DARK = "#ECECEC", "#ECECEC"
 
 
 class Api(Window, Downloads, Catalogue, Library, Player, Devices):
@@ -76,6 +76,7 @@ class Api(Window, Downloads, Catalogue, Library, Player, Devices):
         self._scrobbler = scrobble.Scrobbler()  # listens sent to Last.fm and ListenBrainz
         self._announced = ""  # the track "now playing" was last sent for
         self._hidden = False  # in the tray, the window closed
+        self._revealed = False  # shown once the first UI frame is ready (avoids startup flashes)
         self._focused = True  # the window is the one being used; said by the page
         self._quitting = False  # the window closes for good, not into the tray
         self._told_hidden = False  # the first time in the tray is explained once
@@ -196,8 +197,6 @@ def main() -> None:
         if arguments:
             os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = arguments
     api = Api()
-    theme = prefs._load_settings()["theme"]
-    dark = theme == "dark" or (theme == "system" and _system_dark())
     api._window = webview.create_window(
         TITLE,
         url=str(WEB_DIR / "index.html"),
@@ -208,10 +207,12 @@ def main() -> None:
         frameless=FRAMELESS,
         easy_drag=False,  # the program moves the window itself (winframe), without the lag of a call per step
         maximized=not FRAMELESS,  # a window without a frame is maximized once it is up (_keep_frame_style)
-        background_color=PAGE_DARK if dark else PAGE_LIGHT,  # matches --bg, so no flash before CSS loads
+        background_color=PAGE_LIGHT,
+        hidden=True,  # revealed in Api.ready() once the page has rendered, so no dark/blank startup flash
         text_select=True,
     )
     api._window.events.closing += api._on_closing
-    api._window.events.shown += api._keep_frame_style
+    # Safety fallback in case the page script fails to call ready()
+    api._window.events.loaded += lambda: threading.Timer(2.5, api.ready).start()
     api._sync_tray(prefs._load_settings())
     webview.start(http_server=True)
