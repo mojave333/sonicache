@@ -914,7 +914,7 @@ class TestBackground:
         def __init__(self):
             self.said = []
 
-        def notify(self, title, text):
+        def notify(self, title, text, *, silent=False):
             self.said.append((title, text))
             return True
 
@@ -926,6 +926,7 @@ class TestBackground:
         api._tray = self.FakeTray()
         api._watched = list(watched)
         monkeypatch.setattr(gui.tray, "SUPPORTED", True)
+        monkeypatch.setattr(gui.tray, "play_sound", lambda path: True)
         monkeypatch.setattr(prefs, "_load_settings", lambda: prefs._normalize({"tray": tray_on}))
         return api
 

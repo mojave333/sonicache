@@ -25,7 +25,7 @@ from ..i18n import t
 from ..libraryscan import _remember_downloaded
 from ..prefs import _normalize
 from ..system import _clipboard_text, _reveal
-from .window import TITLE
+from .window import TITLE, WEB_DIR
 
 # Track states that mean "not finished": a job that ends while a track is in
 # one of them was interrupted, and the saved card should say so.
@@ -95,10 +95,14 @@ class Downloads:
         if not finished or (self._focused and not self._hidden) or not prefs._load_settings()["notify"]:
             return
         title, text = _notice(finished)
+        sound = WEB_DIR / "notify.wav"
+        has_sound = sound.is_file()
         if self._tray is not None and self._tray.shown:
-            self._tray.notify(title, text)
+            if self._tray.notify(title, text, silent=has_sound) and has_sound:
+                tray.play_sound(sound)
         elif not tray.SUPPORTED:
-            tray.notify_elsewhere(title, text)
+            if tray.notify_elsewhere(title, text) and has_sound:
+                tray.play_sound(sound)
 
     def choose_folder(self, current: str) -> str | None:
         start = current if current and Path(current).is_dir() else str(Path.home())

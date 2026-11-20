@@ -52,3 +52,26 @@ def test_the_notices_picture_is_the_icons_largest():
         assert width(icon._picture) == 256
     finally:
         icon.close()
+
+
+def test_notify_sound_asset_exists_and_play_sound_handles_missing(tmp_path):
+    sound = Path(tray.__file__).with_name("web") / "notify.wav"
+    assert sound.is_file() and sound.read_bytes()[:4] == b"RIFF"
+    assert tray.play_sound(tmp_path / "missing.wav") is False
+
+
+def test_notify_silent_flag_sets_niif_nosound(monkeypatch):
+    seen = []
+
+    def fake_shell_notify(message, data_ptr):
+        seen.append(data_ptr._obj.dwInfoFlags)
+        return True
+
+    icon = tray.Tray(ICON, "Sonicache", lambda: {}, on_open=lambda: None, on_check=lambda: None,
+                     on_quit=lambda: None)
+    icon._hwnd = 1
+    monkeypatch.setattr(tray._shell32, "Shell_NotifyIconW", fake_shell_notify)
+    assert icon.notify("Title", "Body", silent=True) is True
+    assert icon.notify("Title", "Body", silent=False) is True
+    assert seen[0] & tray._NIIF_NOSOUND
+    assert not (seen[1] & tray._NIIF_NOSOUND)

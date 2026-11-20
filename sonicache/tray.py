@@ -36,7 +36,7 @@ _CALLBACK = _WM_APP + 1  # what the icon's clicks arrive as
 _NIN_BALLOONUSERCLICK = 0x0405
 _NIM_ADD, _NIM_MODIFY, _NIM_DELETE, _NIM_SETVERSION = 0, 1, 2, 4
 _NIF_MESSAGE, _NIF_ICON, _NIF_TIP, _NIF_INFO, _NIF_SHOWTIP = 0x1, 0x2, 0x4, 0x10, 0x80
-_NIIF_USER, _NIIF_LARGE_ICON = 0x4, 0x20
+_NIIF_USER, _NIIF_NOSOUND, _NIIF_LARGE_ICON = 0x4, 0x10, 0x20
 _NOTIFYICON_VERSION_4 = 4
 _IMAGE_ICON, _LR_LOADFROMFILE = 1, 0x10
 _SM_CXSMICON = 49
@@ -132,14 +132,14 @@ class Tray:
         self._ready.wait(5)
         return self.shown
 
-    def notify(self, title: str, text: str) -> bool:
+    def notify(self, title: str, text: str, *, silent: bool = False) -> bool:
         """A notice from the icon; Windows shows it as a notification of its own."""
         if not self.shown:
             return False
         data = self._data(_NIF_INFO)
         data.szInfoTitle = title[:63]
         data.szInfo = text[:255] or " "
-        data.dwInfoFlags = _NIIF_USER | _NIIF_LARGE_ICON
+        data.dwInfoFlags = _NIIF_USER | _NIIF_LARGE_ICON | (_NIIF_NOSOUND if silent else 0)
         data.hBalloonIcon = self._picture or self._icon
         return bool(_shell32.Shell_NotifyIconW(_NIM_MODIFY, ctypes.byref(data)))
 
@@ -265,6 +265,35 @@ def notify_elsewhere(title: str, text: str) -> bool:
     except OSError:
         return False
     return True
+
+
+def play_sound(path: Path) -> bool:
+    """Plays a short WAV chime without blocking the caller."""
+    if not path or not path.is_file():
+        return False
+    if sys.platform == "win32":
+        import winsound
+        try:
+            winsound.PlaySound(
+                str(path),
+                winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT,
+            )
+            return True
+        except RuntimeError:
+            return False
+    if sys.platform == "darwin":
+        command = ["afplay", str(path)]
+    elif shutil.which("paplay"):
+        command = ["paplay", str(path)]
+    elif shutil.which("aplay"):
+        command = ["aplay", "-q", str(path)]
+    else:
+        return False
+    try:
+        subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return True
+    except OSError:
+        return False
 
 
 def _applescript(text: str) -> str:
