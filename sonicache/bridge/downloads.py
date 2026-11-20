@@ -16,7 +16,7 @@ from pathlib import Path
 
 import webview
 
-from .. import logs, prefs, thumbbar, tray, watch
+from .. import logs, prefs, thumbbar, toast, tray, watch
 from ..engine import batch, catalog, folders
 from ..engine.downloader import Downloader, Options, read_marker
 from ..engine.models import SourceError
@@ -110,7 +110,20 @@ class Downloads:
         has_sound = bool(sound and sound.is_file())
         silent = mode == "off" or has_sound
         shown = False
-        if self._tray is not None and self._tray.shown:
+        # Custom crisp Growl-style toast on Windows (no OS header, no blurry 16px icon)
+        use_custom_toast = toast.SUPPORTED and (self._tray is None or isinstance(self._tray, tray.Tray))
+        if use_custom_toast:
+            shown = toast.show_toast(
+                title, text, WEB_DIR / "art" / "logo.png",
+                on_click=getattr(self, "show_window", None),
+            )
+            if mode == "system":
+                try:
+                    import winsound
+                    winsound.MessageBeep(winsound.MB_ICONASTERISK)
+                except RuntimeError:
+                    pass
+        elif self._tray is not None and self._tray.shown:
             shown = self._tray.notify(title, text, silent=silent)
         elif not tray.SUPPORTED:
             shown = tray.notify_elsewhere(title, text)
