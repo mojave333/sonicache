@@ -18,9 +18,6 @@ from .libraryscan import _tags
 # what each device gets, by its id (engine/devices.py)
 DEVICES_FILE = "devices.json"
 
-DEFAULT_SELECTION = {"all": False, "playlists": [], "albums": [], "artists": [], "transcode": False,
-                     "bitrate": devices.DEFAULT_BITRATE}
-
 # The names the window gives the playlists made of the plays, for their .m3u8 on a device
 SMART_NAMES = {"recent": "Недавно слушали", "top": "Часто слушаю"}
 

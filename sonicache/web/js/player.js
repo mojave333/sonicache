@@ -247,7 +247,7 @@ function rememberSession(queueChanged = false) {
 function saveSession() {
   session.saved = Date.now();
   if (!player.info || !player.queue.length) {
-    Promise.resolve().then(() => api().save_player(null)).catch(() => {});
+    safeCall(() => api().save_player(null));
     return;
   }
   const data = { index: player.index, path: player.queue[player.index], position: player.audio.currentTime || 0 };
@@ -255,7 +255,7 @@ function saveSession() {
     session.queueChanged = false;
     Object.assign(data, { queue: player.queue.map(trackMeta), unshuffled: player.unshuffled, source: player.source });
   }
-  Promise.resolve().then(() => api().save_player(data)).catch(() => {});
+  safeCall(() => api().save_player(data));
 }
 
 async function restorePlayer() {
@@ -573,7 +573,7 @@ function applyVolume(fadeIn = 0) {
 function stopPlayer() {
   cancelHandover();
   clearTimeout(session.timer);
-  Promise.resolve().then(() => api().save_player(null)).catch(() => {}); // closed on purpose: nothing to come back to
+  safeCall(() => api().save_player(null)); // closed on purpose: nothing to come back to
   player.token += 1;
   player.audio.pause();
   player.audio.removeAttribute("src");
@@ -679,7 +679,7 @@ function syncTaskbar() {
   const key = JSON.stringify(buttons);
   if (key === player.taskbar) return;
   player.taskbar = key;
-  Promise.resolve().then(() => api().player_buttons(buttons)).catch(() => {});
+  safeCall(() => api().player_buttons(buttons));
 }
 
 // The Discord profile shows the track while it plays, with a bar Discord moves
@@ -694,7 +694,7 @@ function syncPresence(moved = false) {
   const key = track ? `${info.path}|${Math.round(length)}` : "";
   if (key === player.presence && !(moved && track)) return;
   player.presence = key;
-  Promise.resolve().then(() => api().now_playing(track)).catch(() => {});
+  safeCall(() => api().now_playing(track));
 }
 
 // A button of Windows' media controls or a media key, passed on by the program
@@ -903,8 +903,16 @@ function bindEqualizer() {
   $("#player-eq").addEventListener("click", () => toggleEqualizer());
   $("#eq-open").addEventListener("click", () => toggleEqualizer(true));
   // Anywhere else closes it, as a menu is closed
-  document.addEventListener("pointerdown", (event) => {
-    if (!event.target.closest("#eq-panel, #player-eq, #eq-open, #itunes-eq-pill")) toggleEqualizer(false);
+  registerDismissible({
+    inside: "#eq-panel, #player-eq, #eq-open, #itunes-eq-pill",
+    isOpen: () => !$("#eq-panel").hidden,
+    close: () => toggleEqualizer(false),
+    escape: true,
+  });
+  registerDismissible({
+    isOpen: () => !$("#queue-panel").hidden,
+    close: () => toggleQueue(false),
+    escape: true,
   });
 }
 
@@ -1058,7 +1066,7 @@ function countListen() {
   listen.counted = true;
   const track = { path: info.path, title: info.title, artists: info.artists || "", album: info.album || "",
                   album_artist: info.album_artist || "", duration: Math.round(length) };
-  Promise.resolve().then(() => api().listened(track)).catch(() => {});
+  safeCall(() => api().listened(track));
   state.plays.set(info.path, (state.plays.get(info.path) || 0) + 1);
   state.playlists.stale = true; // "Recently played" and "Most played" have changed
 }
@@ -1286,14 +1294,15 @@ function bindTrackMenu() {
   for (const menu of [$("#track-menu"), $("#playlist-menu"), $("#library-menu")]) {
     menu.addEventListener("keydown", onMenuKey);
   }
-  document.addEventListener("pointerdown", (event) => {
-    if (!event.target.closest("#track-menu")) closeMenu($("#track-menu"));
-    if (!event.target.closest("#playlist-menu")) closeMenu($("#playlist-menu"));
-  });
-  window.addEventListener("blur", () => {
-    closeMenu($("#track-menu"));
-    closeMenu($("#playlist-menu"));
-  });
+  for (const id of ["#track-menu", "#playlist-menu"]) {
+    registerDismissible({
+      inside: id,
+      isOpen: () => !$(id).hidden,
+      close: () => closeMenu($(id)),
+      blur: true,
+      escape: true,
+    });
+  }
 }
 
 // Up and down through a menu's buttons, Escape out of it
@@ -1302,8 +1311,6 @@ function onMenuKey(event) {
   if (event.key === "Escape") {
     event.preventDefault();
     if (menu.id === "library-menu") closeLibraryMenu();
-    else if (menu.id === "library-sort-menu") setSortMenuOpen(false);
-    else if (menu.id === "library-more-menu") setMoreMenuOpen(false);
     else closeMenu(menu);
     return;
   }
@@ -1388,6 +1395,10 @@ function bindTagEditor() {
   $("#tag-editor-cancel")?.addEventListener("click", closeTagEditor);
   modal.addEventListener("click", (event) => {
     if (event.target === modal) closeTagEditor();
+  });
+  modal.addEventListener("close", () => {
+    tagEditorState.path = "";
+    tagEditorState.coverPath = "";
   });
   $("#tag-cover-pick")?.addEventListener("click", async () => {
     const picked = await api().choose_tag_cover();
@@ -1475,13 +1486,13 @@ async function openTagEditor(path) {
     img.hidden = true;
     img.removeAttribute("src");
   }
-  modal.hidden = false;
+  if (!modal.open) modal.showModal();
   $("#tag-title").focus();
 }
 
 function closeTagEditor() {
   const modal = $("#tag-editor");
-  if (modal) modal.hidden = true;
+  if (modal?.open) modal.close();
   tagEditorState.path = "";
   tagEditorState.coverPath = "";
 }

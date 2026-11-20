@@ -48,6 +48,16 @@ def _tray_words() -> dict[str, str]:
 
 
 class Window:
+    def _pick_path(self, kind, directory: str = "", **kwargs) -> str | None:
+        """Opens a native file/folder dialog and returns the normalized chosen path, or None."""
+        if self._window is None:
+            return None
+        result = self._window.create_file_dialog(kind, directory=directory or str(Path.home()), **kwargs)
+        if not result:
+            return None
+        chosen = result if isinstance(result, str) else result[0]
+        return os.path.normpath(chosen) if chosen else None
+
     def focus(self, focused: bool) -> None:
         """The page says whether the window is the one being used."""
         self._focused = bool(focused)
@@ -370,12 +380,12 @@ class Window:
     def window_drag(self) -> None:
         """The top bar was pressed: the window follows the cursor until the button is let go."""
         if FRAMELESS and self._handle() and not self._in_fullscreen():
-            winframe.in_background(winframe.drag, self._handle())
+            threading.Thread(target=winframe.drag, args=(self._handle(),), daemon=True).start()
 
     def window_resize(self, edge: str) -> None:
         """An edge or a corner was pressed: the window is sized by it until the button is let go."""
         if FRAMELESS and self._handle() and not self._in_fullscreen():
-            winframe.in_background(winframe.resize, self._handle(), edge, MIN_SIZE)
+            threading.Thread(target=winframe.resize, args=(self._handle(), edge, MIN_SIZE), daemon=True).start()
 
     def _keep_frame_style(self) -> None:
         """Once the window is up: it animates, and the taskbar's button and the system menu work on it, as on any window."""

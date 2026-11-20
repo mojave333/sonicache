@@ -29,7 +29,7 @@ def main() -> None:
         # a window build has no console, so show the problem in a dialog
         from tkinter import messagebox
         messagebox.showerror("Sonicache",
-                             f"Не установлены зависимости ({e}).\n\nЗапустите install.bat")
+                             f"Не установлены зависимости ({e}).\n\nУстановите их: pip install -r requirements.txt")
         sys.exit(1)
     gui_main()
 

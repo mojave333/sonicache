@@ -272,33 +272,5 @@ def _clipboard_text() -> str:
         if root is not None:
             root.destroy()
 
-def _system_dark() -> bool:
-    """Whether the desktop is in its dark theme; light when nothing says so."""
-    if sys.platform == "darwin":
-        # The key exists only while the dark theme is on
-        return "dark" in _ask(["defaults", "read", "-g", "AppleInterfaceStyle"]).lower()
-    if sys.platform != "win32":
-        scheme = (_ask(["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"])
-                  or _ask(["gsettings", "get", "org.gnome.desktop.interface", "gtk-theme"]))
-        return "dark" in scheme.lower()
-    import winreg
-
-    try:
-        key_path = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key_path) as key:
-            return winreg.QueryValueEx(key, "AppsUseLightTheme")[0] == 0
-    except OSError:
-        return False
-
-def _ask(command: list[str]) -> str:
-    """Runs a small command and returns its output, or "" when it is not there."""
-    if not shutil.which(command[0]):
-        return ""
-    try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=5)
-    except (OSError, subprocess.SubprocessError):
-        return ""
-    return result.stdout.strip()
-
-from .engine.downloader import _is_itunes_folder as is_itunes_folder, find_itunes_folder
+from .engine.downloader import find_itunes_folder
 

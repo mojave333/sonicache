@@ -9,8 +9,8 @@
 # gets dist/Sonicache, macOS gets dist/Sonicache.app with both programs in
 # Contents/MacOS.
 #
-# ffmpeg and deno are picked up from vendor/ when they are there (fetch-vendor.ps1
-# on Windows, fetch-vendor.sh elsewhere) and land in bin/, where
+# ffmpeg and deno are picked up from vendor/ when they are there (scripts/fetch_vendor.py)
+# and land in bin/, where
 # downloader.find_tool() looks first. The build works without them; the program
 # then falls back to whatever is on PATH.
 import re

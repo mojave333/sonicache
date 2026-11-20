@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from sonicache import devicestate, gui, history, libraryscan, playlists, prefs, system
+from sonicache import devicestate, gui, libraryscan, playlists, prefs, system
 from sonicache.bridge import devices as devices_api
 from sonicache.bridge import downloads as downloads_api
 from sonicache.bridge import library as library_api
@@ -370,16 +370,16 @@ class TestHistory:
         return tmp_path
 
     def test_nothing_remembered_yet_reads_as_empty(self, data_dir):
-        assert history._load_history() == []
+        assert downloads_api._load_history() == []
 
     def test_a_broken_file_is_not_fatal(self, data_dir):
         (data_dir / "history.json").write_text("{ not json", encoding="utf-8")
-        assert history._load_history() == []
+        assert downloads_api._load_history() == []
 
     def test_an_entry_is_saved_and_read_back(self, data_dir):
         api = gui.Api()
         api._remember({"job": 1, "link": "https://x.test/a", "state": "queued"})
-        assert history._load_history() == [{"job": 1, "link": "https://x.test/a", "state": "queued"}]
+        assert downloads_api._load_history() == [{"job": 1, "link": "https://x.test/a", "state": "queued"}]
 
     def test_download_does_not_deadlock_on_its_own_lock(self, data_dir, tmp_path, monkeypatch):
         """download() remembers the queued job while still holding self._lock;
@@ -405,15 +405,15 @@ class TestHistory:
         api = gui.Api()
         api._remember({"job": 1, "link": "https://x.test/a", "state": "queued"})
         api._remember({"job": 1, "state": "done", "ok": 12})
-        assert history._load_history() == [
+        assert downloads_api._load_history() == [
             {"job": 1, "link": "https://x.test/a", "state": "done", "ok": 12}]
 
     def test_only_the_last_hundred_are_kept(self, data_dir):
         api = gui.Api()
-        for number in range(history.HISTORY_LIMIT + 20):
+        for number in range(downloads_api.HISTORY_LIMIT + 20):
             api._remember({"job": number, "state": "done"})
-        kept = history._load_history()
-        assert len(kept) == history.HISTORY_LIMIT
+        kept = downloads_api._load_history()
+        assert len(kept) == downloads_api.HISTORY_LIMIT
         assert kept[0]["job"] == 20
 
     def test_job_numbering_carries_on_after_a_restart(self, data_dir):
@@ -433,7 +433,7 @@ class TestHistory:
         api._remember({"job": 1, "state": "done"})
         api._remember({"job": 2, "state": "running"})
         api.forget_history()
-        assert [entry["job"] for entry in history._load_history()] == [2]
+        assert [entry["job"] for entry in downloads_api._load_history()] == [2]
 
     def test_an_unwritable_folder_costs_the_history_not_the_download(self, monkeypatch, tmp_path):
         monkeypatch.setattr(gui.logs, "data_dir", lambda: tmp_path / "nope")
@@ -1030,7 +1030,7 @@ class TestDeviceSync:
 
     def chosen(self, music, **selection):
         items = gui.Api.library(None, str(music))
-        return devicestate._sync_sources({**devicestate.DEFAULT_SELECTION, **selection}, [str(music)], items)
+        return devicestate._sync_sources(devicestate._selection(selection), [str(music)], items)
 
     def test_an_album_chosen_twice_is_synced_once(self, music):
         album = str(music / "R - First (2000)")
@@ -1065,7 +1065,7 @@ class TestDeviceSync:
     def test_save_device_keeps_only_known_keys(self):
         gui.Api.save_device(None, "vol:1", {"all": True, "bitrate": 999, "junk": 1, "artists": ["Radiohead"]})
         kept = gui.logs.read_json(gui.logs.data_dir() / devicestate.DEVICES_FILE)["devices"]["vol:1"]["selection"]
-        assert kept == {**devicestate.DEFAULT_SELECTION, "all": True, "artists": ["radiohead"]}
+        assert kept == devicestate._selection({"all": True, "artists": ["radiohead"]})
 
     def test_sync_device_plans_and_runs(self, music, tmp_path, monkeypatch):
         phone = tmp_path / "Phone"

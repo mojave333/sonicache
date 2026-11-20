@@ -1,0 +1,115 @@
+name: Build Unix
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ""
+      tag:
+        type: string
+        default: dev
+      run_tests:
+        type: boolean
+        default: false
+      release_upload:
+        type: boolean
+        default: false
+
+jobs:
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Apple Silicon, and the last Intel Macs GitHub still offers
+        runner: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Tests
+        if: inputs.run_tests && matrix.runner == 'macos-latest'
+        run: python -m pytest -q
+
+      - name: Fetch ffmpeg and Deno
+        run: python scripts/fetch_vendor.py
+
+      - name: Build
+        shell: bash  # with pipefail, unlike the default: a failed build must not hide behind tee
+        run: |
+          scripts/build-unix.sh "${{ inputs.tag }}" | tee build.log
+          echo "package=$(tail -n 1 build.log)" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.release_upload }}
+        with:
+          name: ${{ env.package }}
+          path: ${{ env.package }}
+          retention-days: 7
+
+      - name: Attach to the release
+        if: inputs.release_upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ inputs.tag }}" "$package" --clobber
+
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      # Qt WebEngine's own dependencies, bundled from here; xvfb only for the
+      # check that the window opens
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libegl1 libnss3 libasound2 \
+            libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+            libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 \
+            libxcomposite1 libxdamage1 libxrandr2 libxtst6 libxkbfile1
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Tests
+        if: inputs.run_tests
+        run: python -m pytest -q
+
+      - name: Fetch ffmpeg and Deno
+        run: python scripts/fetch_vendor.py
+
+      - name: Build
+        shell: bash  # with pipefail, unlike the default: a failed build must not hide behind tee
+        run: |
+          scripts/build-unix.sh "${{ inputs.tag }}" | tee build.log
+          echo "package=$(tail -n 1 build.log)" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.release_upload }}
+        with:
+          name: ${{ env.package }}
+          path: ${{ env.package }}
+          retention-days: 7
+
+      - name: Attach to the release
+        if: inputs.release_upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ inputs.tag }}" "$package" --clobber

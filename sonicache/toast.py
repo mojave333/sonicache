@@ -19,16 +19,14 @@ SUPPORTED = sys.platform == "win32"
 
 _active_lock = threading.Lock()
 _active_hwnd: int = 0
-_class_registered = False
 
 if SUPPORTED:
+    from .winframe import LRESULT as _LRESULT, WNDCLASSW as _WNDCLASSW, WNDPROC as _WNDPROC
+
     _user32 = ctypes.WinDLL("user32", use_last_error=True)
     _gdi32 = ctypes.WinDLL("gdi32", use_last_error=True)
     _kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     _gdiplus = ctypes.WinDLL("gdiplus", use_last_error=True)
-
-    _LRESULT = getattr(wintypes, "LRESULT", ctypes.c_ssize_t)
-    _WNDPROC = ctypes.WINFUNCTYPE(_LRESULT, wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM)
 
     _WS_POPUP = 0x80000000
     _WS_EX_TOPMOST = 0x00000008
@@ -48,15 +46,6 @@ if SUPPORTED:
     _DIB_RGB_COLORS = 0
     _BI_RGB = 0
     _IDC_HAND = 32649
-
-    class _WNDCLASSW(ctypes.Structure):
-        _fields_ = [
-            ("style", wintypes.UINT), ("lpfnWndProc", _WNDPROC),
-            ("cbClsExtra", ctypes.c_int), ("cbWndExtra", ctypes.c_int),
-            ("hInstance", wintypes.HINSTANCE), ("hIcon", wintypes.HICON),
-            ("hCursor", wintypes.HICON), ("hbrBackground", wintypes.HBRUSH),
-            ("lpszMenuName", wintypes.LPCWSTR), ("lpszClassName", wintypes.LPCWSTR),
-        ]
 
     class _BITMAPINFOHEADER(ctypes.Structure):
         _fields_ = [
@@ -309,7 +298,7 @@ def _render_toast_dib(title: str, text: str, icon_path: Path | None, scale: floa
 
 def _run_toast(title: str, text: str, icon_path: Path | None,
                on_click: Callable[[], None] | None, duration: float) -> None:
-    global _active_hwnd, _class_registered
+    global _active_hwnd
     token = ctypes.c_size_t()
     startup = _GdiplusStartupInput(GdiplusVersion=1)
     if _gdiplus.GdiplusStartup(ctypes.byref(token), ctypes.byref(startup), None) != 0:

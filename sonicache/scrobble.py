@@ -66,7 +66,7 @@ class Scrobbler:
     def __init__(self, opener: Callable = None):
         self._open = opener or urllib.request.urlopen
         self._lock = threading.Lock()
-        self._data = self._load()
+        self._data = logs.read_json(accounts_file())
         self._wake = threading.Event()
         self._now: dict | None = None
         self._thread: threading.Thread | None = None
@@ -95,7 +95,7 @@ class Scrobbler:
         with self._lock:
             self._data["listenbrainz"] = {"token": token, "name": name}
             self._data.setdefault("pending", {})["listenbrainz"] = []
-            self._save()
+            logs.write_json(accounts_file(), self._data)
         return name
 
     def lastfm_start(self) -> str:
@@ -124,14 +124,14 @@ class Scrobbler:
         with self._lock:
             self._data["lastfm"] = {"key": str(session["key"]), "name": name}
             self._data.setdefault("pending", {})["lastfm"] = []
-            self._save()
+            logs.write_json(accounts_file(), self._data)
         return name
 
     def disconnect(self, service: str) -> None:
         with self._lock:
             self._data.pop(service, None)
             self._data.get("pending", {}).pop(service, None)
-            self._save()
+            logs.write_json(accounts_file(), self._data)
 
     # Listening
 
@@ -150,7 +150,7 @@ class Scrobbler:
             pending = self._data.setdefault("pending", {})
             for service in connected:
                 pending[service] = (pending.get(service, []) + [_listen(listen)])[-PENDING_LIMIT:]
-            self._save()
+            logs.write_json(accounts_file(), self._data)
         self._start()
         self._wake.set()
 
@@ -223,7 +223,7 @@ class Scrobbler:
             with self._lock:
                 pending = self._data.get("pending", {}).get(service, [])
                 del pending[:len(batch)]
-                self._save()
+                logs.write_json(accounts_file(), self._data)
 
     # The two services
 
@@ -271,14 +271,6 @@ class Scrobbler:
         except (OSError, ValueError) as e:
             raise Unavailable(str(e)) from e
         return data if isinstance(data, dict) else {}
-
-    # The file
-
-    def _load(self) -> dict:
-        return logs.read_json(accounts_file())
-
-    def _save(self) -> None:
-        logs.write_json(accounts_file(), self._data)
 
 
 def _listen(track: dict) -> dict:

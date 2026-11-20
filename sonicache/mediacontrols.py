@@ -32,7 +32,7 @@ SUPPORTED = sys.platform == "win32"
 # The buttons, by their number in SystemMediaTransportControlsButton
 BUTTONS = {0: "play", 1: "pause", 2: "stop", 6: "next", 7: "previous"}
 
-_PLAYING, _PAUSED, _STOPPED = 3, 4, 2  # MediaPlaybackStatus
+_PLAYING, _PAUSED = 3, 4  # MediaPlaybackStatus
 _MUSIC = 1  # MediaPlaybackType
 _E_NOINTERFACE = 0x80004002 - (1 << 32)
 _IID_INTEROP = "{ddb0472d-c911-4a1f-86d9-dc3d71a95f5a}"

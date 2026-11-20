@@ -537,7 +537,7 @@ def open_target(device: Device):
     from . import mtp  # mtp builds on this module
 
     pnp_id, _, storage_id = device.root.removeprefix("mtp:").rpartition("|")
-    with mtp._session(pnp_id) as session:
+    with mtp._Wpd(pnp_id) as session:
         yield mtp.MtpTarget(session, storage_id)
 
 
@@ -565,7 +565,7 @@ def _phones() -> list[Device]:
 def folder_id(path: str) -> str:
     """A chosen folder's id: the same however its path is spelled."""
     key = os.path.normcase(os.path.abspath(path)).rstrip("\\/")
-    return f"folder:{hashlib.sha1(key.encode('utf-8')).hexdigest()[:12]}"
+    return f"folder:{_short_hash(key)}"
 
 
 def find_devices(chosen: list[str]) -> list[Device]:

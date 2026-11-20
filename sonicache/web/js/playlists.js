@@ -149,15 +149,7 @@ function fillPageCover(page, src, icon) {
   const image = $("img", cover);
   image.hidden = true;
   image.removeAttribute("src");
-  const owner = state.library.pageToken;
-  if (src) {
-    loadCover(cover, src);
-    showBackdrop(page, src);
-    tintPage(src, owner);
-  } else {
-    showBackdrop(page, "");
-    tintPage(null, owner);
-  }
+  if (src) loadCover(cover, src);
 }
 
 function fillPlaylistPage(data) {

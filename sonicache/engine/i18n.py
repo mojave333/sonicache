@@ -239,10 +239,6 @@ def set_language(setting: str) -> str:
     return _current
 
 
-def language() -> str:
-    return _current
-
-
 def t(text: str, **values) -> str:
     """The line in the current language, with its placeholders filled in."""
     line = ENGLISH.get(text, text) if _current == "en" else text

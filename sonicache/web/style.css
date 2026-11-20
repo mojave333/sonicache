@@ -765,12 +765,6 @@ input.alu::-webkit-slider-thumb, #player-volume::-webkit-slider-thumb, #crossfad
   background: #ffffff;
   color: #3a73cb;
 }
-.side-item .eject {
-  width: 13px;
-  height: 13px;
-  opacity: 0.65;
-  margin-left: 4px;
-}
 
 @property --ring-p { syntax: "<number>"; inherits: false; initial-value: 0; }
 .nav-ring {
@@ -1073,28 +1067,6 @@ input.alu::-webkit-slider-thumb, #player-volume::-webkit-slider-thumb, #crossfad
   width: 4px;
   height: 8px;
   border: solid #ffffff;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-
-.chk {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border: 1px solid #6f7f99;
-  border-radius: 2px;
-  background: linear-gradient(#ffffff, #e1e7f1);
-  vertical-align: -2px;
-  position: relative;
-}
-.chk::after {
-  content: "";
-  position: absolute;
-  left: 3px;
-  top: 0;
-  width: 3px;
-  height: 7px;
-  border: solid #1e3f73;
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
@@ -1568,12 +1540,6 @@ table.itunes-songs {
 }
 .genre-chip .icon { width: 10px; height: 10px; }
 
-.library-head .sort-wrap,
-.library-head .more-wrap,
-#library-view,
-#library-shuffle {
-  display: none !important;
-}
 .itunes-gridsize {
   position: absolute;
   right: var(--pad-bar);
@@ -1755,14 +1721,11 @@ table.itunes-songs {
   color: #ffffff !important;
 }
 #library .library-row .title { font-weight: bold; }
-.cell-ind, .cell-chk { padding: 0 !important; text-align: center; }
+.cell-ind { padding: 0 !important; text-align: center; }
 .cell-ind svg { width: 12px; height: 12px; fill: #3d80df; vertical-align: -2px; }
 .cell-ind .play-ind { opacity: 0; }
 .track-item:hover .cell-ind .play-ind { opacity: 1; }
 .is-playing .cell-ind svg, [aria-selected="true"] .cell-ind svg { fill: #ffffff; opacity: 1; }
-.cell-stars { letter-spacing: 1px; color: #444444; }
-.cell-stars .dots { opacity: 0.35; }
-.is-playing .cell-stars { color: #ffffff; }
 .row-more { width: 18px; height: 18px; opacity: 0; display: grid; place-items: center; }
 .track-item:hover .row-more { opacity: 1; }
 .cell-actions { display: flex; gap: 4px; justify-content: flex-end; }
@@ -1862,13 +1825,6 @@ table.itunes-songs {
   z-index: 2;
   display: grid;
   place-items: center;
-}
-.cover-mark.fav,
-.cover-mark.heart,
-[data-side="favourites"],
-[data-lib-tab="favourites"],
-[data-page-action="favourite"] {
-  display: none !important;
 }
 .cover-mark.missing, .cover-mark.gap, .cover-mark.new {
   top: 6px;
@@ -2135,22 +2091,6 @@ table.itunes-songs {
   font-size: 11px;
   color: #444444;
 }
-.itunes-navbtns {
-  display: flex;
-  border: 1px solid #6f6f6f;
-  border-radius: 4px;
-  overflow: hidden;
-}
-.itunes-navbtns b {
-  width: 24px;
-  height: 18px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(#fdfdfd, #e2e2e2 50%, #d0d0d0 52%, #ececec);
-  border-right: 1px solid #8a8a8a;
-}
-.itunes-navbtns b:last-child { border-right: 0; }
-.itunes-navbtns svg { width: 10px; height: 10px; fill: #333333; }
 .crumbs-home { width: 14px; height: 14px; fill: #555555; }
 .crumbs-path { font-size: 11.5px; font-weight: normal; color: #444444; margin-right: 8px; }
 .crumbs-path b { color: #1c1c1c; }
@@ -2544,19 +2484,6 @@ table.itunes-songs {
   margin: 0 0 10px;
   color: #1c1c1c;
 }
-.ipod-kv {
-  display: grid;
-  grid-template-columns: 140px 1fr;
-  row-gap: 5px;
-  font-size: 12px;
-  text-align: left;
-}
-.ipod-kv span:nth-child(odd) {
-  color: #666666;
-  text-align: right;
-  padding-right: 12px;
-}
-.ipod-kv span:nth-child(even) { font-weight: bold; }
 .sync-tips li { margin: 5px 0; }
 
 .device-bar {
@@ -2684,7 +2611,6 @@ table.itunes-songs {
 }
 .seg-audio { background: linear-gradient(#a9cdf6, #4b8fe0 50%, #357fd9 52%, #7cb5f2); }
 .seg-pl { background: linear-gradient(#d4b7f5, #9a6be0 50%, #8a58d8 52%, #bb95f0); }
-.seg-other { background: linear-gradient(#fbe39a, #f0bd2e 50%, #eab01c 52%, #f7d56a); }
 .cap-legend {
   display: flex;
   gap: 18px;
@@ -2707,21 +2633,27 @@ table.itunes-songs {
 .cap-legend em { font-style: normal; color: #777777; }
 
 /* ==========================================================================
-   SETTINGS WINDOW OVERLAY (#view-settings — OS X / iTunes Preferences Window)
+   SETTINGS & TAG EDITOR MODAL DIALOGS (#view-settings, #tag-editor)
    ========================================================================== */
-#view-settings {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: rgba(0, 0, 0, 0.32);
+dialog.prefs-overlay {
+  border: 0;
+  margin: 0;
+  padding: 20px;
+  background: transparent;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  color: inherit;
+}
+dialog.prefs-overlay[open] {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  box-sizing: border-box;
 }
-#view-settings[hidden] {
-  display: none !important;
+dialog.prefs-overlay::backdrop {
+  background: rgba(0, 0, 0, 0.32);
 }
 .itunes-prefs-window {
   width: min(820px, 94vw);
@@ -3185,18 +3117,6 @@ table.itunes-songs {
   font-size: 11px;
   color: #666666;
 }
-.prefs-help {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 1px solid #777777;
-  background: linear-gradient(#ffffff, #dddddd);
-  display: grid;
-  place-items: center;
-  font-weight: bold;
-  font-size: 12px;
-  color: #444444;
-}
 
 /* ==========================================================================
    ALBUM / ARTIST DETAIL PAGES, FLOATING PANELS, MENUS & DIALOGS
@@ -3236,7 +3156,6 @@ table.itunes-songs {
   gap: 24px;
   align-items: start;
 }
-.album-backdrop { display: none !important; }
 .album-cover {
   width: 180px;
   height: 180px;
@@ -3272,7 +3191,6 @@ table.itunes-songs {
   [data-page-action="delete"]
 ),
 #album-page[data-kind="playlist"] :is(
-  [data-page-action="favourite"],
   [data-page-action="open"],
   [data-page-action="again"],
   [data-page-action="tidy"],
@@ -3280,23 +3198,6 @@ table.itunes-songs {
   .album-more
 ) {
   display: none !important;
-}
-.heart {
-  color: #555555;
-  --icon-line: inline;
-  --icon-full: none;
-}
-.heart[aria-pressed="true"] {
-  color: #d8434f !important;
-  border-color: #c23b47 !important;
-  background: linear-gradient(#fff2f3, #f8d4d8 50%, #f2bec4 52%, #fde4e6) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 0 rgba(255, 255, 255, 0.7) !important;
-  --icon-line: none;
-  --icon-full: inline;
-}
-.heart[aria-pressed="true"] .icon {
-  fill: #d8434f !important;
-  color: #d8434f !important;
 }
 
 /* Artist Page in Library & Catalogue */
@@ -3415,7 +3316,6 @@ table.itunes-songs {
   min-height: 0;
   overflow: hidden;
 }
-.now-backdrop { display: none !important; }
 .now-close {
   grid-column: 1 / -1;
   grid-row: 1;
@@ -3935,20 +3835,6 @@ dialog.confirm::backdrop { background: rgba(0, 0, 0, 0.3); }
 .empty-text { font-size: 12px; color: #777777; }
 
 /* Tag Editor Modal (#tag-editor — OS X Get Info style) */
-#tag-editor {
-  position: fixed;
-  inset: 0;
-  z-index: 1010;
-  background: rgba(0, 0, 0, 0.32);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  box-sizing: border-box;
-}
-#tag-editor[hidden] {
-  display: none !important;
-}
 .tag-editor-window {
   width: min(560px, 94vw);
   height: auto;

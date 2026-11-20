@@ -59,7 +59,7 @@ async function submitLinks(event) {
   // No link in the field: the text is a name to search for, one release at a time
   const links = found.length ? found : (raw ? [raw] : []);
   if (!links.length) {
-    showLinkError(explainBadLink(raw));
+    showLinkError(t("Вставьте ссылку на альбом, сингл или трек — или напишите, что искать: «Исполнитель - Альбом»."));
     input.focus();
     return;
   }
@@ -224,11 +224,6 @@ async function queueList(list) {
     : t("Из {name} в очередь: {count}", { name: list.name, count: list.entries.length });
   announce(message);
   showLinkNote(message);
-}
-
-function explainBadLink() {
-  return t("Вставьте ссылку на альбом, сингл или трек — или напишите, что искать: "
-    + "«Исполнитель - Альбом».");
 }
 
 // A passing word under the field — what an imported list turned into — that
@@ -774,21 +769,20 @@ function renderTrack(track) {
   const downloading = track.state === "download";
   const drop = downloading && track.percent > (track.shownPercent || 0);
   track.shownPercent = downloading ? track.percent : 0;
-  for (const row of [track.row]) {
-    row.className = `row track tone-${ui.tone}`;
-    const sub = $(".sub", row);
-    sub.textContent = note || sub.dataset.artists;
-    sub.classList.toggle("danger", TRACK_FAILED.has(track.state));
-    $(".cell-source", row).textContent = track.source;
-    setStatusCell($(".cell-status", row), {
-      icon: ui.icon,
-      text: downloading ? [`${label} ${track.percent}%`, formatEta(trackLeft(track))].filter(Boolean).join(" · ")
-        : label,
-      tip: track.state === "skip" ? t("Файл уже есть в папке") : "",
-      progress: downloading ? track.percent / 100 : undefined,
-      drop,
-    });
-  }
+  const row = track.row;
+  row.className = `row track tone-${ui.tone}`;
+  const sub = $(".sub", row);
+  sub.textContent = note || sub.dataset.artists;
+  sub.classList.toggle("danger", TRACK_FAILED.has(track.state));
+  $(".cell-source", row).textContent = track.source;
+  setStatusCell($(".cell-status", row), {
+    icon: ui.icon,
+    text: downloading ? [`${label} ${track.percent}%`, formatEta(trackLeft(track))].filter(Boolean).join(" · ")
+      : label,
+    tip: track.state === "skip" ? t("Файл уже есть в папке") : "",
+    progress: downloading ? track.percent / 100 : undefined,
+    drop,
+  });
 }
 
 // Which turn the step has taken: the second search, over every source, or a
@@ -815,15 +809,11 @@ const COLLAPSE_MS = 260;
 function setExpanded(job, expanded, animate = true) {
   if (job.expanded === expanded) return;
   job.expanded = expanded;
-  foldTracks(job, animate);
+  unfold($(".tracks", job.node), job.expanded, animate);
   renderJob(job);
   const toggle = $(".expander", job.node);
   toggle.setAttribute("aria-expanded", String(expanded));
   toggle.setAttribute("aria-label", expanded ? "Скрыть треки" : "Показать треки");
-}
-
-function foldTracks(job, animate) {
-  unfold($(".tracks", job.node), job.expanded, animate);
 }
 
 // What opens under a row, the same way everywhere: a download's tracks, the genres and the devices in the column

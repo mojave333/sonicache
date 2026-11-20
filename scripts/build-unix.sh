@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds, checks and packs Sonicache on macOS or Linux.
 #
-#     scripts/fetch-vendor.sh          # optional: bundle ffmpeg and deno
+#     python scripts/fetch_vendor.py   # optional: bundle ffmpeg and deno
 #     scripts/build-unix.sh v1.3.0     # the tag goes into the file name
 #
 # macOS:  Sonicache-v1.3.0-macos-arm64.dmg (Apple Silicon) or -macos-x64.dmg (Intel),

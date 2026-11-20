@@ -15,7 +15,7 @@ from pathlib import Path
 import webview
 from mutagen import File as MutagenFile
 
-from .. import logs, mediacontrols, playlists, prefs, scrobble, thumbbar
+from .. import devicestate, logs, mediacontrols, playlists, prefs, scrobble, thumbbar
 from ..engine import catalog, folders, loudness
 from ..engine.downloader import _safe_name
 from ..i18n import t
@@ -227,14 +227,13 @@ class Player:
     def set_playlist_cover(self, playlist_id: str) -> dict | None:
         """Asks for a picture and keeps it as the playlist's cover. Returns the playlist's card; None
         when nothing was chosen; {"error": ...} for a file that cannot be one."""
-        if self._window is None or playlist_id in playlists.SMART:
+        if playlist_id in playlists.SMART:
             return None
-        chosen = self._window.create_file_dialog(
-            webview.FileDialog.OPEN, directory=str(Path.home()),
-            file_types=(t("Картинки (*.jpg;*.jpeg;*.png;*.webp)"), t("Все файлы (*.*)")))
+        chosen = self._pick_path(webview.FileDialog.OPEN,
+                                 file_types=(t("Картинки (*.jpg;*.jpeg;*.png;*.webp)"), t("Все файлы (*.*)")))
         if not chosen:
             return None
-        return self._keep_playlist_cover(playlist_id, Path(chosen[0]))
+        return self._keep_playlist_cover(playlist_id, Path(chosen))
 
     def _keep_playlist_cover(self, playlist_id: str, path: Path) -> dict:
         try:
@@ -256,15 +255,14 @@ class Player:
         """Writes the playlist as .m3u8 where the person says, the music
         folder offered first; returns the file's path."""
         entry = self.playlist(playlist_id)
-        if entry is None or self._window is None:
+        if entry is None:
             return None
-        name = entry["name"] or t({"recent": "Недавно слушали", "top": "Часто слушаю"}.get(playlist_id, "Плейлист"))
-        chosen = self._window.create_file_dialog(
-            webview.FileDialog.SAVE, directory=prefs._load_settings()["folder"],
-            save_filename=f"{_safe_name(name)}.m3u8", file_types=(t("Плейлисты (*.m3u8)"),))
+        name = entry["name"] or t(devicestate.SMART_NAMES.get(playlist_id, "Плейлист"))
+        chosen = self._pick_path(webview.FileDialog.SAVE, directory=prefs._load_settings()["folder"],
+                                 save_filename=f"{_safe_name(name)}.m3u8", file_types=(t("Плейлисты (*.m3u8)"),))
         if not chosen:
             return None
-        target = Path(chosen if isinstance(chosen, str) else chosen[0])
+        target = Path(chosen)
         if target.suffix.lower() not in (".m3u8", ".m3u"):
             target = target.with_suffix(".m3u8")
         try:
@@ -277,14 +275,11 @@ class Player:
     def import_playlist(self) -> dict | None:
         """Reads an .m3u8 or .m3u file into a new playlist; the files it names
         that are there get their names from their own tags."""
-        if self._window is None:
-            return None
-        chosen = self._window.create_file_dialog(
-            webview.FileDialog.OPEN, directory=prefs._load_settings()["folder"],
-            file_types=(t("Плейлисты (*.m3u8;*.m3u)"), t("Все файлы (*.*)")))
+        chosen = self._pick_path(webview.FileDialog.OPEN, directory=prefs._load_settings()["folder"],
+                                 file_types=(t("Плейлисты (*.m3u8;*.m3u)"), t("Все файлы (*.*)")))
         if not chosen:
             return None
-        return self._import_playlist(Path(chosen[0]))
+        return self._import_playlist(Path(chosen))
 
     def _import_playlist(self, path: Path) -> dict | None:
         try:

@@ -228,7 +228,7 @@ def test_play_counts_and_otg_are_carried_over():
     assert db.tracks[1].record.u32(0x50) == 0
     otg = struct.pack("<4sIII", b"mhpo", 0x14, 4, 2).ljust(0x14, b"\0") + struct.pack("<II", 1, 0)
     assert itunesdb.otg_indexes(otg) == [1, 0]
-    assert [db.track_ids_in_order()[n] for n in itunesdb.otg_indexes(otg)] == [53, 52]
+    assert [[t.id for t in db.tracks][n] for n in itunesdb.otg_indexes(otg)] == [53, 52]
     with pytest.raises(ValueError):
         itunesdb.apply_play_counts(db, b"garbage")
 

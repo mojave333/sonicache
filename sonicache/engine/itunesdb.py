@@ -16,6 +16,7 @@ nothing when the program adds its own songs to it.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import math
 import random
 import struct
@@ -30,7 +31,7 @@ MAC_EPOCH = 2082844800  # seconds from 1904, when an iPod's clock starts, to 197
 TITLE, PATH, ALBUM, ARTIST, GENRE, FILETYPE, COMPOSER = 1, 2, 3, 4, 5, 6, 12
 ALBUMARTIST, SORT_ARTIST, SORT_TITLE, SORT_ALBUM, SORT_COMPOSER = 22, 23, 27, 28, 30
 INDEX, JUMPS, POSITION = 52, 53, 100
-ALBUM_ALBUM, ALBUM_ARTIST, ALBUM_SORT_ARTIST, ARTIST_NAME = 200, 201, 202, 300
+ALBUM_ALBUM, ALBUM_ARTIST, ARTIST_NAME = 200, 201, 300
 STRINGS = {*range(1, 15), *range(18, 32), 200, 201, 202, 300}  # the ones with a UTF-16 string inside
 
 SORTS = {"title": 0x03, "album": 0x04, "artist": 0x05, "genre": 0x07, "composer": 0x12}
@@ -228,9 +229,6 @@ class Database:
     def playlists(self) -> list[Playlist]:
         return self.playlists_of(2)
 
-    def track_ids_in_order(self) -> list[int]:
-        return [track.id for track in self.tracks]
-
     def add_track(self, info: TrackInfo) -> int:
         """Puts a track at the end of the list; its id. The playlists get it in finish()."""
         tracks = self._list(1)
@@ -298,27 +296,27 @@ class Database:
                     kept = [child for child in record.mhods() if child.u32(12) not in (INDEX, JUMPS)]
                     record.children = kept + indexes + [_item(number, position) for position, number in enumerate(ids)]
                     break
-        albums: dict[tuple[str, str], tuple[int, Track]] = {}
-        artists: dict[str, tuple[int, Track]] = {}
+        albums: dict[tuple[str, str], int] = {}
+        artists: dict[str, int] = {}
         for track in tracks:
             album_id = artist_id = 0
             if track.album:
                 key = (track.album, track.albumartist or track.artist)
-                album_id = albums.setdefault(key, (len(albums) + 1, track))[0]
+                album_id = albums.setdefault(key, len(albums) + 1)
             if track.artist:
-                artist_id = artists.setdefault(track.artist, (len(artists) + 1, track))[0]
+                artist_id = artists.setdefault(track.artist, len(artists) + 1)
             header = track.record.header
             if len(header) >= 0x124:
                 struct.pack_into("<I", header, 0x120, album_id)
             if len(header) >= 0x1E4:
                 struct.pack_into("<I", header, 0x1E0, artist_id)
         album_list = _record(b"mhla", 92)
-        for (album, artist), (number, track) in albums.items():
+        for (album, artist), number in albums.items():
             mhia = _record(b"mhia", 88, {16: ("I", number), 20: ("Q", random.getrandbits(64)), 28: ("I", 2)})
             mhia.children = [_string(ALBUM_ALBUM, album)] + ([_string(ALBUM_ARTIST, artist)] if artist else [])
             album_list.children.append(mhia)
         artist_list = _record(b"mhli", 92)
-        for artist, (number, track) in artists.items():
+        for artist, number in artists.items():
             mhii = _record(b"mhii", 80, {16: ("I", number), 20: ("Q", random.getrandbits(64)), 28: ("I", 2)})
             mhii.children = [_string(ARTIST_NAME, artist)]
             artist_list.children.append(mhii)
@@ -508,7 +506,7 @@ def hash58_key(guid: bytes) -> bytes:
     """The 64-byte HMAC key of a device: from the least common multiple of each pair of its GUID's first 8 bytes."""
     material = bytearray()
     for a, b in zip(guid[0:8:2], guid[1:8:2]):
-        lcm = 1 if not a or not b else a * b // math.gcd(a, b)
+        lcm = math.lcm(a, b) or 1
         high, low = (lcm >> 8) & 0xFF, lcm & 0xFF
         material += bytes((SBOX[high], INVERSE_SBOX[high], SBOX[low], INVERSE_SBOX[low]))
     return hashlib.sha1(_HASH58_FIXED + bytes(material)).digest().ljust(64, b"\0")
@@ -522,9 +520,7 @@ def sign(data: bytes, guid: bytes) -> bytes:
     signed[0x32:0x46] = bytes(20)
     signed[0x58:0x6C] = bytes(20)
     struct.pack_into("<H", signed, 0x30, 1)
-    key = hash58_key(guid)
-    inner = hashlib.sha1(bytes(byte ^ 0x36 for byte in key) + signed).digest()
-    signed[0x58:0x6C] = hashlib.sha1(bytes(byte ^ 0x5C for byte in key) + inner).digest()
+    signed[0x58:0x6C] = hmac.digest(hash58_key(guid), signed, "sha1")
     signed[0x18:0x20], signed[0x32:0x46] = kept
     return bytes(signed)
 

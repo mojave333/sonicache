@@ -100,8 +100,7 @@ jobs:
         run: python -m pytest -q
 
       - name: Fetch ffmpeg and Deno
-        shell: pwsh
-        run: ./scripts/fetch-vendor.ps1
+        run: python scripts/fetch_vendor.py
 
       - name: Build
         run: pyinstaller --noconfirm sonicache.spec
@@ -207,93 +206,22 @@ jobs:
 
   # macOS (Apple Silicon and Intel) and Linux builds, attached once the Windows release
   # is out; a failure here leaves that release as it is
-  macos:
+  unix:
     needs: windows
-    strategy:
-      fail-fast: false
-      matrix:
-        # Apple Silicon, and the last Intel Macs GitHub still offers
-        runner: [macos-latest, macos-15-intel]
-    runs-on: ${{ matrix.runner }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.windows.outputs.tag }}
+    uses: ./.github/workflows/build-unix.yml
+    permissions:
+      contents: write
+    with:
+      ref: ${{ needs.windows.outputs.tag }}
+      tag: ${{ needs.windows.outputs.tag }}
+      release_upload: true
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt -r requirements-dev.txt
-
-      - name: Fetch ffmpeg and Deno
-        run: scripts/fetch-vendor.sh
-
-      # Builds, starts the command line and the window, and packs the result
-      - name: Build
-        shell: bash  # with pipefail, unlike the default: a failed build must not hide behind tee
-        run: |
-          scripts/build-unix.sh ${{ needs.windows.outputs.tag }} | tee build.log
-          echo "package=$(tail -n 1 build.log)" >> "$GITHUB_ENV"
-
-      # Added to the release the windows job published; the hash of every file
-      # is shown by GitHub beside it
-      - name: Attach to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ needs.windows.outputs.tag }}" "$package" --clobber
-
-  linux:
-    needs: windows
-    runs-on: ubuntu-22.04
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.windows.outputs.tag }}
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      # Qt WebEngine's own dependencies, bundled from here; xvfb only for the
-      # check that the window opens
-      - name: System libraries
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb libegl1 libnss3 libasound2 \
-            libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
-            libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 \
-            libxcomposite1 libxdamage1 libxrandr2 libxtst6 libxkbfile1
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt -r requirements-dev.txt
-
-      - name: Fetch ffmpeg and Deno
-        run: scripts/fetch-vendor.sh
-
-      # Builds, starts the command line and the window, and packs the result
-      - name: Build
-        shell: bash  # with pipefail, unlike the default: a failed build must not hide behind tee
-        run: |
-          scripts/build-unix.sh ${{ needs.windows.outputs.tag }} | tee build.log
-          echo "package=$(tail -n 1 build.log)" >> "$GITHUB_ENV"
-
-      # Added to the release the windows job published; the hash of every file
-      # is shown by GitHub beside it
-      - name: Attach to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ needs.windows.outputs.tag }}" "$package" --clobber
-
-  # Once every file is up, Scoop's bucket, Homebrew's cask and the AUR and
-  # winget files in this repository are pointed at the new release, with the
-  # hashes GitHub computed for the files (scripts/package-managers.py). Scoop
-  # and Homebrew read them from here; the AUR is updated by hand.
+  # Once every file is up, Scoop's bucket, Homebrew's cask and the AUR files in
+  # this repository are pointed at the new release, with the hashes GitHub
+  # computed for the files (scripts/package-managers.py). Scoop and Homebrew
+  # read them from here; the AUR is updated by hand.
   packages:
-    needs: [windows, macos, linux]
+    needs: [windows, unix]
     runs-on: ubuntu-latest
     env:
       WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}  # read by a step's if, which sees the job's env only
@@ -316,7 +244,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Point Scoop, Homebrew, the AUR and winget at ${{ needs.windows.outputs.tag }}"
+          git commit -m "Point Scoop, Homebrew and the AUR at ${{ needs.windows.outputs.tag }}"
           git pull --rebase
           git push
 

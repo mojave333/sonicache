@@ -225,40 +225,6 @@ class TestClipboard:
         assert ran.calls == [["xclip", "-selection", "clipboard"]]
 
 
-class TestSystemTheme:
-    def test_macos_reads_the_interface_style(self, monkeypatch):
-        monkeypatch.setattr(sys, "platform", "darwin")
-        monkeypatch.setattr(system, "_ask", lambda command: "Dark")
-        assert system._system_dark() is True
-
-    def test_macos_light_says_nothing(self, monkeypatch):
-        monkeypatch.setattr(sys, "platform", "darwin")
-        monkeypatch.setattr(system, "_ask", lambda command: "")
-        assert system._system_dark() is False
-
-    def test_gnome_is_asked_for_its_colour_scheme(self, monkeypatch):
-        monkeypatch.setattr(sys, "platform", "linux")
-        asked = []
-
-        def ask(command):
-            asked.append(command[-1])
-            return "'prefer-dark'" if command[-1] == "color-scheme" else ""
-
-        monkeypatch.setattr(system, "_ask", ask)
-        assert system._system_dark() is True
-        assert asked == ["color-scheme"]
-
-    def test_an_older_desktop_falls_back_to_the_theme_name(self, monkeypatch):
-        monkeypatch.setattr(sys, "platform", "linux")
-        monkeypatch.setattr(system, "_ask",
-                            lambda command: "'Adwaita-dark'" if command[-1] == "gtk-theme" else "")
-        assert system._system_dark() is True
-
-    def test_a_missing_command_is_simply_quiet(self, monkeypatch):
-        monkeypatch.setattr(shutil, "which", lambda name: None)
-        assert system._ask(["gsettings", "get", "x", "y"]) == ""
-
-
 class TestFindItunesFolder:
     def test_returns_none_when_no_itunes_folder_exists(self, tmp_path):
         assert system.find_itunes_folder(home=tmp_path) is None

@@ -9,7 +9,7 @@ from mutagen import File as MutagenFile
 
 from sonicache.engine import downloader
 from sonicache.engine.downloader import (DownloaderError, Options, Report, _check_duration, _clear_partials,
-                                   _cookie_options, _direct_match, _error_text, _file_stem, _legacy_stem,
+                                   _cookie_options, _describe, _direct_match, _file_stem, _legacy_stem,
                                    _mmss, _safe_name)
 from sonicache.engine.models import Album, Release, Track
 
@@ -147,20 +147,20 @@ class TestLegacyNames:
 
 class TestErrorText:
     def test_the_yt_dlp_prefix_is_dropped(self):
-        assert _error_text(Exception("ERROR: something broke")) == "something broke"
+        assert _describe(Exception("ERROR: something broke"))[1] == "something broke"
 
     @pytest.mark.parametrize("raw", [
         "ERROR: Sign in to confirm your age",
         "ERROR: This video is age-restricted",
     ])
     def test_age_gates_get_a_plain_answer(self, raw):
-        assert "возрастным ограничением" in _error_text(Exception(raw))
+        assert "возрастным ограничением" in _describe(Exception(raw))[1]
 
     def test_locked_cookies_get_a_plain_answer(self):
-        assert "закройте браузер" in _error_text(Exception("Could not copy Chrome cookie database"))
+        assert "закройте браузер" in _describe(Exception("Could not copy Chrome cookie database"))[1]
 
     def test_an_empty_message_falls_back_to_the_type(self):
-        assert _error_text(TimeoutError()) == "TimeoutError"
+        assert _describe(TimeoutError())[1] == "TimeoutError"
 
 
 class TestReport:
@@ -335,8 +335,7 @@ class TestCover:
     def fetch(self, monkeypatch, tmp_path, body):
         said = []
         monkeypatch.setattr(downloader.urllib.request, "urlopen", lambda *a, **k: Answer(body))
-        loader = downloader.Downloader(Options(tmp_path), log=said.append)
-        return loader._fetch_cover("https://cover.test/art"), said
+        return downloader.fetch_cover("https://cover.test/art", said.append), said
 
     @pytest.mark.parametrize("body", [JPEG, PNG])
     def test_an_image_comes_through_whole(self, monkeypatch, tmp_path, body):
@@ -352,7 +351,7 @@ class TestCover:
         assert data is None and "JPEG" in said[0]
 
     def test_no_address_means_no_request(self, tmp_path):
-        assert downloader.Downloader(Options(tmp_path))._fetch_cover("") is None
+        assert downloader.fetch_cover("", lambda msg: None) is None
 
     def test_the_reason_is_said_in_the_language_set(self, monkeypatch, tmp_path):
         from sonicache.engine import set_language
@@ -403,7 +402,7 @@ class TestFormats:
         match = downloader.Match(source=source, url="https://music.youtube.test/watch?v=x", page_url="",
                                  title="T", artists="A", duration=200, score=1.0)
         track = Track(id="1", title="T", artists="A", duration=200, track_number=1)
-        path = loader._download_audio(match, tmp_path, "stem", track, "YouTube Music")
+        path = loader._download_audio(match, tmp_path, "stem", track)
         return seen, converted, path
 
     def test_m4a_is_made_from_the_full_band_opus(self, monkeypatch, tmp_path):
@@ -684,7 +683,7 @@ class TestItunesAutoAdd:
         itunes_folder = tmp_path / 'iTunes' / 'iTunes Media' / 'Automatically Add to iTunes' / 'Daft Punk - Discovery'
         itunes_folder.mkdir(parents=True)
         loader = downloader.Downloader(Options(itunes_folder))
-        monkeypatch.setattr(loader, '_fetch_cover', lambda url: b'\xff\xd8\xff')
+        monkeypatch.setattr(downloader, 'fetch_cover', lambda url, say: b'\xff\xd8\xff')
         monkeypatch.setattr(loader, '_process', lambda *a, **k: ('ok', 't'))
         loader._download_tracks(album(), [Track(id='1', title='T', artists='A', duration=10, track_number=1)], itunes_folder, False, 'https://link.test')
         assert not (itunes_folder / downloader.MARKER_NAME).exists()

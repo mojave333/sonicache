@@ -77,13 +77,6 @@ const PLAYLIST_SORTS = {
   count: { dir: -1, kind: "number", label: "по числу треков", value: (entry) => entry.count },
 };
 
-// What "which way" means depends on what is sorted
-const ORDER_LABELS = {
-  text: { 1: "А → Я", "-1": "Я → А" },
-  date: { "-1": "новые сверху", 1: "старые сверху" },
-  number: { "-1": "больше сверху", 1: "меньше сверху" },
-};
-
 const state = {
   settings: null,
   itunesFolder: "",
@@ -96,8 +89,7 @@ const state = {
   run: null, // jobs added since the queue was last idle; the line above the downloads sums them up
   library: {
     items: [], folder: null, stale: true, loading: false, token: 0,
-    tab: "albums", view: "grid",
-    favouritesOnly: false, // the albums that are favourites, shown as a view of their own in the side list
+    tab: "albums", view: "grid", query: "",
     genresOpen: undefined, // the side list's genres, open or shut; left to the genre picked while undecided
     genre: "", // the genre the library is narrowed to, by its lower-case name; "" for all
     sorts: { // newest first, the way the folder itself is read
@@ -134,7 +126,6 @@ const state = {
   scrobble: null, // the Last.fm and ListenBrainz accounts, as the settings show them
   trackMenu: null, // the tracks the track menu was opened for
   lastfmWaiting: false,
-  tints: new Map(), // picture address → the hue its band is drawn in
   update: null, // { version, url } once a newer release is published
   diagnostics: null, // log path and yt-dlp version, read once at startup
   paused: false,
@@ -151,6 +142,37 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => root.querySelectorAll(selector);
 
 const api = () => window.pywebview.api;
+
+const safeCall = (fn, fallback) => Promise.resolve().then(fn).catch(() => fallback);
+
+// Shared dismiss registry for floating menus, popovers and side panels
+const dismissibles = [];
+
+function registerDismissible({ inside = null, isOpen, close, blur = false, escape = false }) {
+  dismissibles.push({ inside, isOpen, close, blur, escape });
+}
+
+document.addEventListener("pointerdown", (event) => {
+  for (const item of dismissibles) {
+    if (item.inside && item.isOpen() && !event.target.closest(item.inside)) item.close(false);
+  }
+});
+
+window.addEventListener("blur", () => {
+  for (const item of dismissibles) {
+    if (item.blur && item.isOpen()) item.close(false);
+  }
+});
+
+function dismissOnEscape() {
+  for (const item of dismissibles) {
+    if (item.escape && item.isOpen()) {
+      item.close(true);
+      return true;
+    }
+  }
+  return false;
+}
 
 // Covers and photos are fetched as they scroll into sight. The viewport is the
 // root because the album pages scroll in a box of their own.
@@ -271,6 +293,7 @@ let asciiTick = 0;
 // ask. One out of sight is drawn once, so that it shows a picture even where nothing moves, and then left alone.
 function drawAscii() {
   const ascii = document.documentElement.dataset.art === "ascii";
+  if (!ascii && !$("#view-settings")?.open) return;
   for (const node of document.querySelectorAll("[data-scene] > .ascii")) {
     if (!ascii && !node.closest(".art-preview")) continue;
     if (!node.offsetParent && node.innerHTML) continue;
@@ -336,7 +359,6 @@ async function init() {
   renderSettings();
   bindUi();
   state.seen = new Set(data.seen || []);
-  state.favourites = new Set(data.favourites || []);
   restoreHistory(data.history || []);
   showView("home");
   loadPlaylists(); // they are in the column at the side from the start

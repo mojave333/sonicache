@@ -166,32 +166,17 @@ def _stored(path: Path) -> tuple[Loudness | None, str | None]:
             if track is None:
                 return None, album_gain
             return Loudness(OPUS_REFERENCE - int(track) / 256, 0.0, _seconds(path)), album_gain
-
-        if ext == ".m4a":
-            items = MP4(path).tags or {}
-
-            def read(key):
-                value = (items.get(_ITUNES + key) or [b""])[0]
-                return bytes(value).decode("utf-8", "replace") or None
-        elif ext == ".mp3":
-            try:
-                frames = ID3(path)
-            except ID3NoHeaderError:
-                return None, None
-
-            def read(key):
-                frame = frames.get(f"TXXX:{key}")
-                return str(frame.text[0]) if frame is not None and frame.text else None
-        else:
+        if ext not in (".m4a", ".mp3"):
             return None, None
-
-        gain, peak, album_gain = (read("REPLAYGAIN_TRACK_GAIN"), read("REPLAYGAIN_TRACK_PEAK"),
-                                  read("REPLAYGAIN_ALBUM_GAIN"))
+        fields = _gain_fields(path, ext)
+        gain = fields.get("REPLAYGAIN_TRACK_GAIN") or None
+        peak = fields.get("REPLAYGAIN_TRACK_PEAK") or None
+        album_gain = fields.get("REPLAYGAIN_ALBUM_GAIN") or None
         if gain is None:
             return None, album_gain
         decibels = float(gain.split()[0])
         return Loudness(REFERENCE - decibels, float(peak) if peak else 0.0, _seconds(path)), album_gain
-    except (ValueError, OSError, IndexError, KeyError):
+    except (ValueError, OSError, IndexError, KeyError, ID3NoHeaderError):
         return None, None
 
 

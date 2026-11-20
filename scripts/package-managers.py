@@ -10,10 +10,9 @@ the files are up, and commits the result:
   bucket/sonicache.json                   Scoop: scoop bucket add sonicache <repo>
   Casks/sonicache.rb                      Homebrew: brew tap mojave333/sonicache <repo>
   packaging/aur/PKGBUILD, .SRCINFO        the AUR package sonicache-bin
-  packaging/winget/<version>/*.yaml       winget, sent to microsoft/winget-pkgs
 
-Scoop and Homebrew read the first two straight from this repository. The AUR
-and winget files are what gets published there, by hand or by the workflow.
+Scoop and Homebrew read the first two straight from this repository; the AUR
+files are published there by hand.
 """
 
 from __future__ import annotations
@@ -31,8 +30,6 @@ SUMMARY = "Music downloader, library and player"
 DESCRIPTION = ("Downloads albums, playlists and tracks from Spotify, Apple Music, Deezer, YouTube, "
                "SoundCloud and Bandcamp links, or by name, with tags, covers and lyrics; "
                "also a library and player for the whole collection")
-WINGET_ID = "mojave333.Sonicache"
-INNO_GUID = "{FA88A291-13E9-40D1-9496-B10A55139A16}"  # AppGuid in sonicache.iss
 
 
 def digests(version: str) -> dict[str, str]:
@@ -189,46 +186,6 @@ def srcinfo(version: str, sums: dict[str, str]) -> str:
     return "\n".join(lines)
 
 
-WINGET_SCHEMA = "1.12.0"
-
-
-def winget(version: str, sums: dict[str, str]) -> dict[str, str]:
-    header = f"# yaml-language-server: $schema=https://aka.ms/winget-manifest.{{kind}}.{WINGET_SCHEMA}.schema.json\n\n"
-    common = f"PackageIdentifier: {WINGET_ID}\nPackageVersion: {version}\n"
-    return {
-        f"{WINGET_ID}.yaml": header.format(kind="version") + common + (
-            "DefaultLocale: en-US\n"
-            "ManifestType: version\n"
-            f"ManifestVersion: {WINGET_SCHEMA}\n"),
-        f"{WINGET_ID}.installer.yaml": header.format(kind="installer") + common + (
-            "InstallerType: inno\n"
-            "Scope: user\n"
-            "UpgradeBehavior: install\n"
-            f"ProductCode: '{INNO_GUID}_is1'\n"
-            "Installers:\n"
-            "- Architecture: x64\n"
-            f"  InstallerUrl: {download(version, 'setup')}\n"
-            f"  InstallerSha256: {sums['setup'].upper()}\n"
-            "ManifestType: installer\n"
-            f"ManifestVersion: {WINGET_SCHEMA}\n"),
-        f"{WINGET_ID}.locale.en-US.yaml": header.format(kind="defaultLocale") + common + (
-            "PackageLocale: en-US\n"
-            "Publisher: mojave333\n"
-            f"PublisherUrl: https://github.com/mojave333\n"
-            f"PublisherSupportUrl: {HOMEPAGE}/issues\n"
-            "PackageName: Sonicache\n"
-            f"PackageUrl: {HOMEPAGE}\n"
-            "License: GPL-2.0-or-later\n"
-            f"LicenseUrl: {HOMEPAGE}/blob/main/LICENSE\n"
-            f"ShortDescription: {SUMMARY}\n"
-            f"Description: {DESCRIPTION}.\n"
-            "Tags:\n- music\n- downloader\n- music-player\n- yt-dlp\n- lyrics\n- tagging\n"
-            f"ReleaseNotesUrl: {HOMEPAGE}/releases/tag/v{version}\n"
-            "ManifestType: defaultLocale\n"
-            f"ManifestVersion: {WINGET_SCHEMA}\n"),
-    }
-
-
 def main() -> None:
     version = sys.argv[1].lstrip("vV") if len(sys.argv) > 1 else ""
     if not version:
@@ -240,12 +197,6 @@ def main() -> None:
         ROOT / "packaging" / "aur" / "PKGBUILD": pkgbuild(version, sums),
         ROOT / "packaging" / "aur" / ".SRCINFO": srcinfo(version, sums),
     }
-    winget_folder = ROOT / "packaging" / "winget"
-    for old in winget_folder.glob("*/"):  # only the current version is kept
-        for file in old.glob("*.yaml"):
-            file.unlink()
-        old.rmdir()
-    files.update({winget_folder / version / name: text for name, text in winget(version, sums).items()})
     for path, text in files.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")

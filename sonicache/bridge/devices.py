@@ -85,14 +85,18 @@ class Devices:
             if self._syncing is not None:
                 self._syncing.set()
 
+    def _library_roots_and_items(self, fresh: bool = False) -> tuple[list[str], list[dict]]:
+        settings = prefs._load_settings()
+        roots = [settings["folder"], *(settings.get("library_folders") or [])]
+        items = _library_just_read(roots) or (None if fresh else self.library_cached(roots)) or self.library(roots)
+        return roots, items
+
     def _device_work(self, device: devices.Device, target: devices.Target,
                      fresh: bool = False) -> tuple[devices.Plan, int]:
         """The plan for a device. A preview, asked for at every tick of a box, takes the library
         as it was last read; the sync itself reads the folders again unless that was just done."""
         selection = _selection(_devices_data()["devices"].get(device.id, {}).get("selection"))
-        settings = prefs._load_settings()
-        roots = [settings["folder"], *(settings.get("library_folders") or [])]
-        library = _library_just_read(roots) or (None if fresh else self.library_cached(roots)) or self.library(roots)
+        roots, library = self._library_roots_and_items(fresh)
         found, specs, missing = _sync_sources(selection, roots, library)
         work = devices.plan(target, found, specs, transcode=selection["transcode"],
                             bitrate=selection["bitrate"], can_transcode=bool(find_tool("ffmpeg")))
@@ -194,9 +198,7 @@ class Devices:
 
     def _subsonic_source(self) -> subsonic.Source:
         def library():
-            settings = prefs._load_settings()
-            roots = [settings["folder"], *(settings.get("library_folders") or [])]
-            items = _library_just_read(roots) or self.library_cached(roots) or self.library(roots)
+            roots, items = self._library_roots_and_items()
             return items, self.tracks(roots)
 
         def lists():

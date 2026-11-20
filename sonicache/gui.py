@@ -20,13 +20,12 @@ import webview
 from . import __version__, logs, mediacontrols, prefs, presence, relay_for, scrobble, subsonic, thumbbar, tray, watch
 from .bridge.catalogue import Catalogue
 from .bridge.devices import Devices
-from .bridge.downloads import Downloads
+from .bridge.downloads import Downloads, _load_history
 from .bridge.library import Library
 from .bridge.player import Player
 from .bridge.window import FRAMELESS, MIN_SIZE, TITLE, WEB_DIR, WINDOW_SIZE, Window
 from .engine import use_relay
 from .engine.downloader import DEFAULT_OUTPUT_DIR, Downloader, Options, use_proxy
-from .history import _load_history
 from .i18n import LANGUAGES, set_language, t
 from .libraryscan import _favourites, _seen
 from .mediaserver import _CoverServer
@@ -36,7 +35,7 @@ from .system import find_itunes_folder
 WEBVIEW2_SETUP_URL = "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
 
 # The page's background (iTunes Aluminium light): keeps the window neutral before the page paints
-PAGE_LIGHT, PAGE_DARK = "#ECECEC", "#ECECEC"
+PAGE_LIGHT = "#ECECEC"
 
 
 class Api(Window, Downloads, Catalogue, Library, Player, Devices):

@@ -74,8 +74,7 @@ class _CoverServer:
                     self.send_error(404)
                     return
                 self.send_response(200)
-                kind = "png" if data.startswith(b"\x89PNG") else "webp" if data.startswith(b"RIFF") else "jpeg"
-                self.send_header("Content-Type", f"image/{kind}")
+                self.send_header("Content-Type", image_mime(data))
                 self.send_header("Content-Length", str(len(data)))
                 self.send_header("Cache-Control", "private, max-age=86400")
                 # The album page reads the cover's colour through a canvas, which needs this
@@ -100,9 +99,48 @@ class _CoverServer:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         return server.server_port
 
-AUDIO_TYPES = {".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".opus": "audio/ogg"}
+CONTENT_TYPES = {"mp3": "audio/mpeg", "m4a": "audio/mp4", "opus": "audio/ogg", "flac": "audio/flac"}
 
 _RANGE_RE = re.compile(r"bytes=(\d*)-(\d*)$")
+
+
+def image_mime(data: bytes) -> str:
+    """MIME type for an embedded/folder cover image."""
+    if data.startswith(b"\x89PNG"):
+        return "image/png"
+    if data.startswith(b"RIFF"):
+        return "image/webp"
+    return "image/jpeg"
+
+
+def parse_range(header: str, size: int) -> tuple[int, int] | None:
+    """Parses an HTTP Range header for a file of `size` bytes.
+
+    Returns None when no valid Range was asked for, (-1, -1) when unsatisfiable
+    (HTTP 416), or (start, end) inclusive for HTTP 206 Partial Content.
+    """
+    match = _RANGE_RE.match((header or "").strip())
+    if not match or not (match[1] or match[2]):
+        return None
+    if match[1]:
+        start = int(match[1])
+        end = min(int(match[2]), size - 1) if match[2] else size - 1
+    else:  # "bytes=-500": the last 500 bytes
+        start, end = max(0, size - int(match[2])), size - 1
+    return (-1, -1) if start > end else (start, end)
+
+
+def stream_file_range(source, dest, start: int, length: int) -> None:
+    """Copies `length` bytes starting at `start` from binary file `source` to `dest`."""
+    source.seek(start)
+    left = length
+    while left > 0:
+        chunk = source.read(min(256 * 1024, left))
+        if not chunk:
+            break
+        dest.write(chunk)
+        left -= len(chunk)
+
 
 def _send_audio(handler: BaseHTTPRequestHandler, path: Path) -> None:
     """A music file, whole or the byte range asked for: the player seeks by
@@ -114,37 +152,25 @@ def _send_audio(handler: BaseHTTPRequestHandler, path: Path) -> None:
         handler.send_error(404)
         return
     with source:
-        start, end = 0, size - 1
-        asked = _RANGE_RE.match(handler.headers.get("Range") or "")
-        if asked and (asked[1] or asked[2]):
-            if asked[1]:
-                start = int(asked[1])
-                end = min(int(asked[2]), size - 1) if asked[2] else size - 1
-            else:  # "bytes=-500": the last 500 bytes
-                start = max(0, size - int(asked[2]))
-            if start > end:
-                handler.send_response(416)
-                handler.send_header("Access-Control-Allow-Origin", "*")
-                handler.send_header("Content-Range", f"bytes */{size}")
-                handler.send_header("Content-Length", "0")
-                handler.end_headers()
-                return
-        handler.send_response(206 if asked else 200)
+        asked = parse_range(handler.headers.get("Range") or "", size)
+        if asked == (-1, -1):
+            handler.send_response(416)
+            handler.send_header("Access-Control-Allow-Origin", "*")
+            handler.send_header("Content-Range", f"bytes */{size}")
+            handler.send_header("Content-Length", "0")
+            handler.end_headers()
+            return
+        start, end = asked if asked is not None else (0, size - 1)
+        handler.send_response(206 if asked is not None else 200)
         # The player's sound goes through Web Audio (the equaliser, the
         # crossfade), which hears a file from another address only when the
         # server allows it; without this it plays silence
         handler.send_header("Access-Control-Allow-Origin", "*")
-        handler.send_header("Content-Type", AUDIO_TYPES.get(path.suffix.lower(), "application/octet-stream"))
+        handler.send_header("Content-Type",
+                            CONTENT_TYPES.get(path.suffix.lower().lstrip("."), "application/octet-stream"))
         handler.send_header("Accept-Ranges", "bytes")
         handler.send_header("Content-Length", str(end - start + 1))
-        if asked:
+        if asked is not None:
             handler.send_header("Content-Range", f"bytes {start}-{end}/{size}")
         handler.end_headers()
-        source.seek(start)
-        left = end - start + 1
-        while left > 0:
-            chunk = source.read(min(256 * 1024, left))
-            if not chunk:
-                break
-            handler.wfile.write(chunk)
-            left -= len(chunk)
+        stream_file_range(source, handler.wfile, start, end - start + 1)

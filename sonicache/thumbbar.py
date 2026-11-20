@@ -46,8 +46,7 @@ _RELEASE, _HR_INIT, _SET_PROGRESS_VALUE, _SET_PROGRESS_STATE, _ADD_BUTTONS, _UPD
 
 
 if SUPPORTED:
-    _LRESULT = ctypes.c_ssize_t
-    _WNDPROC = ctypes.WINFUNCTYPE(_LRESULT, wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM)
+    from .winframe import LRESULT as _LRESULT, WNDPROC as _WNDPROC
 
     class _ThumbButton(ctypes.Structure):
         _fields_ = [("dwMask", wintypes.DWORD), ("iId", wintypes.UINT), ("iBitmap", wintypes.UINT),

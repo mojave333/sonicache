@@ -6,20 +6,17 @@
    or to a folder chosen as one. Python works out the difference and copies;
    the page here says what the device is to get and what a sync would change. */
 
-const DEVICE_POLL = 3000; // how often the drives are looked for while the synchronisation page is open
+const DEVICE_POLL = 3000; // how often the drives are looked for while visible
 
-const DEVICE_POLL_SIDE = 3000; // and while only the column at the side shows them
-
-// Drives come and go: they are looked for again every few seconds while the page is on screen, and less often
-// while they are only rows in the column at the side. A narrow window's column has no rows to keep.
+// Drives come and go: they are looked for again every few seconds while the page is on screen or
+// shown in the side column. A narrow window's column has no rows to keep.
 function watchDevices() {
   clearInterval(state.devices.timer);
   state.devices.timer = 0;
-  const every = state.view === "sync" ? DEVICE_POLL : sideWide() ? DEVICE_POLL_SIDE : 0;
-  if (!every) return;
+  if (state.view !== "sync" && !sideWide()) return;
   if (state.view === "sync" || !state.devices.loaded) loadDevices();
   if (!state.devices.wifi) loadWifi(); // the list says whether it is on
-  state.devices.timer = setInterval(() => { if (!document.hidden) loadDevices(); }, every);
+  state.devices.timer = setInterval(() => { if (!document.hidden) loadDevices(); }, DEVICE_POLL);
 }
 
 /* Phones over Wi-Fi: the library as a Subsonic server (subsonic.py), which phone
@@ -86,8 +83,11 @@ function setSyncSideOpen(open, restoreFocus = true) {
 function bindSyncSide() {
   const title = $("#sync-title");
   title.addEventListener("click", () => setSyncSideOpen(title.getAttribute("aria-expanded") !== "true"));
-  document.addEventListener("pointerdown", (event) => {
-    if (!event.target.closest("#sync-side, #sync-title")) setSyncSideOpen(false, false);
+  registerDismissible({
+    inside: "#sync-side, #sync-title",
+    isOpen: () => $("#view-sync").classList.contains("side-open"),
+    close: (focus) => setSyncSideOpen(false, focus),
+    escape: true,
   });
   $("#sync-side").addEventListener("click", async (event) => {
     const target = event.target;
@@ -269,8 +269,9 @@ function renderDeviceRows() {
     const row = document.createElement("button");
     row.type = "button";
     row.className = "side-item" + (device.note ? " not-ready" : "") + (working ? " working" : "");
+    const isIpod = device.kind === "ipod" || /ipod/i.test(device.name || "");
     row.dataset.device = device.id;
-    row.innerHTML = '<span class="side-name"></span><span class="side-n"></span>';
+    row.innerHTML = `<svg class="i ${isIpod ? "c-dark" : "c-grey"}" aria-hidden="true"><use href="#${isIpod ? "it-ipod" : "it-sd"}"/></svg><span class="side-name"></span><span class="side-n"></span>`;
     $(".side-name", row).textContent = device.name;
     const count = $(".side-n", row);
     const free = device.note ? "" : t("Свободно {free} из {total}", { free: formatSize(device.free), total: formatSize(device.total) });

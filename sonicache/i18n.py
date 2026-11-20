@@ -6,18 +6,14 @@ importing this module is what teaches that table the rest of the program.
 
 from __future__ import annotations
 
-from .engine.i18n import ENGLISH, LANGUAGES, language, resolve, set_language, t
+from .engine.i18n import ENGLISH, LANGUAGES, resolve, set_language, t
 
-__all__ = ["ENGLISH", "LANGUAGES", "language", "resolve", "set_language", "t"]
+__all__ = ["ENGLISH", "LANGUAGES", "resolve", "set_language", "t"]
 
 # Russian → English. The window has its own copy of its lines in web/i18n.js.
 ENGLISH.update({
-    "В iTunes": "To iTunes",
-    "Загружать напрямую в медиатеку iTunes": "Download directly to iTunes library",
-    "Дублировать в iTunes": "Copy to iTunes",
     "→ Скопировано в iTunes: {name}": "→ Copied to iTunes: {name}",
     "! Не удалось скопировать в iTunes: {error}": "! Failed to copy to iTunes: {error}",
-    "Сохранять треки в папку для музыки и отправлять копию в медиатеку iTunes": "Keep tracks in your music folder and send a copy to iTunes library",
     # Command line
     "Скачивание альбомов, синглов и треков по ссылке из Spotify, Apple Music, "
     "Deezer, YouTube, SoundCloud, Last.fm и сайтов вроде Bandcamp.":

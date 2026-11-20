@@ -233,11 +233,25 @@ function markInLibrary() {
   if (state.view === "search" && !state.search.query) loadCatalogueHome();
   for (const card of $$("#view-search .search-card")) {
     if (card._item) $(".in-library", card).hidden = !inLibrary(card._item);
+    syncSearchCardBuy(card);
   }
   for (const row of $$("#view-search .search-track")) {
     if (row._item) $(".in-library-tag", row).hidden = !inLibrary(row._item, "track");
   }
   renderSearchPageButton();
+}
+
+function syncSearchCardBuy(card) {
+  const buy = $(".itunes-buy", card);
+  if (!buy || !card._item) return;
+  const have = Boolean(inLibrary(card._item));
+  const queued = !have && state.search.queued.has(card._item.link);
+  buy.classList.toggle("have", have);
+  buy.classList.toggle("queued", queued);
+  const label = $(".buy-text", buy);
+  if (label) {
+    label.textContent = have ? t("✓ В МЕДИАТЕКЕ") : queued ? t("✓ В ОЧЕРЕДИ") : t("СКАЧАТЬ");
+  }
 }
 
 function createSearchAlbum(item, index) {
@@ -254,6 +268,7 @@ function createSearchAlbum(item, index) {
   markQueued($(".queue-btn", card), item.link);
   $(".in-library", card).hidden = !inLibrary(item);
   card._item = item;
+  syncSearchCardBuy(card);
   return card;
 }
 
@@ -281,8 +296,7 @@ function createSearchArtist(item, index) {
   $(".card-sub", card).textContent = item.albums
     ? t("{albums} {albumWord}", { albums: item.albums, albumWord: plural(item.albums, "альбом", "альбома", "альбомов") }) : "";
   const photo = $(".artist-photo", card);
-  fillArtistPhoto(photo, item.name || "?", true);
-  artistObserver.unobserve(photo); // the catalogue sent its own picture: no lookup by name
+  fillArtistPhoto(photo, item.name || "?", "none"); // the catalogue sent its own picture: no lookup by name
   if (item.picture) {
     const image = $("img", photo);
     image.addEventListener("load", () => { image.hidden = false; }, { once: true });
@@ -299,6 +313,8 @@ function markQueued(button, link) {
   swapIcon($("use", button), queued ? "#i-check" : "#i-download");
   button.title = queued ? t("В очереди") : t("Скачать");
   button.setAttribute("aria-label", button.title);
+  const card = button.closest(".search-card");
+  if (card) syncSearchCardBuy(card);
 }
 
 function onSearchClick(event) {
@@ -382,11 +398,9 @@ async function fillSearchAlbum(entry) {
   const cover = $(".album-cover", view);
   $("img", cover).hidden = true;
   $("img", cover).removeAttribute("src");
-  // The panel shows it large, so the larger picture is asked for; the wash behind it takes its colours
+  // The panel shows it large, so the larger picture is asked for
   const src = (item.cover || "").replace("/250x250-", "/1000x1000-");
   loadCover(cover, src);
-  showBackdrop(view, src);
-  tintElement(page, src, () => state.search.page === entry);
   renderSearchPageButton();
   riseIn([...$(".album-info", view).children]);
   if (!entry.data) {
@@ -439,8 +453,7 @@ async function fillSearchArtist(entry) {
   $(".artist-name", page).textContent = item.name;
   $(".artist-sub", page).textContent = "";
   const photo = $(".artist-photo", page);
-  fillArtistPhoto(photo, item.name || "?", true);
-  artistObserver.unobserve(photo);
+  fillArtistPhoto(photo, item.name || "?", "none");
   if (item.picture) {
     const image = $("img", photo);
     image.addEventListener("load", () => { image.hidden = false; }, { once: true });

@@ -120,7 +120,10 @@ function onUpdateEvent(event) {
 }
 
 function renderSettingsDot() {
-  $("#settings-dot").hidden = !state.problems.length && !state.update;
+  const hidden = !state.problems.length && !state.update;
+  $("#settings-dot").hidden = hidden;
+  const menubarDot = $("#menubar-settings-dot");
+  if (menubarDot) menubarDot.hidden = hidden;
 }
 
 /* Settings */
@@ -372,12 +375,12 @@ function setMaximized(on) {
 }
 
 function refreshMaximized() {
-  Promise.resolve(api().window_state()).then((on) => setMaximized(Boolean(on))).catch(() => {});
+  safeCall(() => Promise.resolve(api().window_state()).then((on) => setMaximized(Boolean(on))));
 }
 
 function toggleMaximized() {
   if (player.fullscreen) return; // the whole screen is left by its own button, or by leaving Now playing
-  Promise.resolve(api().window_maximize()).then((on) => setMaximized(Boolean(on))).catch(() => {});
+  safeCall(() => Promise.resolve(api().window_maximize()).then((on) => setMaximized(Boolean(on))));
 }
 
 // The band across the top of the window, as tall as the pages' bars, is where a title bar would be, as in Apple
@@ -657,10 +660,14 @@ function bindProfiles() {
       saveProfile();
     }
   });
-  document.addEventListener("click", (event) => {
-    if (!$("#profile-menu").hidden && !event.target.closest("#profile-menu, #profile")) {
+  registerDismissible({
+    inside: "#profile-menu, #profile",
+    isOpen: () => !$("#profile-menu").hidden,
+    close: (focus) => {
       setProfileMenuOpen(false);
-    }
+      if (focus) $("#profile").focus();
+    },
+    escape: true,
   });
 }
 

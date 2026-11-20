@@ -21,7 +21,6 @@ import ipaddress
 import json
 import os
 import random
-import re
 import socket
 import subprocess
 import sys
@@ -36,11 +35,11 @@ from typing import Callable, Iterable
 
 from . import __version__
 from .i18n import t
+from .mediaserver import CONTENT_TYPES, image_mime, parse_range, stream_file_range
 
 VERSION = "1.16.1"
 INDEX_FOR = 60  # seconds the library's snapshot answers before it is read again
 IGNORED_ARTICLES = "The El La Los Las Le Les"
-CONTENT_TYPES = {"mp3": "audio/mpeg", "m4a": "audio/mp4", "opus": "audio/ogg", "flac": "audio/flac"}
 USER = "sonicache"
 NAMESPACE = "http://subsonic.org/restapi"
 
@@ -254,31 +253,28 @@ class Index:
             raise Failure(NOT_FOUND, "Album not found")
         return found
 
+    def _album_extras(self, album: dict) -> dict:
+        extras = {}
+        if album["year"]:
+            extras["year"] = album["year"]
+        if album["genres"]:
+            extras["genre"] = album["genres"][0]
+        if album["id"] in self.starred:
+            extras["starred"] = _iso(self.starred[album["id"]])
+        return extras
+
     def album_view(self, album: dict) -> dict:
         """AlbumID3, as getAlbum and the lists of albums give it."""
-        view = {"id": album["id"], "name": album["name"], "artist": album["artist"], "artistId": album["artistId"],
+        return {"id": album["id"], "name": album["name"], "artist": album["artist"], "artistId": album["artistId"],
                 "coverArt": album["id"], "songCount": len(album["songs"]),
                 "duration": sum(self.songs[song]["view"]["duration"] for song in album["songs"]),
-                "created": album["created"], "playCount": album["plays"]}
-        if album["year"]:
-            view["year"] = album["year"]
-        if album["genres"]:
-            view["genre"] = album["genres"][0]
-        if album["id"] in self.starred:
-            view["starred"] = _iso(self.starred[album["id"]])
-        return view
+                "created": album["created"], "playCount": album["plays"], **self._album_extras(album)}
 
     def album_child(self, album: dict) -> dict:
         """The same album as a folder, for the methods older players browse with."""
-        view = {"id": album["id"], "parent": album["artistId"], "isDir": True, "title": album["name"],
-                "album": album["name"], "artist": album["artist"], "coverArt": album["id"], "created": album["created"]}
-        if album["year"]:
-            view["year"] = album["year"]
-        if album["genres"]:
-            view["genre"] = album["genres"][0]
-        if album["id"] in self.starred:
-            view["starred"] = _iso(self.starred[album["id"]])
-        return view
+        return {"id": album["id"], "parent": album["artistId"], "isDir": True, "title": album["name"],
+                "album": album["name"], "artist": album["artist"], "coverArt": album["id"],
+                "created": album["created"], **self._album_extras(album)}
 
     def artist_view(self, artist: dict) -> dict:
         return {"id": artist["id"], "name": artist["name"], "albumCount": len(artist["albums"]),
@@ -522,15 +518,16 @@ class Api:
             view["coverArt"] = songs[0]["albumId"]
         return view
 
-    def _m_getStarred2(self, params):
+    def _starred(self, key: str, formatter) -> dict:
         index = self.index()
         albums = sorted((index.albums[album] for album in index.starred), key=lambda album: album["name"].casefold())
-        return {"starred2": {"artist": [], "album": [index.album_view(album) for album in albums], "song": []}}
+        return {key: {"artist": [], "album": [formatter(index, album) for album in albums], "song": []}}
+
+    def _m_getStarred2(self, params):
+        return self._starred("starred2", Index.album_view)
 
     def _m_getStarred(self, params):
-        index = self.index()
-        albums = sorted((index.albums[album] for album in index.starred), key=lambda album: album["name"].casefold())
-        return {"starred": {"artist": [], "album": [index.album_child(album) for album in albums], "song": []}}
+        return self._starred("starred", Index.album_child)
 
     # Browsing by folders, as the older players do: an artist holds albums, an album songs
 
@@ -611,8 +608,7 @@ class Api:
         data = self.source.cover(album["path"]) if album else None
         if not data:
             return Response(404, "text/plain", b"no cover")
-        kind = "png" if data.startswith(b"\x89PNG") else "webp" if data.startswith(b"RIFF") else "jpeg"
-        return Response(200, f"image/{kind}", data, headers={"Cache-Control": "private, max-age=86400"})
+        return Response(200, image_mime(data), data, headers={"Cache-Control": "private, max-age=86400"})
 
     def _star(self, params, on: bool):
         """A star on an album puts it among the favourites; songs and artists have none to keep it in."""
@@ -640,23 +636,16 @@ class Api:
         return {}
 
 
-_RANGE = re.compile(r"bytes=(\d*)-(\d*)$")
-
-
 def _send_file(path: Path, content_type: str, asked: str) -> Response:
     """A file, whole or the bytes a seeking player asks for."""
     size = path.stat().st_size
     headers = {"Accept-Ranges": "bytes"}
-    match = _RANGE.match(asked.strip())
-    if not match or not (match[1] or match[2]):
+    bounds = parse_range(asked, size)
+    if bounds is None:
         return Response(200, content_type, path=path, start=0, length=size, headers=headers)
-    if match[1]:
-        start = int(match[1])
-        end = min(int(match[2]), size - 1) if match[2] else size - 1
-    else:  # "bytes=-500": the last 500
-        start, end = max(0, size - int(match[2])), size - 1
-    if start > end:
+    if bounds == (-1, -1):
         return Response(416, "text/plain", b"", headers={**headers, "Content-Range": f"bytes */{size}"})
+    start, end = bounds
     return Response(206, content_type, path=path, start=start, length=end - start + 1,
                     headers={**headers, "Content-Range": f"bytes {start}-{end}/{size}"})
 
@@ -780,14 +769,7 @@ def _handler(api: Api):
                 self.end_headers()
                 if not head:
                     with response.path.open("rb") as source:
-                        source.seek(response.start)
-                        left = response.length or 0
-                        while left > 0:
-                            chunk = source.read(min(256 * 1024, left))
-                            if not chunk:
-                                break
-                            self.wfile.write(chunk)
-                            left -= len(chunk)
+                        stream_file_range(source, self.wfile, response.start, response.length or 0)
                 return
             body = response.body or b""
             self.send_header("Content-Length", str(len(body)))

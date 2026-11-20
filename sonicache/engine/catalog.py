@@ -348,6 +348,28 @@ def discography(link: str) -> list[dict]:
     return releases[::-1]
 
 
+def expand_links(links: list[str], *, keep_failed: bool = False,
+                 on_expanded=None, on_error=None) -> list[str]:
+    """Replaces each artist link with its albums and EPs, oldest first."""
+    expanded = []
+    for link in links:
+        if not is_artist_link(link):
+            expanded.append(link)
+            continue
+        try:
+            releases = discography(link)
+        except SourceError as e:
+            if on_error:
+                on_error(link, e)
+            if keep_failed:
+                expanded.append(link)
+            continue
+        if on_expanded:
+            on_expanded(link, releases)
+        expanded += [release["link"] for release in releases] or ([link] if keep_failed else [])
+    return expanded
+
+
 def _deezer_artist_page(artist_id: str) -> dict:
     info = _deezer_object(f"artist/{artist_id}")
     items, url = [], f"https://api.deezer.com/artist/{artist_id}/albums?limit=100"

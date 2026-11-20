@@ -1,7 +1,7 @@
 name: ffmpeg mirror for macOS
 
 # The macOS builds take a static ffmpeg from ffmpeg.martin-riedl.de. When that
-# server does not answer, scripts/fetch-vendor.sh takes the same build from this
+# server does not answer, scripts/fetch_vendor.py takes the same build from this
 # repository's "ffmpeg-macos" release, which this workflow fills: from the server
 # when it answers, else from the ffmpeg inside the latest release's .dmg files,
 # which came from it. Run by hand: Actions -> ffmpeg mirror for macOS -> Run workflow.

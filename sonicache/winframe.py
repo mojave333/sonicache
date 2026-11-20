@@ -11,7 +11,6 @@ without a window.
 from __future__ import annotations
 
 import sys
-import threading
 import time
 
 EDGES = ("n", "s", "e", "w", "ne", "nw", "se", "sw")
@@ -101,11 +100,20 @@ if sys.platform == "win32":
     _user32.GetWindowLongW.argtypes = [wintypes.HWND, ctypes.c_int]
     _user32.GetWindowLongW.restype = ctypes.c_long
     _user32.SetWindowLongW.argtypes = [wintypes.HWND, ctypes.c_int, ctypes.c_long]
-    _LRESULT = ctypes.c_ssize_t
-    _WNDPROC = ctypes.WINFUNCTYPE(_LRESULT, wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM)
+    LRESULT = ctypes.c_ssize_t
+    WNDPROC = ctypes.WINFUNCTYPE(LRESULT, wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM)
+
+    class WNDCLASSW(ctypes.Structure):
+        _fields_ = [
+            ("style", wintypes.UINT), ("lpfnWndProc", WNDPROC), ("cbClsExtra", ctypes.c_int),
+            ("cbWndExtra", ctypes.c_int), ("hInstance", wintypes.HINSTANCE), ("hIcon", wintypes.HICON),
+            ("hCursor", wintypes.HANDLE), ("hbrBackground", wintypes.HBRUSH),
+            ("lpszMenuName", wintypes.LPCWSTR), ("lpszClassName", wintypes.LPCWSTR),
+        ]
+
     _user32.SetWindowLongPtrW.restype = ctypes.c_void_p
     _user32.SetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int, ctypes.c_void_p]
-    _user32.CallWindowProcW.restype = _LRESULT
+    _user32.CallWindowProcW.restype = LRESULT
     _user32.CallWindowProcW.argtypes = [ctypes.c_void_p, wintypes.HWND, wintypes.UINT, wintypes.WPARAM,
                                         wintypes.LPARAM]
 
@@ -126,7 +134,7 @@ if sys.platform == "win32":
         """MARGINS: how far the system's frame is drawn into the window, side by side."""
         _fields_ = [("left", ctypes.c_int), ("right", ctypes.c_int), ("top", ctypes.c_int), ("bottom", ctypes.c_int)]
 
-    def _frame_style(hwnd: int) -> None:
+    def restore_frame_style(hwnd: int) -> None:
         """The marks of a framed window, and a frame one pixel into the page.
 
         The system draws a window's shadow, and on Windows 11 its thin edge and round
@@ -142,10 +150,6 @@ if sys.platform == "win32":
             ctypes.windll.dwmapi.DwmExtendFrameIntoClientArea(hwnd, ctypes.byref(_Margins(1, 1, 1, 1)))
         except (AttributeError, OSError):  # no desktop composition: the window goes without
             pass
-
-    def restore_frame_style(hwnd: int) -> None:
-        """Puts the frame's marks back after something took them off: pywebview's whole screen does."""
-        _frame_style(hwnd)
 
     def keep_system_frame_style(hwnd: int) -> None:
         """Gives a window that has no frame the style of one that has, and draws none of it.
@@ -179,10 +183,10 @@ if sys.platform == "win32":
                 return 0  # the client area is the whole window
             return _user32.CallWindowProcW(chain[0], handle, message, wparam, lparam)
 
-        proc = _WNDPROC(window_proc)
+        proc = WNDPROC(window_proc)
         chain[0] = _user32.SetWindowLongPtrW(hwnd, GWLP_WNDPROC, ctypes.cast(proc, ctypes.c_void_p))
         _hooks[hwnd] = (proc, chain)
-        _frame_style(hwnd)
+        restore_frame_style(hwnd)
 
     def is_maximized(hwnd: int) -> bool:
         return bool(_user32.IsZoomed(hwnd))
@@ -255,8 +259,3 @@ else:  # a window with a frame of its own needs none of this
 
     def resize(hwnd: int, edge: str, minimum: tuple[int, int]) -> None:
         return None
-
-
-def in_background(function, *args) -> None:
-    """Runs a drag or a resize beside the page's call, which must not wait for the button to come up."""
-    threading.Thread(target=function, args=args, daemon=True).start()

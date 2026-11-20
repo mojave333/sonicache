@@ -14,6 +14,7 @@ nothing and notices go through the system's own command, when there is one.
 from __future__ import annotations
 
 import ctypes
+import json
 import shutil
 import subprocess
 import sys
@@ -57,16 +58,7 @@ class _NotifyIconData(ctypes.Structure):
 
 
 if SUPPORTED:
-    _LRESULT = ctypes.c_ssize_t
-    _WNDPROC = ctypes.WINFUNCTYPE(_LRESULT, wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM)
-
-    class _WndClass(ctypes.Structure):
-        _fields_ = [
-            ("style", wintypes.UINT), ("lpfnWndProc", _WNDPROC), ("cbClsExtra", ctypes.c_int),
-            ("cbWndExtra", ctypes.c_int), ("hInstance", wintypes.HINSTANCE), ("hIcon", wintypes.HICON),
-            ("hCursor", wintypes.HANDLE), ("hbrBackground", wintypes.HBRUSH),
-            ("lpszMenuName", wintypes.LPCWSTR), ("lpszClassName", wintypes.LPCWSTR),
-        ]
+    from .winframe import LRESULT as _LRESULT, WNDCLASSW as _WndClass, WNDPROC as _WNDPROC
 
     _user32 = ctypes.WinDLL("user32", use_last_error=True)
     _shell32 = ctypes.WinDLL("shell32", use_last_error=True)
@@ -258,7 +250,7 @@ class Tray:
 def notify_elsewhere(title: str, text: str) -> bool:
     """A notification on macOS and Linux, through the system's own command."""
     if sys.platform == "darwin":
-        script = f"display notification {_applescript(text)} with title {_applescript(title)}"
+        script = f"display notification {json.dumps(text, ensure_ascii=False)} with title {json.dumps(title, ensure_ascii=False)}"
         command = ["osascript", "-e", script]
     elif shutil.which("notify-send"):
         command = ["notify-send", "--app-name=Sonicache", title, text]
@@ -298,7 +290,3 @@ def play_sound(path: Path) -> bool:
         return True
     except OSError:
         return False
-
-
-def _applescript(text: str) -> str:
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'

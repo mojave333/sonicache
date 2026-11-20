@@ -234,11 +234,18 @@ class TestCom:
                 values.release()
 
     def test_collections_take_keys_and_strings(self):
+        import ctypes
+
+        def count(collection) -> int:
+            n = ctypes.c_ulong()
+            mtp._method(collection, 3, ctypes.POINTER(ctypes.c_ulong))(ctypes.byref(n))
+            return n.value
+
         with mtp._com():
             keys = mtp._keys([mtp.NAME, mtp.SIZE])
             ids = mtp._ids_collection(["o1", "o2", "o3"])
             try:
-                assert mtp._count(keys) == 2 and mtp._count(ids) == 3
+                assert count(keys) == 2 and count(ids) == 3
             finally:
                 mtp._release(keys)
                 mtp._release(ids)
@@ -326,7 +333,7 @@ class TestPhonesAsDevices:
         def session(pnp_id):
             opened.append(pnp_id)
             yield FakeWpd()
-        monkeypatch.setattr(mtp, "_session", session)
+        monkeypatch.setattr(mtp, "_Wpd", session)
         [device] = devices.find_devices([])
         with devices.open_target(device) as target:
             assert isinstance(target, MtpTarget) and target.storage_id == "s1"
@@ -357,7 +364,7 @@ class TestPhonesAsDevices:
         @contextlib.contextmanager
         def session(pnp_id):
             yield phone
-        monkeypatch.setattr(mtp, "_session", session)
+        monkeypatch.setattr(mtp, "_Wpd", session)
         monkeypatch.setattr(prefs, "_load_settings", lambda: {"folder": str(music), "library_folders": []})
         api = gui.Api()
         [device] = api.devices()

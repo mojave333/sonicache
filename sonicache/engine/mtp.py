@@ -227,13 +227,6 @@ def _is_apple(maker: str, pnp_id: str) -> bool:
 _FOUND: dict[str, tuple[float, Phone | None]] = {}
 
 
-@contextlib.contextmanager
-def _session(pnp_id: str):
-    """A phone opened for as long as a preview or a sync needs it."""
-    with _Wpd(pnp_id) as wpd:
-        yield wpd
-
-
 def find_phones() -> list[Phone]:
     """The phones plugged in by cable in "File transfer" mode, with their storages.
     WPD lists USB sticks (MSC) and iPhones (PTP, photos only) too: only MTP is a phone to sync."""
@@ -423,12 +416,6 @@ def _com():
     finally:
         if owned:
             ole32.CoUninitialize()
-
-
-def _count(collection) -> int:
-    count = ctypes.c_ulong()
-    _method(collection, 3, ctypes.POINTER(ctypes.c_ulong))(ctypes.byref(count))
-    return count.value
 
 
 def _keys(keys: list[tuple[str, int]]):

@@ -22,7 +22,7 @@ from typing import Callable
 
 import yt_dlp
 from mutagen import File as MutagenFile
-from mutagen.flac import Picture
+from mutagen.flac import FLAC, Picture
 from mutagen.id3 import (APIC, ID3, TALB, TCMP, TCON, TDRC, TIT2, TPE1, TPE2, TPOS, TRCK, TSRC, USLT,
                         ID3NoHeaderError)
 from mutagen.mp4 import MP4, MP4Cover, MP4FreeForm
@@ -51,18 +51,20 @@ FORMER_MARKER_NAME = ".trackhound.json"
 MARKER_NAMES = (MARKER_NAME, FORMER_MARKER_NAME)
 
 
+_ITUNES_REL_PATHS = (
+    ("iTunes", "iTunes Media", "Automatically Add to iTunes"),
+    ("iTunes", "iTunes Media", "Автоматически добавлять в iTunes"),
+    ("Apple Music", "Media", "Automatically Add to Apple Music"),
+    ("Apple Music", "Media", "Автоматически добавлять в Apple Music"),
+    ("Music", "Media.localized", "Automatically Add to Music.localized"),
+    ("Music", "Media", "Automatically Add to Music"),
+)
+_ITUNES_FOLDER_NAMES = frozenset(rel[-1].casefold() for rel in _ITUNES_REL_PATHS)
+
+
 def _is_itunes_folder(folder: Path | str) -> bool:
     """Whether a folder is or sits inside an iTunes / Apple Music auto-add folder."""
-    names = {
-        "automatically add to itunes",
-        "автоматически добавлять в itunes",
-        "automatically add to apple music",
-        "автоматически добавлять в apple music",
-        "automatically add to music.localized",
-        "automatically add to music",
-    }
-    parts = {part.casefold() for part in Path(folder).parts}
-    return bool(parts & names)
+    return bool({part.casefold() for part in Path(folder).parts} & _ITUNES_FOLDER_NAMES)
 
 
 def _staging_folder() -> Path:
@@ -74,37 +76,11 @@ def _staging_folder() -> Path:
 def find_itunes_folder(home: Path | None = None) -> Path | None:
     """Finds the auto-add folder for iTunes or Apple Music if present."""
     base = home or Path.home()
-    music_dirs = [base / "Music", base / "Музыка"]
-
-    for music in music_dirs:
-        # iTunes on Windows / older macOS
-        itunes_media = music / "iTunes" / "iTunes Media"
-        if itunes_media.is_dir():
-            for name in ("Automatically Add to iTunes", "Автоматически добавлять в iTunes"):
-                candidate = itunes_media / name
-                if candidate.is_dir():
-                    return candidate
-
-        # Apple Music on Windows
-        am_media = music / "Apple Music" / "Media"
-        if am_media.is_dir():
-            for name in ("Automatically Add to Apple Music", "Автоматически добавлять в Apple Music"):
-                candidate = am_media / name
-                if candidate.is_dir():
-                    return candidate
-
-        # Apple Music on macOS
-        mac_media = music / "Music" / "Media.localized"
-        if mac_media.is_dir():
-            candidate = mac_media / "Automatically Add to Music.localized"
+    for music in (base / "Music", base / "Музыка"):
+        for rel in _ITUNES_REL_PATHS:
+            candidate = music.joinpath(*rel)
             if candidate.is_dir():
                 return candidate
-        mac_media_plain = music / "Music" / "Media"
-        if mac_media_plain.is_dir():
-            candidate = mac_media_plain / "Automatically Add to Music"
-            if candidate.is_dir():
-                return candidate
-
     return None
 
 
@@ -348,7 +324,7 @@ class Downloader:
             folder.mkdir(parents=True, exist_ok=True)
             if not single and not _is_itunes_folder(folder):
                 _write_marker(folder, album, link)
-            cover = self._fetch_cover(album.cover_url)
+            cover = fetch_cover(album.cover_url, self.log)
             if cover and not single and not _is_itunes_folder(folder) and not (folder / "cover.jpg").exists():
                 (folder / "cover.jpg").write_bytes(cover)
 
@@ -473,7 +449,7 @@ class Downloader:
                         raise
                     self.log(t("! {label}: не скачалось с {source} ({error}), "
                                "пробую другой источник", label=label,
-                               source=source or t("исходной ссылки"), error=_error_text(e)))
+                               source=source or t("исходной ссылки"), error=_describe(e)[1]))
                     _clear_partials(work_folder, stem)
                     match, source = following, t(SOURCE_NAMES.get(following.source, "")) or album.service
                     retry = True
@@ -534,14 +510,13 @@ class Downloader:
         self._track_event(track, "download", source=source, retry=retry,
                           percent=clock.percent() if clock else 0,
                           **({"eta": round(clock.remaining(), 1)} if clock else {}))
-        path = self._download_audio(match, folder, stem, track, source, retry)
+        path = self._download_audio(match, folder, stem, track, clock)
         _check_duration(path, track)
         return path
 
-    def _download_audio(self, match: Match, folder: Path, stem: str, track: Track, source: str,
-                        retry: bool = False) -> Path:
+    def _download_audio(self, match: Match, folder: Path, stem: str, track: Track,
+                        clock: Clock | None = None) -> Path:
         audio_format = self.options.audio_format
-        clock = self._step(track, "prepare")
 
         def on_progress(status: dict) -> None:
             if self.stop_event.is_set():
@@ -641,9 +616,6 @@ class Downloader:
                 self.events("track", {"id": entry["track"].id, "state": "download", "text": "",
                                       "source": entry["source"], "retry": entry["retry"],
                                       "percent": clock.percent(), "eta": round(clock.remaining(), 1)})
-
-    def _fetch_cover(self, url: str) -> bytes | None:
-        return fetch_cover(url, self.log)
 
 
 def fetch_cover(url: str, say: Callable[[str], None]) -> bytes | None:
@@ -928,10 +900,6 @@ def _describe(error: Exception) -> tuple[str, str]:
     return code, text or type(error).__name__
 
 
-def _error_text(error: Exception) -> str:
-    return _describe(error)[1]
-
-
 def _check_duration(path: Path, track: Track) -> None:
     """Rejects truncated audio, e.g. 30-second previews of SoundCloud Go+ tracks."""
     audio = MutagenFile(path)
@@ -967,6 +935,115 @@ _ID3_TEXT = {"TIT2": TIT2, "TPE1": TPE1, "TALB": TALB, "TPE2": TPE2, "TRCK": TRC
              "TDRC": TDRC, "TCON": TCON, "TSRC": TSRC}
 
 
+def write_tag_values(path: Path, values: dict[str, object], *, clear: bool = False,
+                     fresh_id3: bool = False, cover_mime: str = "") -> None:
+    """Writes a dict of TAG_FRAMES keys to MP3, M4A/MP4/AAC, Opus, FLAC or other Mutagen files.
+
+    With clear=True, empty values remove the corresponding frame/atom.
+    With fresh_id3=True, an MP3 starts from a clean ID3v2.3 header instead of updating existing frames.
+    """
+    cover = values.get("cover")
+    mime = cover_mime or (
+        "image/png" if isinstance(cover, bytes) and cover.startswith(b"\x89PNG")
+        else "image/webp" if isinstance(cover, bytes) and cover.startswith(b"RIFF")
+        else "image/jpeg"
+    )
+    ext = path.suffix.lower()
+
+    if ext in (".m4a", ".mp4", ".aac"):
+        frames = TAG_FRAMES[".m4a"]
+        audio = MP4(path)
+        if audio.tags is None:
+            audio.add_tags()
+        for key, value in values.items():
+            frame = frames.get(key)
+            if not frame:
+                continue
+            if not value:
+                if clear:
+                    audio.tags.pop(frame, None)
+                continue
+            if key in ("track", "disc"):
+                if isinstance(value, tuple):
+                    audio.tags[frame] = [value]
+                elif str(value).isdigit():
+                    audio.tags[frame] = [(int(value), 0)]
+            elif key == "cover":
+                image_format = MP4Cover.FORMAT_PNG if mime == "image/png" else MP4Cover.FORMAT_JPEG
+                audio.tags[frame] = [MP4Cover(value, imageformat=image_format)]
+            elif key == "isrc":
+                audio.tags[frame] = [MP4FreeForm(value.encode("ascii", "ignore"))]
+            elif key == "compilation":
+                audio.tags[frame] = bool(value)
+            else:
+                audio.tags[frame] = [value] if isinstance(value, str) else value
+        audio.save()
+
+    elif ext == ".mp3":
+        frames = TAG_FRAMES[".mp3"]
+        tags, version = ID3(), 3  # ID3v2.3 for Windows Explorer and old players
+        if not fresh_id3:
+            try:
+                tags = ID3(path)
+                # A v2.4 file stays one: saving it as v2.3 would drop the frames v2.3 lacks
+                version = 4 if tags.version >= (2, 4, 0) else 3
+            except ID3NoHeaderError:
+                pass
+        for key, value in values.items():
+            frame = frames.get(key)
+            if not frame:
+                continue
+            if clear:
+                tags.delall(frame)
+            if not value:
+                continue
+            if key == "lyrics":
+                tags.add(USLT(encoding=3, lang="und", desc="", text=value))
+            elif key == "cover":
+                tags.add(APIC(encoding=3, mime=mime, type=3, desc="Cover", data=value))
+            elif key == "compilation":
+                tags.add(TCMP(encoding=3, text="1"))
+            elif key in ("track", "disc"):
+                text = "{}/{}".format(*value) if isinstance(value, tuple) else str(value)
+                tags.add(_ID3_TEXT[frame](encoding=3, text=text))
+            else:
+                tags.add(_ID3_TEXT[frame](encoding=3, text=value))
+        tags.save(path, v2_version=version)
+
+    else:
+        frames = TAG_FRAMES[".opus"]
+        audio = OggOpus(path) if ext == ".opus" else MutagenFile(path)
+        if audio is None:
+            raise ValueError("Unsupported format")
+        for key, value in values.items():
+            frame = frames.get(key)
+            if not frame:
+                continue
+            if not value:
+                if clear:
+                    audio.pop(frame, None)
+                continue
+            if key in ("track", "disc"):
+                if isinstance(value, tuple):
+                    audio[frame] = str(value[0])
+                    audio["tracktotal" if key == "track" else "disctotal"] = str(value[1])
+                else:
+                    audio[frame] = [str(value)]
+            elif key == "compilation":
+                audio[frame] = "1"
+            elif key == "cover":
+                picture = Picture()
+                picture.type, picture.mime, picture.desc, picture.data = 3, mime, "Cover", value
+                if isinstance(audio, FLAC):
+                    audio.clear_pictures()
+                    audio.add_picture(picture)
+                else:
+                    audio[frame] = [base64.b64encode(picture.write()).decode("ascii")]
+            else:
+                audio[frame] = [value] if isinstance(value, str) else value
+        audio.save()
+
+
 def _write_tags(path: Path, album: Album, track: Track, cover: bytes | None, words: str = "",
                 fill: bool = False) -> list[str]:
     """Tags the file as this track of this release; answers with what was written.
@@ -996,69 +1073,13 @@ def _write_tags(path: Path, album: Album, track: Track, cover: bytes | None, wor
         "isrc": track.isrc,
     }
     values = {key: value for key, value in values.items() if value}
-    mime = "image/png" if cover and cover.startswith(b"\x89PNG") else "image/jpeg"
-    ext = path.suffix.lower()
-    frames = TAG_FRAMES.get(ext, {})
+    if path.suffix.lower() not in TAG_FRAMES:
+        return []
     have = {key for key, value in read_tags(path).items() if value} if fill else set()
     values = {key: value for key, value in values.items() if key not in have}
     if fill and not values:
         return []
-
-    if ext == ".m4a":
-        audio = MP4(path)
-        if audio.tags is None:
-            audio.add_tags()
-        for key, value in values.items():
-            if key in ("track", "disc"):
-                value = [value]
-            elif key == "cover":
-                image_format = MP4Cover.FORMAT_PNG if mime == "image/png" else MP4Cover.FORMAT_JPEG
-                value = [MP4Cover(value, imageformat=image_format)]
-            elif key == "isrc":
-                value = [MP4FreeForm(value.encode("ascii", "ignore"))]
-            audio.tags[frames[key]] = value
-        audio.save()
-
-    elif ext == ".mp3":
-        tags, version = ID3(), 3  # ID3v2.3 for Windows Explorer and old players
-        if fill:
-            try:
-                tags = ID3(path)
-                # A v2.4 file stays one: saving it as v2.3 would drop the frames v2.3 lacks
-                version = 4 if tags.version >= (2, 4, 0) else 3
-            except ID3NoHeaderError:
-                pass
-        for key, value in values.items():
-            if key == "lyrics":
-                tags.add(USLT(encoding=3, lang="und", desc="", text=value))
-            elif key == "cover":
-                tags.add(APIC(encoding=3, mime=mime, type=3, desc="Cover", data=value))
-            elif key == "compilation":
-                tags.add(TCMP(encoding=3, text="1"))
-            elif key in ("track", "disc"):
-                tags.add(_ID3_TEXT[frames[key]](encoding=3, text="{}/{}".format(*value)))
-            else:
-                tags.add(_ID3_TEXT[frames[key]](encoding=3, text=value))
-        tags.save(path, v2_version=version)
-
-    elif ext == ".opus":
-        audio = OggOpus(path)
-        for key, value in values.items():
-            if key in ("track", "disc"):
-                audio[frames[key]] = str(value[0])
-                audio["tracktotal" if key == "track" else "disctotal"] = str(value[1])
-            elif key == "compilation":
-                audio[frames[key]] = "1"
-            elif key == "cover":
-                picture = Picture()
-                picture.type, picture.mime, picture.desc, picture.data = 3, mime, "Cover", value
-                audio[frames[key]] = base64.b64encode(picture.write()).decode("ascii")
-            else:
-                audio[frames[key]] = value
-        audio.save()
-
-    else:
-        return []
+    write_tag_values(path, values, fresh_id3=not fill)
     return list(values)
 
 

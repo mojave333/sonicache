@@ -73,10 +73,6 @@ def load() -> list[dict]:
     return [kept for kept in map(_playlist, logs.read_json(playlists_file(), list)) if kept]
 
 
-def _save(playlists: list[dict]) -> None:
-    logs.write_json(playlists_file(), playlists)
-
-
 def save(playlist_id: str | None, name: str, tracks: list[dict]) -> dict:
     """Writes one playlist, a new one when there is no id, and returns it."""
     with _lock:
@@ -89,7 +85,7 @@ def save(playlist_id: str | None, name: str, tracks: list[dict]) -> dict:
         found.update({"name": name, "tracks": tracks, "modified": now})
         kept = _playlist(found)
         playlists[playlists.index(found)] = kept
-        _save(playlists)
+        logs.write_json(playlists_file(), playlists)
         return kept
 
 
@@ -102,13 +98,13 @@ def add(playlist_id: str, tracks: list[dict]) -> dict | None:
             return None
         found["tracks"] = (found["tracks"] + [kept for kept in map(track, tracks) if kept])[:TRACKS_LIMIT]
         found["modified"] = int(time.time())
-        _save(playlists)
+        logs.write_json(playlists_file(), playlists)
         return found
 
 
 def delete(playlist_id: str) -> None:
     with _lock:
-        _save([entry for entry in load() if entry["id"] != playlist_id])
+        logs.write_json(playlists_file(), [entry for entry in load() if entry["id"] != playlist_id])
         _forget_cover(playlist_id)
 
 

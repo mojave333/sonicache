@@ -22,15 +22,8 @@ function swapIcon(use, href) {
   icon.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 160, easing: "ease-out" });
 }
 
-const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function librarySorts(tab = state.library.tab) {
-  return { albums: LIBRARY_SORTS, tracks: TRACK_SORTS, artists: ARTIST_SORTS, playlists: PLAYLIST_SORTS }[tab];
-}
-
-function currentSort(tab = state.library.tab) {
-  return state.library.sorts[tab];
-}
+const reducedMotionMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
+const reduceMotion = () => reducedMotionMedia.matches;
 
 // The bar above the list: what is going on in the library when something is,
 // else what it holds. A folder being read or holding nothing says so in the
@@ -44,9 +37,7 @@ function renderLibrarySummary() {
 
 // The name of what the library shows, as its list of views has it
 function libraryTitle() {
-  const { tab, favouritesOnly } = state.library;
-  if (tab === "albums" && favouritesOnly) return t("Избранное");
-  return t({ albums: "Альбомы", tracks: "Треки", artists: "Исполнители", playlists: "Плейлисты" }[tab]);
+  return t({ albums: "Альбомы", tracks: "Треки", artists: "Исполнители", playlists: "Плейлисты" }[state.library.tab]);
 }
 
 function libraryNote() {
@@ -89,10 +80,9 @@ function librarySummary() {
     return [t("{tracks} {trackWord}", { tracks: list.length, trackWord: plural(list.length, "трек", "трека", "треков") }),
       formatLength(seconds)].join(" · ");
   }
-  const held = state.library.favouritesOnly ? items.filter(isFavourite) : items;
-  const albums = held.filter((item) => item.album).length;
-  const tracks = held.reduce((total, item) => total + item.tracks, 0);
-  const size = held.reduce((total, item) => total + item.size, 0);
+  const albums = items.filter((item) => item.album).length;
+  const tracks = items.reduce((total, item) => total + item.tracks, 0);
+  const size = items.reduce((total, item) => total + item.size, 0);
   const parts = albums ? [t("{albums} {albumWord}",
     { albums, albumWord: plural(albums, "альбом", "альбома", "альбомов") })] : [];
   parts.push(t("{tracks} {trackWord}",
@@ -126,7 +116,7 @@ async function loadLibrary() {
   let early = false;
   let cachedSig = "";
   if (!library.items.length) {
-    const cached = await Promise.resolve().then(() => api().library_cached(folders)).catch(() => []);
+    const cached = await safeCall(() => api().library_cached(folders), []);
     if (token !== library.token) return;
     if (cached?.length) {
       cachedSig = cached.map((it) => `${it.path}:${it.modified}`).join("|");
@@ -207,6 +197,8 @@ async function loadTracks() {
 function renderLibrary({ enter = false } = {}) {
   const library = state.library;
   const { tab } = library;
+  if (!Array.isArray(state.playlists.items)) state.playlists.items = [];
+  if (tab === "tracks" && library.trackList.stale && !library.trackList.loading) loadTracks();
   const grid = tab === "albums" && library.view === "grid";
   $("#library").hidden = !(tab === "albums" && !grid);
   $("#library-head").hidden = !(tab === "albums" && !grid);
@@ -218,24 +210,17 @@ function renderLibrary({ enter = false } = {}) {
   $("#view-library").dataset.tab = tab;
   $("#playlist-new").hidden = tab !== "playlists";
   $("#playlist-import").hidden = tab !== "playlists";
-  $("#library-view").hidden = tab !== "albums";
-  syncRadios($("#library-view"), "data-library-view", library.view);
-  renderSortPickers();
   renderGenre();
-  if (tab === "playlists") $("#library-shuffle").hidden = true;
   const shownCount = tab === "albums" ? renderAlbums(grid, enter)
-    : tab === "tracks" ? renderTracks(enter) : tab === "playlists" ? renderPlaylists(enter) : renderArtists(enter);
+    : tab === "tracks" ? renderTracks() : tab === "playlists" ? renderPlaylists(enter) : renderArtists(enter);
   renderSelection(); // and with it the bar above the list
   renderLibrarySide();
 
   const empty = $("#library-empty");
   empty.hidden = shownCount > 0;
-  const query = $("#library-filter").value.trim();
+  const query = (library.query || "").trim();
   let [title, text] = [t("Ничего не найдено"), query ? t("По запросу «{query}»", { query })
     : t("В жанре «{genre}»", { genre: genreName() })];
-  if (library.favouritesOnly && tab === "albums" && !query && !library.genre) {
-    [title, text] = [t("Избранного пока нет"), t("Откройте альбом и нажмите на сердечко: он появится здесь")];
-  }
   const loading = library.loading || (tab === "tracks" && library.trackList.loading);
   // A turntable with no record for an empty folder, a radio finding no station for
   // a search that turned nothing up, and no picture while the folder is still being read
@@ -257,10 +242,14 @@ function renderLibrary({ enter = false } = {}) {
   picture.hidden = !scene;
   if (scene) picture.dataset.scene = scene;
   drawAscii();
+  renderColumnBrowser();
+  syncLibraryTabs();
+  syncArtworkDock();
+  syncStatusFooter();
 }
 
 function libraryQuery() {
-  return $("#library-filter").value.trim().toLocaleLowerCase();
+  return (state.library.query || "").trim().toLocaleLowerCase();
 }
 
 // The genres a file names: "Alternative Rock; Rock" is two, the way this
@@ -294,20 +283,16 @@ function genreName() {
   return (genre && libraryGenres().find((entry) => entry.key === genre)?.name) || "";
 }
 
-// The genre is chosen in the list of views. Here it is checked against the tags, shown beside the name of the
-// view as something a click takes off, and the shuffle is named after it
+// The genre is chosen in the list of views. Here it is checked against the tags and shown beside the name of the
+// view as something a click takes off
 function renderGenre() {
   const library = state.library;
-  const shuffle = $("#library-shuffle");
   // A genre gone from the folders after it was read again lets the library go back to all
   if (library.genre && !genreName()) library.genre = "";
   const genre = genreName();
   const chip = $("#library-genre");
   chip.hidden = !genre || library.tab === "playlists"; // the playlists are not narrowed by it
   $("span", chip).textContent = genre;
-  shuffle.title = genre ? t("Слушать «{genre}» вперемешку", { genre }) : t("Слушать всю библиотеку вперемешку");
-  shuffle.setAttribute("aria-label", shuffle.title);
-  shuffle.hidden = !library.items.length;
 }
 
 function sortBy(list, sorts, { key, dir }, tieBreak) {
@@ -323,8 +308,7 @@ function renderAlbums(grid, enter) {
   const library = state.library;
   const needle = libraryQuery();
   const matches = (artist, title) => !needle || `${artist} ${title}`.toLocaleLowerCase().includes(needle);
-  const found = library.items.filter((item) => inGenre(item.genre) && matches(item.artist, item.title)
-    && (!library.favouritesOnly || isFavourite(item)));
+  const found = library.items.filter((item) => inGenre(item.genre) && matches(item.artist, item.title));
   const shown = sortBy(found, LIBRARY_SORTS, library.sorts.albums, (a, b) => COLLATOR.compare(a.title, b.title));
   library.shown = shown.map((item) => item.path);
   // Something the filter hides must not stay selected: a batch delete would
@@ -347,7 +331,7 @@ function renderAlbums(grid, enter) {
       const nameKey = `${(job.artist || "").toLocaleLowerCase()}|${(job.title || "").toLocaleLowerCase()}`;
       if (!job.single && present.has(folderKey)) downloading.set(folderKey, job);
       else if (!job.single && byName.has(nameKey)) downloading.set(byName.get(nameKey), job);
-      else if (!library.genre && !library.favouritesOnly && matches(job.artist, job.title)) fresh.push(job);
+      else if (!library.genre && matches(job.artist, job.title)) fresh.push(job);
     }
   }
   const downloadOf = (item) => (downloading.size ? downloading.get(pathKey(item.path)) : undefined);
@@ -447,21 +431,51 @@ function showJob(job) {
   job.node.scrollIntoView({ block: "nearest", behavior: reduceMotion() ? "auto" : "smooth" });
 }
 
-function renderTracks(enter) {
+function renderTracks() {
+  if (itunesState.trackChunkRaf) {
+    cancelAnimationFrame(itunesState.trackChunkRaf);
+    itunesState.trackChunkRaf = 0;
+  }
   const list = state.library.trackList;
   const needle = libraryQuery();
-  const found = list.items.filter((track) => inGenre(track.genre)
-    && (!needle || `${track.title} ${track.artists} ${track.album}`.toLocaleLowerCase().includes(needle)));
-  // Tracks that tie (one album's tracks share a date) keep the album's own order
+  const cbArtist = itunesState.cbArtist;
+  const cbAlbum = itunesState.cbAlbum;
+  const found = list.items.filter((track) => {
+    if (!inGenre(track.genre)) return false;
+    if (cbAlbum && track.entry !== cbAlbum) return false;
+    if (cbArtist) {
+      const art = (track.album_artist || track.artists || "").toLocaleLowerCase();
+      if (art !== cbArtist && !(track.artists || "").toLocaleLowerCase().includes(cbArtist)) return false;
+    }
+    if (!needle) return true;
+    track._search ??= `${track.title} ${track.artists} ${track.album}`.toLocaleLowerCase();
+    return track._search.includes(needle);
+  });
   const albumOrder = TRACK_SORTS.album.value;
   const shown = sortBy(found, TRACK_SORTS, state.library.sorts.tracks, (a, b) => compare(albumOrder(a), albumOrder(b)));
-  const rows = shown.map(createLibraryTrack);
-  $("#library-tracks").replaceChildren(...rows);
-  markPlayingRows();
-  if (rows[0]) rows[0].tabIndex = 0;
-  if (enter && rows.length && !reduceMotion()) {
-    $("#library-tracks").animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
-                                 { duration: 300, easing: EMPHASIZED });
+  list.shown = shown;
+  const box = $("#library-tracks");
+  const firstBatch = shown.slice(0, 120).map(createLibraryTrack);
+  if (firstBatch[0]) firstBatch[0].tabIndex = 0;
+  box.replaceChildren(...firstBatch);
+
+  if (shown.length > 120) {
+    let offset = 120;
+    const appendNext = () => {
+      if (state.library.tab !== "tracks") {
+        itunesState.trackChunkRaf = 0;
+        return;
+      }
+      const chunk = shown.slice(offset, offset + 250).map(createLibraryTrack);
+      box.append(...chunk);
+      offset += 250;
+      if (offset < shown.length) {
+        itunesState.trackChunkRaf = requestAnimationFrame(appendNext);
+      } else {
+        itunesState.trackChunkRaf = 0;
+      }
+    };
+    itunesState.trackChunkRaf = requestAnimationFrame(appendNext);
   }
   return shown.length;
 }
@@ -508,85 +522,8 @@ function artistCounts(artist) {
   return parts.join(", ");
 }
 
-// Cards rise into place one after another, the first screenful only: a delay
-// for card 300 would be a wait, not a flourish
-function playEntrance(container, enter) {
-  container.classList.remove("entering");
-  if (!enter || reduceMotion()) return;
-  void container.offsetWidth; // restart the animation on a container that played it before
-  container.classList.add("entering");
-  setTimeout(() => container.classList.remove("entering"), 900);
-}
-
-function renderSortPickers() {
-  const sorts = librarySorts();
-  const { key, dir } = currentSort();
-  const sortPick = $("#library-sort");
-  sortPick.replaceChildren(...Object.entries(sorts).map(([name, sort]) => new Option(t(sort.label), name)));
-  sortPick.value = key;
-  const labels = ORDER_LABELS[sorts[key].kind];
-  const orderPick = $("#library-order");
-  orderPick.replaceChildren(new Option(t(labels[sorts[key].dir]), String(sorts[key].dir)),
-                            new Option(t(labels[-sorts[key].dir]), String(-sorts[key].dir)));
-  orderPick.value = String(dir);
-  renderSortMenu(sorts, key, dir, labels);
-}
-
-// What the library is sorted by and which way, in one button; its menu lists the
-// sorts of the tab being shown and the two directions that go with the one chosen
-function renderSortMenu(sorts, key, dir, labels) {
-  const order = `${t(sorts[key].label)} · ${t(labels[dir])}`;
-  $("#library-sort-label").textContent = order;
-  // In a narrow window the button is its icon alone, and says the order when asked
-  $("#library-sort-button").title = `${t("Сортировка")}: ${order}`;
-  const menu = $("#library-sort-menu");
-  const item = (attribute, value, text, checked) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.setAttribute("role", "menuitemradio");
-    button.setAttribute("aria-checked", String(checked));
-    button.dataset[attribute] = value;
-    button.innerHTML = '<svg class="icon sm check" aria-hidden="true"><use href="#i-check"/></svg><span class="menu-name"></span>';
-    $(".menu-name", button).textContent = text;
-    return button;
-  };
-  const label = (text) => Object.assign(document.createElement("p"), { className: "menu-label", textContent: t(text) });
-  const divider = Object.assign(document.createElement("div"), { className: "menu-divider" });
-  divider.setAttribute("role", "separator");
-  menu.replaceChildren(
-    label("Сортировка"),
-    ...Object.entries(sorts).map(([name, sort]) => item("sortKey", name, t(sort.label), name === key)),
-    divider,
-    label("Порядок"),
-    ...[sorts[key].dir, -sorts[key].dir].map((value) => item("sortDir", String(value), t(labels[value]), value === dir)));
-}
-
-function setSortMenuOpen(open, restoreFocus = true) {
-  const menu = $("#library-sort-menu");
-  const wasOpen = !menu.hidden;
-  menu.hidden = !open;
-  $("#library-sort-button").setAttribute("aria-expanded", String(open));
-  if (open) ($("[aria-checked=true]", menu) || $("button", menu)).focus();
-  else if (wasOpen && restoreFocus) $("#library-sort-button").focus();
-}
-
-// The library's "more": opening its folder and reading it again, wanted now and then
-function setMoreMenuOpen(open, restoreFocus = true) {
-  const menu = $("#library-more-menu");
-  const wasOpen = !menu.hidden;
-  menu.hidden = !open;
-  $("#library-more").setAttribute("aria-expanded", String(open));
-  if (open) $("button", menu).focus();
-  else if (wasOpen && restoreFocus) $("#library-more").focus();
-}
-
-function onSortMenuClick(event) {
-  const choice = event.target.closest("[data-sort-key], [data-sort-dir]");
-  if (!choice) return;
-  if (choice.dataset.sortKey) $("#library-sort").value = choice.dataset.sortKey;
-  else $("#library-order").value = choice.dataset.sortDir;
-  setSortMenuOpen(false);
-  onSortPick();
+function playEntrance(container) {
+  container?.classList.remove("entering");
 }
 
 function sortLibraryBy(key) {
@@ -605,24 +542,6 @@ function renderSortHeader() {
   }
 }
 
-function onSortPick() {
-  const sort = currentSort();
-  const key = $("#library-sort").value;
-  if (key !== sort.key) Object.assign(sort, { key, dir: librarySorts()[key].dir });
-  else sort.dir = Number($("#library-order").value);
-  renderLibrary();
-}
-
-/* Views and the pages drawn over them */
-
-// Another of the library's views is there at once and fades in: it used to wait for the last one to fade
-// out first, which every click in the side list paid for
-function fadeThrough(change) {
-  change();
-  if (reduceMotion()) return;
-  $("#library-panel").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" });
-}
-
 /* The library's list of views, genres and playlists: in the column at the side in a wide window, and in a
    narrower one the menu of the name in the bar */
 
@@ -638,14 +557,11 @@ function setLibrarySideOpen(open, restoreFocus = true) {
   else if (wasOpen && restoreFocus) title.focus();
 }
 
-// One of the library's views: the albums, the tracks, the artists, the playlists, or the albums that are favourites
-async function chooseLibraryView(tab, favourites = false) {
+// One of the library's views: the albums, the tracks, the artists or the playlists
+async function chooseLibraryView(tab) {
   const library = state.library;
   while (!$("#library-page").hidden) await closePage({ instant: true });
-  const changed = library.favouritesOnly !== favourites;
-  library.favouritesOnly = favourites;
   if (tab !== library.tab) showLibraryTab(tab);
-  else if (changed) renderLibrary({ enter: true });
   else renderLibrarySide();
 }
 
@@ -653,11 +569,9 @@ function renderLibrarySide() {
   const library = state.library;
   const side = $("#library-side");
   const top = library.pages[library.pages.length - 1];
-  const view = top?.kind === "playlist" ? ""
-    : library.favouritesOnly && library.tab === "albums" ? "favourites" : library.tab;
+  const view = top?.kind === "playlist" ? "" : library.tab;
   const counts = {
     albums: library.items.filter((item) => item.album).length,
-    favourites: library.items.filter(isFavourite).length,
     tracks: library.items.reduce((total, item) => total + item.tracks, 0),
     artists: libraryArtists().length,
   };
@@ -692,12 +606,28 @@ function renderLibrarySide() {
   renderDeviceSide();
 }
 
-// A row of the list: its name and, beside it, a count; no icon, the name says it
+// A row of the list: its icon, name and count
 function sideItem({ name, count, attributes }) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "side-item";
   for (const [key, value] of Object.entries(attributes)) button.setAttribute(key, value);
+  if ("data-playlist" in attributes) {
+    const id = attributes["data-playlist"];
+    const entry = (state.playlists.items || []).find((p) => p.id === id);
+    const smart = Boolean(entry?.smart) || id === "recent" || id === "top" || id === "added";
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("class", `i ${smart ? "c-purple" : "c-blue"}`);
+    icon.setAttribute("aria-hidden", "true");
+    icon.innerHTML = `<use href="#${smart ? "it-gear" : "it-plist"}"/>`;
+    button.append(icon);
+  } else if ("data-genre" in attributes) {
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("class", "i c-orange");
+    icon.setAttribute("aria-hidden", "true");
+    icon.innerHTML = '<use href="#it-tag"/>';
+    button.append(icon);
+  }
   const label = document.createElement("span");
   label.className = "side-name";
   label.textContent = name;
@@ -716,8 +646,11 @@ function bindLibrarySide() {
     state.library.genre = "";
     renderLibrary({ enter: true });
   });
-  document.addEventListener("pointerdown", (event) => {
-    if (!event.target.closest("#library-side, #library-title")) setLibrarySideOpen(false, false);
+  registerDismissible({
+    inside: "#library-side, #library-title",
+    isOpen: () => $("#view-library").classList.contains("side-open"),
+    close: (focus) => setLibrarySideOpen(false, focus),
+    escape: true,
   });
   side.addEventListener("click", async (event) => {
     const library = state.library;
@@ -753,7 +686,7 @@ function bindLibrarySide() {
       return;
     }
     const view = target.closest("[data-side]");
-    if (view) chooseLibraryView(view.dataset.side === "favourites" ? "albums" : view.dataset.side, view.dataset.side === "favourites");
+    if (view) chooseLibraryView(view.dataset.side);
   });
   // The playlists' heading is a link to all of them, and answers the keys of a button
   $(".side-link", side).addEventListener("keydown", (event) => {
@@ -769,22 +702,18 @@ function showLibraryTab(tab) {
   closePage({ instant: true });
   library.scroll[library.tab] = $("#library-scroll").scrollTop;
   clearSelection();
-  fadeThrough(() => {
-    library.tab = tab;
-    renderLibrary({ enter: true });
-    $("#library-scroll").scrollTop = library.scroll[tab] || 0;
-    if (tab === "tracks") loadTracks();
-    if (tab === "playlists") loadPlaylists();
-    renderStatus();
-  });
+  library.tab = tab;
+  renderLibrary({ enter: true });
+  $("#library-scroll").scrollTop = library.scroll[tab] || 0;
+  if (tab === "tracks") loadTracks();
+  if (tab === "playlists") loadPlaylists();
+  renderStatus();
 }
 
 function setLibraryView(view) {
   if (view === state.library.view) return;
-  fadeThrough(() => {
-    state.library.view = view;
-    renderLibrary({ enter: true });
-  });
+  state.library.view = view;
+  renderLibrary({ enter: true });
   updateSettings({ library_view: view });
 }
 
@@ -845,14 +774,7 @@ function tidySummary({ files, covers, lyrics, missed, stopped }) {
 }
 
 function renderTidy() {
-  const { running, done, total, paths, gaps } = state.tidy;
-  const button = $("#library-tidy");
-  button.hidden = !running && !gaps.size; // nothing to fill in, nothing to offer
-  // How far it has come is said above the list; the button says what a click does
-  $("span", button).textContent = running ? t("Остановить") : t("Дописать теги");
-  button.title = running
-    ? t("Остановить после текущей записи · {done} из {total}", { done: Math.min(done + 1, total), total })
-    : t("Дописать жанры, обложки, тексты и недостающие теги, ничего не скачивая заново");
+  const { running, paths, gaps } = state.tidy;
   const page = $("#album-page");
   const onPage = $("[data-page-action=tidy]", page);
   onPage.hidden = !gaps.has(page.dataset.path) && !(running && paths.has(page.dataset.path));
@@ -984,7 +906,14 @@ function createLibraryRow(item, download = null) {
     event.stopPropagation();
     downloadAgain([item]);
   });
-  if (item.cover) coverObserver.observe(row);
+  const artistCell = $(".cell-artist", row);
+  if (artistCell) artistCell.textContent = item.artist || "";
+  const genreCell = $(".cell-genre", row);
+  if (genreCell) genreCell.textContent = genresOf(item.genre)[0] || "";
+  const playing = player.info && (player.info.entry === item.path || player.info.path === item.path);
+  const ind = $(".cell-ind", row);
+  if (ind && playing) ind.innerHTML = '<svg aria-hidden="true"><use href="#it-spk"/></svg>';
+  row.draggable = true;
   if (download) markDownloading(row, download);
   return row;
 }
@@ -1015,18 +944,6 @@ async function prefetchCovers(items) {
   for (const path of wanted) {
     if (!state.covers.has(path)) state.covers.set(path, Promise.resolve(found[path] || ""));
   }
-}
-
-// The cover blurred behind the whole page, under the wash of its colours
-function showBackdrop(page, src) {
-  const backdrop = $(".album-backdrop", page);
-  if (backdrop.dataset.src === src) return;
-  backdrop.dataset.src = src;
-  backdrop.hidden = true;
-  backdrop.removeAttribute("src");
-  if (!src) return;
-  backdrop.addEventListener("load", () => { backdrop.hidden = false; }, { once: true });
-  backdrop.src = src;
 }
 
 const thumbCache = new Map();

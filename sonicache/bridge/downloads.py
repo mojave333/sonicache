@@ -20,12 +20,26 @@ from .. import logs, prefs, thumbbar, toast, tray, watch
 from ..engine import batch, catalog, folders
 from ..engine.downloader import Downloader, Options, read_marker
 from ..engine.models import SourceError
-from ..history import HISTORY_LIMIT, _save_history
 from ..i18n import t
 from ..libraryscan import _remember_downloaded
 from ..prefs import _normalize
 from ..system import _clipboard_text, _reveal
 from .window import TITLE, WEB_DIR
+
+HISTORY_LIMIT = 100  # releases remembered between runs
+
+
+def _history_file() -> Path:
+    return logs.data_dir() / "history.json"
+
+
+def _load_history() -> list[dict]:
+    return [entry for entry in logs.read_json(_history_file(), list) if isinstance(entry, dict)]
+
+
+def _save_history(history: list[dict]) -> None:
+    logs.write_json(_history_file(), history)
+
 
 # Track states that mean "not finished": a job that ends while a track is in
 # one of them was interrupted, and the saved card should say so.
@@ -40,20 +54,11 @@ LIST_BYTES = 2_000_000  # a list of links this long is already hundreds of thous
 def _expand_artists(links: list[str]) -> list[str]:
     """Each artist link stands for their albums and EPs, oldest first. One
     that cannot be read stays as it is, and its card says why."""
-    expanded = []
-    for link in links:
-        if not catalog.is_artist_link(link):
-            expanded.append(link)
-            continue
-        try:
-            releases = catalog.discography(link)
-        except SourceError as e:
-            logs.log.warning("дискография %s не прочиталась: %s", link, e)
-            expanded.append(link)
-            continue
-        logs.log.info("дискография %s: альбомов и EP: %d", link, len(releases))
-        expanded += [release["link"] for release in releases] or [link]
-    return expanded
+    return catalog.expand_links(
+        links, keep_failed=True,
+        on_expanded=lambda link, releases: logs.log.info("дискография %s: альбомов и EP: %d", link, len(releases)),
+        on_error=lambda link, e: logs.log.warning("дискография %s не прочиталась: %s", link, e),
+    )
 
 def _notice(finished: list[dict]) -> tuple[str, str]:
     """The title and text of the notice about these finished releases."""
@@ -133,10 +138,8 @@ class Downloads:
 
     def choose_notify_sound(self) -> str | None:
         """Asks for a WAV file to play when downloads finish."""
-        result = self._window.create_file_dialog(
-            webview.FileDialog.OPEN, directory=str(Path.home()),
-            file_types=(t("Звуки WAV (*.wav)"), t("Все файлы (*.*)")))
-        return os.path.normpath(result[0]) if result else None
+        return self._pick_path(webview.FileDialog.OPEN,
+                               file_types=(t("Звуки WAV (*.wav)"), t("Все файлы (*.*)")))
 
     def test_notify(self) -> bool:
         """Shows a test notification and plays the chosen sound."""
@@ -144,20 +147,18 @@ class Downloads:
 
     def choose_folder(self, current: str) -> str | None:
         start = current if current and Path(current).is_dir() else str(Path.home())
-        result = self._window.create_file_dialog(webview.FileDialog.FOLDER, directory=start)
-        return os.path.normpath(result[0]) if result else None
+        return self._pick_path(webview.FileDialog.FOLDER, directory=start)
 
     def paste(self) -> str:
         return _clipboard_text()
 
     def pick_list(self) -> dict | None:
         """Asks for a text or CSV file of links and says what is in it."""
-        result = self._window.create_file_dialog(
-            webview.FileDialog.OPEN, directory=str(Path.home()),
-            file_types=(t("Списки ссылок (*.txt;*.csv)"), t("Все файлы (*.*)")))
-        if not result:
+        chosen = self._pick_path(webview.FileDialog.OPEN,
+                                 file_types=(t("Списки ссылок (*.txt;*.csv)"), t("Все файлы (*.*)")))
+        if not chosen:
             return None
-        path = Path(result[0])
+        path = Path(chosen)
         try:
             if path.stat().st_size > LIST_BYTES:
                 return {"name": path.name, "entries": [], "skipped": 0,

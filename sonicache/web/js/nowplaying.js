@@ -51,25 +51,6 @@ function renderNowPlaying() {
     info.channels === 1 ? t("Моно") : "",
   ].filter(Boolean).join(" · ");
   setPlayerPicture($(".now-cover", view), info.cover);
-  const backdrop = $(".now-backdrop", view);
-  if (backdrop.dataset.src !== info.cover) {
-    const cover = info.cover || "";
-    backdrop.dataset.src = cover;
-    backdrop.hidden = true;
-    if (cover) {
-      backdrop.addEventListener("load", () => { backdrop.hidden = false; }, { once: true });
-      backdrop.src = cover;
-    }
-    // The wash in the cover's own colour, worked out as the album page's band is
-    (cover ? pictureTint(cover).catch(() => null) : Promise.resolve(null)).then((tint) => {
-      if (backdrop.dataset.src !== cover) return; // the next track came meanwhile
-      // A grey or white cover has no colour to give: the wash is a neutral one then
-      view.style.setProperty("--tint-a", "1");
-      view.style.setProperty("--tint-h", tint ? tint.hue : 0);
-      view.style.setProperty("--tint-s", tint ? `${tint.saturation}%` : "0%");
-      view.style.setProperty("--backdrop-a", backdropAlpha(tint));
-    });
-  }
 }
 
 async function loadLyrics(path, token) {

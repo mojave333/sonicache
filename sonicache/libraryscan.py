@@ -16,7 +16,7 @@ from mutagen.mp3 import MP3
 
 from . import logs, playlists
 from .engine import folders
-from .engine.downloader import MARKER_NAMES, read_marker, read_tags
+from .engine.downloader import MARKER_NAMES, _is_itunes_folder, read_marker, read_tags
 
 # Album folders are named by the downloader as "Artist - Album (Year)", single tracks as "Artist - Title"
 _ALBUM_NAME = re.compile(r"^(?P<artist>.+?) - (?P<title>.+?)(?: \((?P<year>\d{4})\))?$")
@@ -53,21 +53,12 @@ _ARTIST_LOCK = threading.Lock()
 # How deep the library looks into a folder: iTunes Media / Music / Artist / Album is four
 LIBRARY_DEPTH = 6
 
-_AUTO_ADD_FOLDERS = {
-    "automatically add to itunes",
-    "автоматически добавлять в itunes",
-    "automatically add to apple music",
-    "автоматически добавлять в apple music",
-    "automatically add to music.localized",
-    "automatically add to music",
-}
-
 def _library_items(root: Path, artist: str = "", depth: int = 0) -> list[dict]:
     """Every album and single track under a folder. Loose tracks count as
     single tracks at the top, where downloaded singles are put."""
     items = []
     for entry in folders.listing(root):
-        if entry.name.startswith((".", "$")) or entry.name.casefold() in _AUTO_ADD_FOLDERS:
+        if entry.name.startswith((".", "$")) or _is_itunes_folder(entry.name):
             continue  # hidden folders, the recycle bin, and the iTunes auto-add dropbox
         path = Path(entry.path)
         try:

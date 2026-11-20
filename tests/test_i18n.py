@@ -100,4 +100,3 @@ class TestResolve:
     def test_set_language_answers_with_what_it_chose(self, monkeypatch):
         monkeypatch.setenv("LC_ALL", "ru_RU.UTF-8")
         assert i18n.set_language("system") == "ru"
-        assert i18n.language() == "ru"
