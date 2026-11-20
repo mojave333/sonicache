@@ -694,6 +694,9 @@ const TRANSLATIONS = {
     "iTunes only accepts mp3 and m4a: if opus is selected, the format switches to mp3",
   "iTunes не принимает opus": "iTunes does not accept opus",
   "Формат сменён на mp3: iTunes не принимает opus": "Format switched to mp3: iTunes does not accept opus",
+  "Отправлять копию в iTunes": "Also copy tracks to iTunes",
+  "Треки сохранятся в папку выше, а копия сразу появится в медиатеке iTunes":
+    "Tracks stay in the folder above, and a copy appears in your iTunes library",
   // Notification sound, Tag Editor & Drag-and-drop
   "Звук уведомления": "Notification sound",
   "Встроенный сигнал при завершении загрузок": "Built-in chime when downloads finish",

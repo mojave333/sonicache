@@ -3882,7 +3882,11 @@ dialog.confirm::backdrop { background: rgba(0, 0, 0, 0.3); }
 .welcome-scene { width: 56px; height: 56px; margin-bottom: 10px; }
 .welcome-what { margin: 12px 0; display: grid; gap: 6px; }
 .welcome-name { font-weight: bold; margin-right: 6px; }
-.welcome-folder { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; padding: 8px 10px; background: #ffffff; border: 1px solid #b5b5b5; border-radius: 4px; }
+.welcome-folder, .welcome-itunes { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; padding: 8px 10px; background: #ffffff; border: 1px solid #b5b5b5; border-radius: 4px; }
+.welcome-itunes { cursor: pointer; }
+.welcome-label { font-size: 12px; font-weight: bold; color: #222222; }
+.welcome-path { font-family: Consolas, "Courier New", monospace; font-size: 11px; color: #444444; margin-top: 2px; word-break: break-all; }
+.welcome-desc { font-size: 11px; color: #666666; margin-top: 2px; line-height: 1.35; }
 .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 18px 14px; border-top: 1px solid #cccccc; }
 
 .toast {

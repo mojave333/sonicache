@@ -9,6 +9,18 @@ function showWelcome() {
   const dialog = $("#welcome");
   const path = () => { $("#welcome-path").textContent = state.settings.folder; };
   path();
+  const itunesRow = $("#welcome-itunes");
+  const itunesSwitch = $("#welcome-itunes-switch");
+  if (itunesRow && itunesSwitch) {
+    itunesRow.hidden = !state.itunesFolder;
+    syncSwitch(itunesSwitch, itunesMode() === "copy");
+  }
+  const toggleItunes = async (event) => {
+    if (event.target.closest("button") && event.target.closest("button") !== itunesSwitch) return;
+    const next = itunesSwitch.getAttribute("aria-checked") !== "true";
+    await setItunesMode(next ? "copy" : "off");
+    syncSwitch(itunesSwitch, itunesMode() === "copy");
+  };
   const choose = async () => {
     const folder = await api().choose_folder(state.settings.folder);
     if (folder) {
@@ -18,12 +30,14 @@ function showWelcome() {
   };
   const start = () => {
     $("#welcome-folder").removeEventListener("click", choose);
+    itunesRow?.removeEventListener("click", toggleItunes);
     document.documentElement.classList.remove("welcoming");
     if (dialog.open) dialog.close();
     api().save_settings(state.settings);
     $("#link")?.focus();
   };
   $("#welcome-folder").addEventListener("click", choose);
+  itunesRow?.addEventListener("click", toggleItunes);
   $("#welcome-start").addEventListener("click", start, { once: true });
   dialog.addEventListener("cancel", start, { once: true }); // Escape starts too: nothing here must be decided
   document.documentElement.classList.add("welcoming");
