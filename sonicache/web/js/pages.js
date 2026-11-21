@@ -637,14 +637,9 @@ function createArtistCard(artist, index) {
   $(".card-title", card).textContent = artist.name;
   $(".card-sub", card).textContent = artistCounts(artist);
   const withCover = artist.items?.find((it) => it.cover) || artist.items?.[0];
-  const hasAlbumCover = Boolean(withCover?.cover);
   if (artist.items?.length > 1) card.classList.add("stack");
-  fillArtistPhoto($(".artist-photo", card), artist.name, hasAlbumCover ? "none" : "lazy");
-  if (hasAlbumCover) {
-    card.dataset.path = withCover.path;
-    card.dataset.cover = withCover.path;
-    coverObserver.observe(card);
-  }
+  if (withCover?.cover) card.dataset.cover = withCover.path;
+  fillArtistPhoto($(".artist-photo", card), artist.name, "lazy");
   return card;
 }
 
@@ -675,7 +670,13 @@ async function showArtistPhoto(photo) {
   const { name } = photo.dataset;
   if (!state.artistPhotos.has(name)) state.artistPhotos.set(name, api().artist_picture(name).catch(() => ""));
   const url = await state.artistPhotos.get(name);
-  if (url && photo.dataset.name === name) loadCover(photo, url);
+  if (photo.dataset.name !== name) return;
+  if (url) {
+    loadCover(photo, url);
+    return;
+  }
+  const card = photo.closest(".artist-card");
+  if (card?.dataset.cover) showLibraryCover(card);
 }
 
 function onArtistsClick(event) {
