@@ -63,8 +63,8 @@ function showPage(kind) {
   page.scrollTop = 0;
   $("#library-panel").inert = true;
   if (!reduceMotion()) {
-    page.animate([{ backgroundColor: "transparent" }, { backgroundColor: getComputedStyle(page).backgroundColor }],
-                 { duration: 260, easing: EMPHASIZED });
+    page.animate([{ opacity: 0 }, { opacity: 1 }],
+                 { duration: 180, easing: EMPHASIZED });
   }
 }
 
@@ -381,12 +381,11 @@ async function closePage({ instant = false } = {}) {
   const others = [...page.children].filter((child) => !child.hidden);
   if (flies) {
     $(".artist-head", page)?.classList.add("is-closing");
+    page.style.backgroundColor = "transparent";
     for (const element of [$("#page-back"), ...$$(".artist-head > div:last-child, .artist-albums", page)]) {
       element.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: "ease-in", fill: "forwards" });
     }
-    const background = page.animate([{ backgroundColor: getComputedStyle(page).backgroundColor }, { backgroundColor: "transparent" }],
-                                    { duration: 320, easing: EMPHASIZED, fill: "forwards" });
-    await Promise.all([morphBack(fly, to), settled(background, 320)]);
+    await morphBack(fly, to, { duration: 260 });
   } else {
     // The album's page goes as one picture, cover and all: the cover used to
     // stay behind, lit, while everything else faded from under it
@@ -401,6 +400,7 @@ async function closePage({ instant = false } = {}) {
 
 function finishClose(page) {
   $(".artist-head", page)?.classList.remove("is-closing");
+  page.style.backgroundColor = "";
   page.getAnimations().forEach((animation) => animation.cancel());
   for (const element of $$("*", page)) element.getAnimations().forEach((animation) => animation.cancel());
   page.hidden = true;

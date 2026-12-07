@@ -256,7 +256,10 @@ function layoutCoverFlow() {
     itunesState.cfSelectedRow?.classList.remove("sel");
     nextRow?.classList.add("sel");
     itunesState.cfSelectedRow = nextRow;
-    nextRow?.scrollIntoView({ block: "nearest" });
+    clearTimeout(itunesState.cfScrollTimer);
+    itunesState.cfScrollTimer = setTimeout(() => {
+      itunesState.cfSelectedRow?.scrollIntoView({ block: "nearest" });
+    }, 120);
   }
 }
 
