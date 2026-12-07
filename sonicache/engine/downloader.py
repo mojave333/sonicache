@@ -79,7 +79,8 @@ _ITUNES_FOLDER_NAMES = frozenset(rel[-1].casefold() for rel in _ITUNES_REL_PATHS
 
 def _is_itunes_folder(folder: Path | str) -> bool:
     """Whether a folder is or sits inside an iTunes / Apple Music auto-add folder."""
-    return bool({part.casefold() for part in Path(folder).parts} & _ITUNES_FOLDER_NAMES)
+    parts = {part.casefold() for part in Path(str(folder).replace("\\", "/")).parts}
+    return bool(parts & _ITUNES_FOLDER_NAMES)
 
 
 def _staging_folder() -> Path:

@@ -624,7 +624,7 @@ def preview_filename_to_tag(items: list[dict], pattern: str) -> dict:
     rows = []
     for item in items or []:
         raw_path = str(item.get("path") or "")
-        p = Path(raw_path)
+        p = Path(raw_path.replace("\\", "/"))
         if seg_count <= 1:
             subject = p.stem
         else:
