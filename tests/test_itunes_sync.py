@@ -112,3 +112,110 @@ class TestItunesSyncRegistry:
 
         with pytest.raises(itunes_sync.ItunesSyncError):
             itunes_sync.prepare_track_for_itunes(flac, staging, None)
+
+
+class TestItunesSyncBackends:
+    @pytest.mark.skipif(not FFMPEG, reason="needs ffmpeg")
+    def test_com_backend_add_and_update_cyrillic_tracks(self, tmp_path, monkeypatch):
+        import json
+
+        album_dir = tmp_path / "Кино - Группа крови"
+        album_dir.mkdir()
+        track = _make_audio(album_dir, "01 - Группа крови", "mp3")
+        tagger.write_track_patch(track, {
+            "title": "Группа крови",
+            "artist": "Кино",
+            "album": "Группа крови",
+            "album_artist": "Кино",
+            "year": "1988",
+            "track": "1/11",
+        })
+
+        seen_payloads = []
+
+        def fake_run(cmd, **kwargs):
+            # Locate -JobFile and -OutFile args passed to PowerShell
+            job_path = Path(cmd[cmd.index("-JobFile") + 1])
+            out_path = Path(cmd[cmd.index("-OutFile") + 1])
+            payload = json.loads(job_path.read_text(encoding="utf-8-sig"))
+            seen_payloads.append(payload)
+            results = []
+            for item in payload["tracks"]:
+                pid = item.get("persistent_id") or "0000000A0000000B"
+                action = "updated" if item.get("persistent_id") else "added"
+                results.append({
+                    "source_name": item["source_name"],
+                    "persistent_id": pid,
+                    "itunes_path": r"C:\iTunes\Music\Кино\Группа крови\01 Группа крови.mp3",
+                    "action": action,
+                })
+            out_path.write_text(json.dumps({"ok": True, "tracks": results}, ensure_ascii=False), encoding="utf-8")
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+        monkeypatch.setattr(itunes_sync, "detect_backend", lambda: "com")
+        monkeypatch.setattr(subprocess, "run", fake_run)
+
+        res1 = itunes_sync.sync_album(album_dir, ffmpeg=FFMPEG)
+        assert res1["ok"] is True
+        assert res1["backend"] == "com"
+        assert res1["added"] == 1
+        assert res1["updated"] == 0
+        assert seen_payloads[0]["tracks"][0]["tags"]["title"] == "Группа крови"
+        assert seen_payloads[0]["tracks"][0]["persistent_id"] == ""
+        assert itunes_sync.album_sync_status(album_dir) == "synced"
+
+        # Edit tag -> status becomes outdated -> second sync updates via persistent_id without duplicate
+        tagger.write_track_patch(track, {"title": "Группа крови (Remaster)"})
+        assert itunes_sync.album_sync_status(album_dir) == "outdated"
+
+        res2 = itunes_sync.sync_album(album_dir, ffmpeg=FFMPEG)
+        assert res2["ok"] is True
+        assert res2["added"] == 0
+        assert res2["updated"] == 1
+        assert seen_payloads[1]["tracks"][0]["persistent_id"] == "0000000A0000000B"
+        assert seen_payloads[1]["tracks"][0]["tags"]["title"] == "Группа крови (Remaster)"
+        assert itunes_sync.album_sync_status(album_dir) == "synced"
+
+    @pytest.mark.skipif(not FFMPEG, reason="needs ffmpeg")
+    def test_com_backend_timeout_cleans_staging(self, tmp_path, monkeypatch):
+        album_dir = tmp_path / "FlacAlbum"
+        album_dir.mkdir()
+        _make_audio(album_dir, "01 - Track", "flac")
+
+        created_staging: list[Path] = []
+        orig_mkdtemp = itunes_sync.tempfile.mkdtemp
+
+        def track_mkdtemp(*args, **kwargs):
+            d = orig_mkdtemp(*args, **kwargs)
+            created_staging.append(Path(d))
+            return d
+
+        def fake_run(cmd, **kwargs):
+            raise subprocess.TimeoutExpired(cmd, timeout=120)
+
+        monkeypatch.setattr(itunes_sync, "detect_backend", lambda: "com")
+        monkeypatch.setattr(itunes_sync.tempfile, "mkdtemp", track_mkdtemp)
+        monkeypatch.setattr(subprocess, "run", fake_run)
+
+        res = itunes_sync.sync_album(album_dir, ffmpeg=FFMPEG)
+        assert res["ok"] is False
+        assert "timeout" in res["error"].lower() or "время" in res["error"].lower()
+        assert created_staging and not created_staging[0].exists()
+
+    @pytest.mark.skipif(not FFMPEG, reason="needs ffmpeg")
+    def test_autoadd_backend_copies_to_itunes_folder(self, tmp_path, monkeypatch):
+        album_dir = tmp_path / "Album"
+        album_dir.mkdir()
+        _make_audio(album_dir, "01 - Song", "mp3")
+        auto_dir = tmp_path / "Automatically Add to Apple Music"
+        auto_dir.mkdir()
+
+        monkeypatch.setattr(itunes_sync, "detect_backend", lambda: "autoadd")
+        monkeypatch.setattr(itunes_sync, "find_itunes_folder", lambda: auto_dir)
+
+        res = itunes_sync.sync_album(album_dir, ffmpeg=FFMPEG)
+        assert res["ok"] is True
+        assert res["backend"] == "autoadd"
+        assert res["added"] == 1
+        assert (auto_dir / "01 - Song.mp3").is_file()
+        assert itunes_sync.album_sync_status(album_dir) == "synced"

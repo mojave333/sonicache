@@ -9,14 +9,20 @@ the Automatically Add folder fallback.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import threading
+import time
+from collections.abc import Callable
 from pathlib import Path
 
 from .. import logs
 from . import folders, tagger
+from .downloader import find_itunes_folder
 
 REGISTRY_FILE = "itunes_sync.json"
 ITUNES_NATIVE_SUFFIXES = frozenset({".mp3", ".m4a", ".mp4", ".aac", ".wav", ".aiff", ".aif"})
@@ -48,10 +54,21 @@ def save_registry(data: dict) -> None:
         logs.write_json(_registry_path(), data if isinstance(data, dict) else {})
 
 
+_SYNCABLE_SUFFIXES = folders.AUDIO_SUFFIXES | ITUNES_NATIVE_SUFFIXES | {".flac", ".ogg", ".opus"}
+
+
 def _entry_audio_files(path: Path) -> list[Path]:
     if path.is_dir():
-        return sorted(folders.album_files(path)[0], key=lambda p: p.name.casefold())
-    if path.is_file() and folders.is_audio(path):
+        found = list(folders.album_files(path)[0])
+        seen = {p.resolve() for p in found}
+        for child in path.rglob("*"):
+            if child.is_file() and child.suffix.lower() in _SYNCABLE_SUFFIXES:
+                rp = child.resolve()
+                if rp not in seen:
+                    seen.add(rp)
+                    found.append(child)
+        return sorted(found, key=lambda p: p.name.casefold())
+    if path.is_file() and path.suffix.lower() in _SYNCABLE_SUFFIXES:
         return [path]
     return []
 
@@ -226,3 +243,441 @@ def prepare_track_for_itunes(
     _run_ffmpeg(cmd, stop=stop)
     _copy_tags_and_cover(source, dest)
     return (dest, "mp3", True)
+
+
+# ---------- Transport backends & orchestration ----------
+
+_COM_TIMEOUT = 120
+
+_POWERSHELL_COM_SCRIPT = r"""
+param(
+    [Parameter(Mandatory=$true)][string]$JobFile,
+    [Parameter(Mandatory=$true)][string]$OutFile
+)
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+function Get-PersistentIdHex($itunes, $track) {
+    $hi = [uint32]([BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$itunes.ITObjectPersistentIDHigh($track)), 0))
+    $lo = [uint32]([BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$itunes.ITObjectPersistentIDLow($track)), 0))
+    return ('{0:X8}{1:X8}' -f $hi, $lo)
+}
+
+function Find-TrackByPid($library, [string]$pidHex) {
+    if ([string]::IsNullOrWhiteSpace($pidHex) -or $pidHex.Length -ne 16) { return $null }
+    try {
+        $hi = [BitConverter]::ToInt32([BitConverter]::GetBytes([Convert]::ToUInt32($pidHex.Substring(0, 8), 16)), 0)
+        $lo = [BitConverter]::ToInt32([BitConverter]::GetBytes([Convert]::ToUInt32($pidHex.Substring(8, 8), 16)), 0)
+        return $library.Tracks.ItemByPersistentID($hi, $lo)
+    } catch {
+        return $null
+    }
+}
+
+function Apply-Tags($track, $tags, [string]$coverPath) {
+    if ($null -ne $tags.title -and $tags.title -ne '') { $track.Name = [string]$tags.title }
+    if ($null -ne $tags.artist) { $track.Artist = [string]$tags.artist }
+    if ($null -ne $tags.album) { $track.Album = [string]$tags.album }
+    if ($null -ne $tags.album_artist) { $track.AlbumArtist = [string]$tags.album_artist }
+    if ($null -ne $tags.genre) { $track.Genre = [string]$tags.genre }
+    if ($null -ne $tags.comment) { $track.Comment = [string]$tags.comment }
+    if ($null -ne $tags.composer) { $track.Composer = [string]$tags.composer }
+    if ($null -ne $tags.compilation) { $track.Compilation = [bool]$tags.compilation }
+    if ($tags.year -match '^\d{4}') { $track.Year = [int]$matches[0] }
+    if ($tags.track_num -gt 0) { $track.TrackNumber = [int]$tags.track_num }
+    if ($tags.track_total -gt 0) { $track.TrackCount = [int]$tags.track_total }
+    if ($tags.disc_num -gt 0) { $track.DiscNumber = [int]$tags.disc_num }
+    if ($tags.disc_total -gt 0) { $track.DiscCount = [int]$tags.disc_total }
+    if (-not [string]::IsNullOrWhiteSpace($coverPath) -and (Test-Path -LiteralPath $coverPath)) {
+        try {
+            while ($track.Artwork.Count -gt 0) { $track.Artwork.Item(1).Delete() }
+        } catch {}
+        try { $track.AddArtworkFromFile($coverPath) | Out-Null } catch {}
+    }
+}
+
+try {
+    $payload = Get-Content -LiteralPath $JobFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    $itunes = New-Object -ComObject iTunes.Application
+    $library = $itunes.LibraryPlaylist
+    $results = @()
+
+    foreach ($item in $payload.tracks) {
+        $existing = $null
+        if ($item.persistent_id) {
+            $existing = Find-TrackByPid $library ([string]$item.persistent_id)
+        }
+        if ($null -ne $existing -and -not [bool]$item.replace_file) {
+            Apply-Tags $existing $item.tags ([string]$item.cover_path)
+            $results += [ordered]@{
+                source_name = [string]$item.source_name
+                persistent_id = (Get-PersistentIdHex $itunes $existing)
+                itunes_path = [string]$existing.Location
+                action = 'updated'
+            }
+            continue
+        }
+        if ($null -ne $existing -and [bool]$item.replace_file) {
+            try { $existing.Delete() } catch {}
+        }
+        $status = $library.AddFile([string]$item.ready_path)
+        if ($null -ne $status) {
+            $deadline = (Get-Date).AddSeconds(30)
+            while ($status.InProgress -and (Get-Date) -lt $deadline) {
+                Start-Sleep -Milliseconds 100
+            }
+            $addedTrack = $null
+            if ($status.Tracks -and $status.Tracks.Count -gt 0) {
+                $addedTrack = $status.Tracks.Item(1)
+            }
+            if ($null -ne $addedTrack) {
+                Apply-Tags $addedTrack $item.tags ([string]$item.cover_path)
+                $results += [ordered]@{
+                    source_name = [string]$item.source_name
+                    persistent_id = (Get-PersistentIdHex $itunes $addedTrack)
+                    itunes_path = [string]$addedTrack.Location
+                    action = 'added'
+                }
+            }
+        }
+    }
+
+    $out = [ordered]@{ ok = $true; tracks = $results }
+    [System.IO.File]::WriteAllText($OutFile, ($out | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding($false)))
+} catch {
+    $out = [ordered]@{ ok = $false; error = $_.Exception.Message; tracks = @() }
+    [System.IO.File]::WriteAllText($OutFile, ($out | ConvertTo-Json -Depth 4), (New-Object System.Text.UTF8Encoding($false)))
+    exit 1
+}
+"""
+
+
+def _has_windows_itunes_com() -> bool:
+    if sys.platform != "win32":
+        return False
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, r"iTunes.Application"):
+            return True
+    except OSError:
+        return False
+
+
+def detect_backend() -> str:
+    """Detects the best available iTunes / Apple Music sync backend."""
+    if sys.platform == "win32":
+        if _has_windows_itunes_com():
+            return "com"
+        if find_itunes_folder() is not None:
+            return "autoadd"
+        return "none"
+    if sys.platform == "darwin":
+        if Path("/System/Applications/Music.app").exists() or Path("/Applications/iTunes.app").exists():
+            return "applescript"
+        if find_itunes_folder() is not None:
+            return "autoadd"
+        return "none"
+    if find_itunes_folder() is not None:
+        return "autoadd"
+    return "none"
+
+
+def _parse_int_pair(raw: str) -> tuple[int, int]:
+    text = str(raw or "").strip()
+    if not text:
+        return (0, 0)
+    parts = text.split("/", 1)
+    n = int(parts[0].strip()) if parts[0].strip().isdigit() else 0
+    t_val = int(parts[1].strip()) if len(parts) > 1 and parts[1].strip().isdigit() else 0
+    return (n, t_val)
+
+
+def _extract_cover_to_file(source: Path, staging_dir: Path, idx: int) -> str:
+    data = folders.embedded_cover(source)
+    if not data and source.parent.is_dir():
+        cf = folders.cover_file(source.parent)
+        if cf and cf.is_file():
+            try:
+                data = cf.read_bytes()
+            except OSError:
+                data = None
+    if not data:
+        return ""
+    mime = tagger.detect_image_mime(data)
+    ext = ".png" if mime == "image/png" else ".jpg"
+    out = staging_dir / f"_cover_{idx}{ext}"
+    out.write_bytes(data)
+    return str(out)
+
+
+class ComBackend:
+    """Windows classic iTunes COM bridge via a single batch PowerShell invocation."""
+
+    def sync_album(
+        self,
+        album_path: Path,
+        prepared: list[dict],
+        existing: dict,
+        staging_dir: Path,
+        *,
+        force: bool = False,
+        timeout: int = _COM_TIMEOUT,
+    ) -> dict:
+        script_path = staging_dir / "_itunes_sync.ps1"
+        job_path = staging_dir / "_itunes_job.json"
+        out_path = staging_dir / "_itunes_out.json"
+        script_path.write_text(_POWERSHELL_COM_SCRIPT, encoding="utf-8-sig")
+
+        existing_tracks = existing.get("tracks") if isinstance(existing, dict) else {}
+        job_tracks = []
+        for idx, item in enumerate(prepared):
+            src: Path = item["source"]
+            prev = existing_tracks.get(src.name) if isinstance(existing_tracks, dict) else None
+            pid = str(prev.get("persistent_id") or "") if isinstance(prev, dict) else ""
+            tags = item["tags"]
+            tr_n, tr_t = _parse_int_pair(tags.get("track", ""))
+            dc_n, dc_t = _parse_int_pair(tags.get("disc", ""))
+            cover_path = _extract_cover_to_file(src, staging_dir, idx)
+            job_tracks.append({
+                "source_name": src.name,
+                "ready_path": str(item["ready_path"]),
+                "persistent_id": pid,
+                "replace_file": bool(force and pid),
+                "cover_path": cover_path,
+                "tags": {
+                    "title": tags.get("title") or src.stem,
+                    "artist": tags.get("artist") or "",
+                    "album": tags.get("album") or "",
+                    "album_artist": tags.get("album_artist") or "",
+                    "genre": tags.get("genre") or "",
+                    "year": tags.get("year") or "",
+                    "comment": tags.get("comment") or "",
+                    "composer": tags.get("composer") or "",
+                    "compilation": bool(tags.get("compilation", False)),
+                    "track_num": tr_n,
+                    "track_total": tr_t,
+                    "disc_num": dc_n,
+                    "disc_total": dc_t,
+                },
+            })
+
+        job_path.write_text(json.dumps({"tracks": job_tracks}, ensure_ascii=False), encoding="utf-8-sig")
+
+        cmd = [
+            "powershell.exe",
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(script_path),
+            "-JobFile",
+            str(job_path),
+            "-OutFile",
+            str(out_path),
+        ]
+        try:
+            proc = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                creationflags=_NO_WINDOW,
+            )
+        except subprocess.TimeoutExpired:
+            raise ItunesSyncError("iTunes COM timeout (120s)")
+
+        if not out_path.is_file():
+            err = (proc.stderr or proc.stdout or f"PowerShell exited with {proc.returncode}").strip()
+            raise ItunesSyncError(err)
+
+        resp = json.loads(out_path.read_text(encoding="utf-8-sig"))
+        if not resp.get("ok"):
+            raise ItunesSyncError(str(resp.get("error") or "iTunes COM error"))
+        return resp
+
+
+class AppleScriptBackend:
+    """macOS Music.app sync via osascript."""
+
+    def sync_album(
+        self,
+        album_path: Path,
+        prepared: list[dict],
+        existing: dict,
+        staging_dir: Path,
+        *,
+        force: bool = False,
+        timeout: int = _COM_TIMEOUT,
+    ) -> dict:
+        existing_tracks = existing.get("tracks") if isinstance(existing, dict) else {}
+        results = []
+        for item in prepared:
+            src: Path = item["source"]
+            ready: Path = item["ready_path"]
+            prev = existing_tracks.get(src.name) if isinstance(existing_tracks, dict) else None
+            pid = str(prev.get("persistent_id") or "") if isinstance(prev, dict) else ""
+            tags = item["tags"]
+            if pid and not force:
+                script = (
+                    'on run argv\n'
+                    '  set pid to item 1 of argv\n'
+                    '  set tTitle to item 2 of argv\n'
+                    '  set tArtist to item 3 of argv\n'
+                    '  set tAlbum to item 4 of argv\n'
+                    '  tell application "Music"\n'
+                    '    set matches to (every track of library playlist 1 whose persistent ID is pid)\n'
+                    '    if (count of matches) > 0 then\n'
+                    '      set tr to item 1 of matches\n'
+                    '      set name of tr to tTitle\n'
+                    '      set artist of tr to tArtist\n'
+                    '      set album of tr to tAlbum\n'
+                    '      return persistent ID of tr\n'
+                    '    end if\n'
+                    '  end tell\n'
+                    '  return ""\n'
+                    'end run\n'
+                )
+                proc = subprocess.run(
+                    ["osascript", "-e", script, pid, tags.get("title") or src.stem, tags.get("artist") or "", tags.get("album") or ""],
+                    capture_output=True, text=True, timeout=timeout,
+                )
+                if proc.returncode == 0 and proc.stdout.strip():
+                    results.append({"source_name": src.name, "persistent_id": proc.stdout.strip(), "itunes_path": "", "action": "updated"})
+                    continue
+            add_script = (
+                'on run argv\n'
+                '  set p to POSIX file (item 1 of argv)\n'
+                '  tell application "Music"\n'
+                '    set tr to add p to library playlist 1\n'
+                '    return persistent ID of tr\n'
+                '  end tell\n'
+                'end run\n'
+            )
+            proc = subprocess.run(["osascript", "-e", add_script, str(ready)], capture_output=True, text=True, timeout=timeout)
+            if proc.returncode != 0:
+                raise ItunesSyncError((proc.stderr or "osascript failed").strip())
+            results.append({"source_name": src.name, "persistent_id": proc.stdout.strip(), "itunes_path": "", "action": "added"})
+        return {"ok": True, "tracks": results}
+
+
+class AutoAddBackend:
+    """Fallback sync by dropping prepared tracks into Automatically Add to iTunes / Apple Music."""
+
+    def sync_album(
+        self,
+        album_path: Path,
+        prepared: list[dict],
+        existing: dict,
+        staging_dir: Path,
+        *,
+        force: bool = False,
+        timeout: int = _COM_TIMEOUT,
+    ) -> dict:
+        dest_dir = find_itunes_folder()
+        if not dest_dir or not dest_dir.is_dir():
+            raise ItunesSyncError("iTunes / Apple Music auto-add folder not found")
+        results = []
+        for item in prepared:
+            src: Path = item["source"]
+            ready: Path = item["ready_path"]
+            temp_copy = staging_dir / f"_drop_{ready.name}"
+            shutil.copy2(ready, temp_copy)
+            final = dest_dir / ready.name
+            shutil.move(str(temp_copy), str(final))
+            results.append({
+                "source_name": src.name,
+                "persistent_id": "",
+                "itunes_path": str(final),
+                "action": "added",
+            })
+        return {"ok": True, "tracks": results}
+
+
+def sync_album(
+    album_path: str | Path,
+    *,
+    ffmpeg: str | None = None,
+    force: bool = False,
+    stop: threading.Event | None = None,
+    on_progress: Callable[[str, int, int], None] | None = None,
+) -> dict:
+    """Synchronizes a single album (or track) with iTunes / Apple Music.
+
+    Always cleans up temporary staging files in `finally`.
+    """
+    target = Path(album_path).expanduser()
+    files = _entry_audio_files(target)
+    if not files:
+        return {"ok": False, "backend": "none", "added": 0, "updated": 0, "skipped": 0, "error": "No audio files found"}
+
+    backend_name = detect_backend()
+    if backend_name == "none":
+        return {"ok": False, "backend": "none", "added": 0, "updated": 0, "skipped": 0, "error": "iTunes / Apple Music not found"}
+
+    reg = load_registry()
+    key = norm_key(target)
+    existing = reg.get(key) if isinstance(reg.get(key), dict) else {}
+    current_sig = album_signature(target)
+    if not force and existing.get("signature") == current_sig:
+        return {"ok": True, "backend": backend_name, "added": 0, "updated": 0, "skipped": len(files), "error": ""}
+
+    staging_dir = Path(tempfile.mkdtemp(prefix="sonicache_itunes_"))
+    try:
+        prepared = []
+        for idx, src in enumerate(files):
+            if stop is not None and stop.is_set():
+                raise ItunesSyncError("Cancelled")
+            if on_progress:
+                on_progress(src.name, idx, len(files))
+            ready_path, fmt, is_temp = prepare_track_for_itunes(src, staging_dir, ffmpeg, stop=stop)
+            tags = tagger.read_track_tags(src)
+            prepared.append({
+                "source": src,
+                "ready_path": ready_path,
+                "format": fmt,
+                "is_temp": is_temp,
+                "tags": tags,
+            })
+
+        backend = (
+            ComBackend() if backend_name == "com"
+            else AppleScriptBackend() if backend_name == "applescript"
+            else AutoAddBackend()
+        )
+        resp = backend.sync_album(target, prepared, existing, staging_dir, force=force)
+
+        tracks_map = dict(existing.get("tracks") or {})
+        added = 0
+        updated = 0
+        fmt_by_name = {item["source"].name: item["format"] for item in prepared}
+        for row in resp.get("tracks") or []:
+            sname = str(row.get("source_name") or "")
+            if not sname:
+                continue
+            action = row.get("action")
+            if action == "updated":
+                updated += 1
+            else:
+                added += 1
+            tracks_map[sname] = {
+                "persistent_id": str(row.get("persistent_id") or ""),
+                "itunes_path": str(row.get("itunes_path") or ""),
+                "format": fmt_by_name.get(sname, ""),
+            }
+
+        first_tags = prepared[0]["tags"]
+        reg = load_registry()
+        reg[key] = {
+            "signature": album_signature(target),
+            "synced_at": time.time(),
+            "backend": backend_name,
+            "album_key": [first_tags.get("album_artist") or first_tags.get("artist") or "", first_tags.get("album") or target.name],
+            "tracks": tracks_map,
+        }
+        save_registry(reg)
+        return {"ok": True, "backend": backend_name, "added": added, "updated": updated, "skipped": 0, "error": ""}
+    except Exception as exc:
+        return {"ok": False, "backend": backend_name, "added": 0, "updated": 0, "skipped": 0, "error": str(exc)}
+    finally:
+        shutil.rmtree(staging_dir, ignore_errors=True)
