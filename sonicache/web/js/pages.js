@@ -380,6 +380,7 @@ async function closePage({ instant = false } = {}) {
   if (flies && sourcePicture) sourcePicture.style.visibility = "hidden";
   const others = [...page.children].filter((child) => !child.hidden);
   if (flies) {
+    $(".artist-head", page)?.classList.add("is-closing");
     for (const element of [$("#page-back"), ...$$(".artist-head > div:last-child, .artist-albums", page)]) {
       element.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: "ease-in", fill: "forwards" });
     }
@@ -399,6 +400,7 @@ async function closePage({ instant = false } = {}) {
 }
 
 function finishClose(page) {
+  $(".artist-head", page)?.classList.remove("is-closing");
   page.getAnimations().forEach((animation) => animation.cancel());
   for (const element of $$("*", page)) element.getAnimations().forEach((animation) => animation.cancel());
   page.hidden = true;
