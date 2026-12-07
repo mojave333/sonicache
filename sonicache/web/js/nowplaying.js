@@ -65,9 +65,10 @@ async function loadLyrics(path, token) {
     words = { synced: "", plain: "" };
   }
   if (token !== player.token) return;
-  const lines = parseLrc(words.synced || "");
-  if (lines.length) {
-    player.lines = lines.map((line) => {
+  const lines = parseLrc(words.synced || "") || [];
+  const timed = lines.length ? lines : parseLrc(words.plain || "");
+  if (timed.length) {
+    player.lines = timed.map((line) => {
       const node = document.createElement("button");
       node.type = "button";
       node.className = "lyric-line";

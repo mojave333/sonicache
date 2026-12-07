@@ -264,7 +264,7 @@ class Library:
         """The words of a track: synced ones from the .lrc beside it, plain ones
         from its tags, or both from LRCLIB when the file has none."""
         target = Path(path)
-        if not folders.is_audio(target):
+        if not target.is_file() or (not folders.is_audio(target) and target.suffix.lower() not in {".flac", ".ogg", ".wav", ".aac", ".mp4", ".aiff", ".aif"}):
             return {"synced": "", "plain": "", "source": ""}
         try:
             synced = target.with_suffix(".lrc").read_text(encoding="utf-8-sig", errors="replace").strip()

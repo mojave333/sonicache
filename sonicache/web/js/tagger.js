@@ -802,19 +802,25 @@ async function saveTaggerChanges() {
     return;
   }
 
-  // Sync currently playing track metadata if it was edited
-  if (player.info?.path && res.tracks?.[player.info.path]) {
-    const saved = res.tracks[player.info.path];
-    Object.assign(player.info, {
-      title: saved.title || player.info.title,
-      artists: saved.artist,
-      album: saved.album,
-      album_artist: saved.album_artist,
-      genre: saved.genre,
-      year: saved.year,
-      cover: saved.cover || player.info.cover,
-    });
-    renderPlayer();
+  // Sync currently playing track metadata and lyrics if it was edited
+  if (player.info?.path && res.tracks) {
+    const curKey = pathKey(player.info.path);
+    const savedEntry = Object.entries(res.tracks).find(([p]) => pathKey(p) === curKey);
+    if (savedEntry) {
+      const saved = savedEntry[1];
+      Object.assign(player.info, {
+        title: saved.title || player.info.title,
+        artists: saved.artist,
+        album: saved.album,
+        album_artist: saved.album_artist,
+        genre: saved.genre,
+        year: saved.year,
+        cover: saved.cover || player.info.cover,
+      });
+      renderPlayer();
+      if (typeof renderNowPlaying === "function") renderNowPlaying();
+      if (typeof loadLyrics === "function") loadLyrics(player.info.path, player.token);
+    }
   }
 
   if (res.failed?.length) {

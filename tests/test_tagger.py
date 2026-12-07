@@ -294,3 +294,17 @@ class TestTaggerLyrics:
         # Clear lyrics
         tagger.write_track_patch(path, {"lyrics": ""})
         assert tagger.read_track_tags(path)["lyrics"] == ""
+
+    @pytest.mark.parametrize("ext", ["mp3", "m4a", "flac", "opus"])
+    def test_api_lyrics_returns_saved_lyrics_for_all_formats(self, tmp_path, ext):
+        from sonicache import gui
+
+        path = make_audio(tmp_path, "01 - ApiLyrics", ext)
+        text = "Первая строка\nВторая строка"
+        api = gui.Api()
+        res = api.tagger_save([{"path": str(path), "patch": {"lyrics": text}}], {"update_folder_cover": False})
+        assert res["ok"] is True
+
+        got = api.lyrics(str(path))
+        assert got["plain"] == text
+        assert got["source"] == "file"
