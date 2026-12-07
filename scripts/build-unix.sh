@@ -63,13 +63,12 @@ if [ -n "$bin" ]; then
   echo "ffmpeg encodes aac, mp3 and opus; deno runs JavaScript"
 fi
 
-# A real download: yt-dlp's own ten-second test song, re-encoded to opus and
-# measured for ReplayGain, which puts ffmpeg, mutagen and the file names (the
-# title is full of quotes and non-Latin letters) through their paces
+# A real download: Deezer metadata + YouTube/SoundCloud match, re-encoded to
+# opus and measured for ReplayGain, which puts ffmpeg and mutagen through their paces
 "$programs/Sonicache-cli" --lang en -f opus --replaygain -o "$scratch/music" \
-  "https://youtube-dl.bandcamp.com/track/youtube-dl-test-song"
+  "https://www.deezer.com/track/3135553"
 find "$scratch/music" -name '*.opus' -size +10k | grep -q .
-# Deezer's metadata and the search on YouTube Music, without downloading
+# Dry-run metadata check
 "$programs/Sonicache-cli" --lang en --dry-run "https://www.deezer.com/track/3135553"
 
 # The window opens, its page loads and reaches Python (the program logs that),
