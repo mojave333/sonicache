@@ -926,12 +926,27 @@ function bindItunes() {
     syncLibraryTabs();
   });
 
-  // Tile size slider
-  $("#itunes-tile-size")?.addEventListener("input", (event) => {
-    const px = `${event.target.value}px`;
+  // Tile size slider (persisted in settings.library_tile_size)
+  const applyTileSize = (raw) => {
+    const num = Math.max(110, Math.min(230, Number(raw) || 150));
+    const slider = $("#itunes-tile-size");
+    if (slider) slider.value = String(num);
+    const px = `${num}px`;
     for (const grid of $$("#library-cards, #library-artists, #library-playlists")) {
       grid.style.setProperty("--tile", px);
     }
+    return num;
+  };
+  applyTileSize(state.settings?.library_tile_size);
+  let tileSaveTimer = 0;
+  $("#itunes-tile-size")?.addEventListener("input", (event) => {
+    const size = applyTileSize(event.target.value);
+    clearTimeout(tileSaveTimer);
+    tileSaveTimer = setTimeout(() => updateSettings({ library_tile_size: size }), 250);
+  });
+  $("#itunes-tile-size")?.addEventListener("change", (event) => {
+    clearTimeout(tileSaveTimer);
+    updateSettings({ library_tile_size: applyTileSize(event.target.value) });
   });
 
   // Top-right Search pill

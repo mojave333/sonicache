@@ -57,6 +57,7 @@ class TestNormalize:
             "profiles": [],
             "library_folders": [],
             "library_view": "grid",
+            "library_tile_size": 150,
             "volume": 0.8,
             "shuffle": False,
             "repeat": "off",
@@ -69,6 +70,10 @@ class TestNormalize:
     @pytest.mark.parametrize("given, expected", [(0, 1), (1, 1), (4, 4), (8, 8), (99, 8), ("5", 5)])
     def test_threads_stay_within_reach(self, given, expected):
         assert prefs._normalize({"threads": given})["threads"] == expected
+
+    @pytest.mark.parametrize("given, expected", [(50, 110), (110, 110), (180, 180), ("200", 200), (500, 230), (None, 150), ("bad", 150)])
+    def test_library_tile_size_stays_within_bounds(self, given, expected):
+        assert prefs._normalize({"library_tile_size": given})["library_tile_size"] == expected
 
     @pytest.mark.parametrize("given", ["", None, "many", 3.5])
     def test_unreadable_threads_fall_back_to_three(self, given):

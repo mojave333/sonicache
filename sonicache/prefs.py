@@ -82,6 +82,10 @@ def _normalize(settings: dict) -> dict:
     relay = str(settings.get("relay") or "").strip()
     if relay != "off" and not _RELAY_RE.match(relay):
         relay = ""
+    try:
+        tile_size = max(110, min(230, int(settings.get("library_tile_size", 150))))
+    except (TypeError, ValueError):
+        tile_size = 150
     return {
         "folder": str(settings.get("folder") or DEFAULT_OUTPUT_DIR),
         "format": settings.get("format") if settings.get("format") in FORMATS else "mp3",
@@ -122,6 +126,7 @@ def _normalize(settings: dict) -> dict:
         "library_folders": _library_folders(settings.get("library_folders"),
                                             str(settings.get("folder") or DEFAULT_OUTPUT_DIR)),
         "library_view": settings.get("library_view") if settings.get("library_view") in LIBRARY_VIEWS else "grid",
+        "library_tile_size": tile_size,
         # How the player was left. These used to live in the window's own
         # storage, which belongs to the address the page was opened from — and
         # that is a new port on every start, so they were lost each time.
