@@ -6,7 +6,7 @@
 
 const TAGGER_FIELDS = [
   "title", "artist", "album", "album_artist", "year", "genre",
-  "track", "disc", "composer", "comment", "compilation",
+  "track", "disc", "composer", "comment", "lyrics", "compilation",
 ];
 
 const TAGGER_TABLE_COLS = [
@@ -579,6 +579,7 @@ function renderActionSubControls() {
       <label class="tagger-ctl"><span>${t("Очистить поле")}</span>
         <select id="tg-strip-field">
           <option value="comment">${t("Комментарий")}</option>
+          <option value="lyrics">${t("Текст песни")}</option>
           <option value="composer">${t("Композитор")}</option>
           <option value="genre">${t("Жанр")}</option>
           <option value="year">${t("Год")}</option>

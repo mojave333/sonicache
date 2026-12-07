@@ -4065,7 +4065,8 @@ dialog.confirm::backdrop { background: rgba(0, 0, 0, 0.3); }
   color: var(--ink-muted, #555);
 }
 
-.tagger-fields .tag-row input {
+.tagger-fields .tag-row input,
+.tagger-fields .tag-row textarea {
   width: 100%;
   box-sizing: border-box;
   padding: 5px 8px;
@@ -4074,9 +4075,17 @@ dialog.confirm::backdrop { background: rgba(0, 0, 0, 0.3); }
   background: var(--surface, #fff);
   color: var(--ink, #111);
   font-size: 12px;
+  font-family: inherit;
 }
 
-.tagger-fields .tag-row input[data-keep="1"]::placeholder {
+.tagger-fields .tag-row textarea {
+  resize: vertical;
+  min-height: 74px;
+  line-height: 1.4;
+}
+
+.tagger-fields .tag-row input[data-keep="1"]::placeholder,
+.tagger-fields .tag-row textarea[data-keep="1"]::placeholder {
   font-style: italic;
   color: var(--accent, #2e7cf6);
   opacity: 0.85;

@@ -280,3 +280,17 @@ class TestTaggerBridgeAndPlaylists:
         assert saved["saved"] == [str(track)]
         assert str(album_dir) in saved["synced_albums"]
         assert tagger.read_track_tags(track)["title"] == "New Title"
+
+
+@pytest.mark.skipif(not FFMPEG, reason="needs ffmpeg")
+class TestTaggerLyrics:
+    @pytest.mark.parametrize("ext", ["mp3", "m4a", "flac", "opus"])
+    def test_read_write_and_clear_multiline_lyrics(self, tmp_path, ext):
+        path = make_audio(tmp_path, "01 - LyricsSong", ext)
+        text = "Тёплое место, но улицы ждут\nОтпечатков наших ног.\nLine 3!"
+        tagger.write_track_patch(path, {"lyrics": text})
+        assert tagger.read_track_tags(path)["lyrics"] == text
+
+        # Clear lyrics
+        tagger.write_track_patch(path, {"lyrics": ""})
+        assert tagger.read_track_tags(path)["lyrics"] == ""

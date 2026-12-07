@@ -282,6 +282,7 @@ function Apply-Tags($track, $tags, [string]$coverPath) {
     if ($null -ne $tags.genre) { $track.Genre = [string]$tags.genre }
     if ($null -ne $tags.comment) { $track.Comment = [string]$tags.comment }
     if ($null -ne $tags.composer) { $track.Composer = [string]$tags.composer }
+    if ($null -ne $tags.lyrics) { $track.Lyrics = [string]$tags.lyrics }
     if ($null -ne $tags.compilation) { $track.Compilation = [bool]$tags.compilation }
     if ($tags.year -match '^\d{4}') { $track.Year = [int]$matches[0] }
     if ($tags.track_num -gt 0) { $track.TrackNumber = [int]$tags.track_num }
@@ -453,6 +454,7 @@ class ComBackend:
                     "year": tags.get("year") or "",
                     "comment": tags.get("comment") or "",
                     "composer": tags.get("composer") or "",
+                    "lyrics": tags.get("lyrics") or "",
                     "compilation": bool(tags.get("compilation", False)),
                     "track_num": tr_n,
                     "track_total": tr_t,

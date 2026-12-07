@@ -30,6 +30,7 @@ from mutagen.id3 import (
     TPE2,
     TPOS,
     TRCK,
+    USLT,
 )
 from mutagen.mp4 import MP4, MP4Cover
 from mutagen.oggopus import OggOpus
@@ -49,6 +50,7 @@ TAG_FIELDS = (
     "comment",
     "composer",
     "compilation",
+    "lyrics",
 )
 
 _ID3_TEXT_FRAMES = {
@@ -72,6 +74,7 @@ _MP4_TEXT_ATOMS = {
     "genre": "\xa9gen",
     "comment": "\xa9cmt",
     "composer": "\xa9wrt",
+    "lyrics": "\xa9lyr",
 }
 
 _VORBIS_TEXT_KEYS = {
@@ -83,6 +86,7 @@ _VORBIS_TEXT_KEYS = {
     "genre": "genre",
     "comment": "comment",
     "composer": "composer",
+    "lyrics": "lyrics",
 }
 
 
@@ -228,6 +232,7 @@ def read_track_tags(path: Path | str) -> dict:
         "comment": "",
         "composer": "",
         "compilation": False,
+        "lyrics": "",
         "cover_info": {"present": False, "mime": "", "bytes": 0, "width": 0, "height": 0},
     }
     try:
@@ -253,6 +258,10 @@ def read_track_tags(path: Path | str) -> dict:
                     result["comment"] = str(comm.text[0]).strip()
             tcmp = tags.getall("TCMP")
             result["compilation"] = bool(tcmp and tcmp[0].text and str(tcmp[0].text[0]).strip() not in ("", "0"))
+            uslts = tags.getall("USLT")
+            if uslts:
+                uslt = next((u for u in uslts if not u.desc), uslts[0])
+                result["lyrics"] = str(uslt.text or "").strip()
 
         elif isinstance(audio, MP4):
             for field, atom in _MP4_TEXT_ATOMS.items():
@@ -358,6 +367,12 @@ def write_track_patch(path: Path | str, patch: dict) -> None:
             tags.delall("TCMP")
             if bool(patch["compilation"]):
                 tags.add(TCMP(encoding=3, text="1"))
+
+        if "lyrics" in patch:
+            tags.delall("USLT")
+            val = str(patch["lyrics"] or "").strip()
+            if val:
+                tags.add(USLT(encoding=3, lang="und", desc="", text=val))
 
         if cover_spec:
             action = cover_spec.get("action")
