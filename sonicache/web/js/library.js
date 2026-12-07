@@ -146,6 +146,7 @@ async function loadLibrary() {
   }
   markInLibrary();
   prefetchCovers(items);
+  if (typeof refreshItunesStatuses === "function") refreshItunesStatuses(items.map((it) => it.path));
   if (library.tab === "tracks") loadTracks();
   setTimeout(() => { if (token === library.token) refreshGaps(); }, 2000);
 }

@@ -191,6 +191,7 @@ function fillAlbumPage(item) {
   watch.hidden = !item.link || !item.album;
   renderWatchButton(item.link);
   renderTidy(); // a page opened while the library is tidied says whether it is among them
+  if (typeof renderAlbumItunesButton === "function") renderAlbumItunesButton(item.path);
   $(".album-list", page).replaceChildren();
 }
 
@@ -740,6 +741,12 @@ function openLibraryMenu(x, y) {
   $("[data-action=again]", menu).hidden = !items.some(hasMissing);
   $("[data-action=open]", menu).hidden = items.length !== 1;
   $("[data-action=tidy]", menu).hidden = state.tidy.running || !items.some(hasGaps);
+  const itBtn = $("[data-action=itunes-sync]", menu);
+  if (itBtn && typeof itunesSyncState !== "undefined") {
+    itBtn.hidden = itunesSyncState.backend === "none";
+    const anyOutdated = items.some((it) => itunesStatusOf(it.path) === "outdated");
+    itBtn.textContent = t(anyOutdated ? "Обновить в iTunes" : "Синхронизировать с iTunes");
+  }
   menu.hidden = false;
   placeMenu(menu, x, y);
   $("button:not([hidden])", menu).focus();

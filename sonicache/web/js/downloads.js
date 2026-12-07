@@ -568,6 +568,7 @@ function handleEvent(event) {
   if (event.type === "watched") return setWatched(event.list);
   if (event.type === "tidy") return onTidyEvent(event);
   if (event.type === "sync") return onSyncEvent(event);
+  if (event.type === "itunes_sync") return handleItunesSyncEvent(event);
   const job = state.jobs.get(event.job);
   if (!job) {
     state.orphans.push(event);
