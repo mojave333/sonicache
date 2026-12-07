@@ -12,8 +12,8 @@ depends=('alsa-lib' 'libglvnd' 'libxcomposite' 'libxdamage' 'libxkbcommon-x11' '
 options=('!strip' '!debug')
 source=("Sonicache-v${pkgver}-linux-x64.tar.xz::${url}/releases/download/v${pkgver}/Sonicache-v${pkgver}-linux-x64.tar.xz"
         "sonicache.png::https://raw.githubusercontent.com/mojave333/sonicache/v${pkgver}/docs/logo.png")
-sha256sums=('9a9a25bbc052867553e5e02ee14d7e06966156a354e29d7d3beaee8404135d95'
-            '5232a5e86415b021d45483f8ea525929c82d50bfe850d67a164ac7b9b4a1cb1b')
+sha256sums=('2433625efcd9bd882fb19d405f539ad1af0b3f136005c9db2b4fa314dc36e9e3'
+            'c4254ed13ce7626c33d7d3cdc898b964b6d8518694a5dfd6308f7f62370e108f')
 
 package() {
   install -d "$pkgdir/opt"

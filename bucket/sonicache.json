@@ -7,7 +7,7 @@
     "architecture": {
         "64bit": {
             "url": "https://github.com/mojave333/sonicache/releases/download/v1.0.0/Sonicache-v1.0.0-windows-x64.zip",
-            "hash": "cb2c8b28dcd9201663a7eaced76791a2e4d69b101a06fcd06474ec9437b63505"
+            "hash": "12e1fcf7a3c1b8cf3c559371c38498b8104e5e62982d3100789ea52c7bf5bf12"
         }
     },
     "bin": [
