@@ -75,3 +75,29 @@ def test_notify_silent_flag_sets_niif_nosound(monkeypatch):
     assert icon.notify("Title", "Body", silent=False) is True
     assert seen[0] & tray._NIIF_NOSOUND
     assert not (seen[1] & tray._NIIF_NOSOUND)
+
+
+
+def test_show_window_does_not_unmaximize_maximized_window(monkeypatch):
+    from sonicache import gui
+
+    calls = []
+
+    class FakeWindow:
+        native = None
+
+        def show(self):
+            calls.append("show")
+
+        def restore(self):
+            calls.append("restore")
+
+    api = gui.Api()
+    api._window = FakeWindow()
+    api._hidden = True
+    monkeypatch.setattr(api, "window_state", lambda: True)
+
+    api.show_window()
+    assert "show" in calls
+    assert "restore" not in calls
+    assert api._hidden is False

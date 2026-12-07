@@ -126,7 +126,21 @@ class Window:
         if self._window is None:
             return
         self._window.show()
-        self._window.restore()  # a minimized window comes back to its size
+        hwnd = self._handle()
+        if sys.platform == "win32" and hwnd:
+            try:
+                import ctypes
+                user32 = ctypes.windll.user32
+                if user32.IsIconic(hwnd):
+                    # SW_RESTORE restores a minimized window to its prior state
+                    # (including maximized), unlike pywebview's restore() which forces Normal.
+                    user32.ShowWindow(hwnd, 9)
+                user32.SetForegroundWindow(hwnd)
+            except Exception:
+                if not self.window_state():
+                    self._window.restore()
+        elif not self.window_state():
+            self._window.restore()  # a minimized window comes back to its size
         self._hidden = False
 
     def quit(self) -> None:
