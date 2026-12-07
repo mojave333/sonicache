@@ -100,6 +100,7 @@ class Api(Window, Downloads, Catalogue, Library, Player, Devices, Tagger, Itunes
                 self._watcher = threading.Thread(target=self._watch_loop, daemon=True)
                 self._watcher.start()
         self.start_wifi_if_on()
+        threading.Thread(target=self._check_environment, daemon=True).start()
         return {
             "version": __version__,
             "first_run": not prefs.SETTINGS_FILE.exists(),  # the welcome screen, once
@@ -110,10 +111,18 @@ class Api(Window, Downloads, Catalogue, Library, Player, Devices, Tagger, Itunes
             "language": set_language(settings["language"]),  # "system" resolved to ru or en
             "settings": settings,
             "itunes_folder": str(find_itunes_folder() or ""),
-            "problems": Downloader(Options(DEFAULT_OUTPUT_DIR)).environment_problems(),
+            "problems": [],  # checked asynchronously in _check_environment so the window opens at once
             "history": self._history,
             "watched": self.watched(),
         }
+
+    def _check_environment(self) -> None:
+        try:
+            problems = Downloader(Options(DEFAULT_OUTPUT_DIR)).environment_problems()
+            if problems:
+                self._events.put({"type": "problems", "problems": problems})
+        except Exception:
+            logs.log.debug("окружение: проверка на старте не удалась", exc_info=True)
 
     def set_language(self, setting: str) -> str:
         """Applies the language and answers with the one actually chosen."""

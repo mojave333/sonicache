@@ -562,6 +562,11 @@ async function pollLoop() {
 
 function handleEvent(event) {
   if (event.type === "update") return onUpdateEvent(event);
+  if (event.type === "problems") {
+    state.problems = event.problems || [];
+    renderProblems();
+    return;
+  }
   // Jobs the program started by itself — a watched playlist being checked —
   // arrive without a card, because the window never asked for them.
   if (event.type === "added") return addJob(event.job, event.link, event.dry_run, event.format);

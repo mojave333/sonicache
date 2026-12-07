@@ -9,10 +9,6 @@ import unicodedata
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 
-import requests
-import yt_dlp
-from ytmusicapi import YTMusic
-
 from .i18n import t
 from .logs import YtdlpLogger, log
 from .models import Album, Track
@@ -69,33 +65,45 @@ class Match:
     score: float
 
 
-class _FallbackSession(requests.Session):
-    """Sends YouTube Music API calls to www.youtube.com when music.youtube.com
-    is unreachable. Some networks (DNS filtering, DPI-bypass setups that only
-    map www.youtube.com) fail to resolve it, while the same API works there."""
+_fallback_session_cls = None
 
-    use_www = False  # shared by all threads once detected
 
-    def request(self, method, url, *args, **kwargs):
-        kwargs.setdefault("timeout", 30)
-        if not _FallbackSession.use_www:
-            try:
+def _make_fallback_session():
+    global _fallback_session_cls
+    if _fallback_session_cls is None:
+        import requests
+
+        class _FallbackSession(requests.Session):
+            """Sends YouTube Music API calls to www.youtube.com when music.youtube.com
+            is unreachable. Some networks (DNS filtering, DPI-bypass setups that only
+            map www.youtube.com) fail to resolve it, while the same API works there."""
+
+            use_www = False  # shared by all threads once detected
+
+            def request(self, method, url, *args, **kwargs):
+                kwargs.setdefault("timeout", 30)
+                if not _FallbackSession.use_www:
+                    try:
+                        return super().request(method, url, *args, **kwargs)
+                    except requests.ConnectionError:
+                        if not _MUSIC_HOST_RE.match(url):
+                            raise
+                        _FallbackSession.use_www = True
+                url = _MUSIC_HOST_RE.sub("https://www.youtube.com", url)
                 return super().request(method, url, *args, **kwargs)
-            except requests.ConnectionError:
-                if not _MUSIC_HOST_RE.match(url):
-                    raise
-                _FallbackSession.use_www = True
-        url = _MUSIC_HOST_RE.sub("https://www.youtube.com", url)
-        return super().request(method, url, *args, **kwargs)
+
+        _fallback_session_cls = _FallbackSession
+    return _fallback_session_cls()
 
 
 _clients = threading.local()
 
 
-def ytmusic() -> YTMusic:
+def ytmusic():
     """A YouTube Music client for the current thread: requests.Session is not thread-safe."""
     if not hasattr(_clients, "ytmusic"):
-        _clients.ytmusic = YTMusic(requests_session=_FallbackSession())
+        from ytmusicapi import YTMusic
+        _clients.ytmusic = YTMusic(requests_session=_make_fallback_session())
     return _clients.ytmusic
 
 
@@ -211,6 +219,7 @@ class Matcher:
                 "logger": YtdlpLogger("soundcloud")}
 
         def search() -> list[dict]:
+            import yt_dlp
             with yt_dlp.YoutubeDL(opts) as ydl:
                 return ydl.extract_info(f"scsearch10:{query}", download=False).get("entries") or []
 

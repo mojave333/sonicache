@@ -18,8 +18,6 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-import yt_dlp
-
 from . import spotify
 from .i18n import t
 from .logs import YtdlpLogger, log
@@ -939,6 +937,7 @@ def _best(results: list[dict], title: str, artist: str, fields) -> dict | None:
 # SoundCloud and other sites yt-dlp can read
 
 def _ytdlp(url: str) -> Release:
+    import yt_dlp
     try:
         with yt_dlp.YoutubeDL({**_YTDLP_OPTS, "extract_flat": "in_playlist"}) as ydl:
             info = ydl.extract_info(url, download=False)
@@ -989,6 +988,7 @@ def _ytdlp(url: str) -> Release:
 
 
 def _ytdlp_details(url: str) -> dict | None:
+    import yt_dlp
     try:
         with yt_dlp.YoutubeDL(_YTDLP_OPTS) as ydl:
             return ydl.extract_info(url, download=False)

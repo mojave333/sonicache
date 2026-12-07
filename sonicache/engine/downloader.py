@@ -20,19 +20,34 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-import yt_dlp
 from mutagen import File as MutagenFile
 from mutagen.flac import FLAC, Picture
 from mutagen.id3 import (APIC, ID3, TALB, TCMP, TCON, TDRC, TIT2, TPE1, TPE2, TPOS, TRCK, TSRC, USLT,
                         ID3NoHeaderError)
 from mutagen.mp4 import MP4, MP4Cover, MP4FreeForm
 from mutagen.oggopus import OggOpus
-from yt_dlp.utils import DownloadCancelled
 
 from . import loudness, lyrics, sources
 from .i18n import t
 from .logs import YtdlpLogger, log
 from .matcher import ISRC_SCORE, SOURCE_NAMES, Match, Matcher
+
+
+def _download_cancelled():
+    from yt_dlp.utils import DownloadCancelled
+    return DownloadCancelled
+
+
+def __getattr__(name: str):
+    if name == "yt_dlp":
+        import yt_dlp as mod
+        globals()["yt_dlp"] = mod
+        return mod
+    if name == "DownloadCancelled":
+        cls = _download_cancelled()
+        globals()["DownloadCancelled"] = cls
+        return cls
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 from .models import Album, Release, Track, _CodedError
 from .progress import Clock
 from .net import BROWSER_UA
@@ -439,7 +454,7 @@ class Downloader:
                 try:
                     path = self._fetch(match, work_folder, stem, track, source, retry)
                     break
-                except DownloadCancelled:
+                except _download_cancelled():
                     raise
                 except Exception as e:
                     # This one refuses (age-gated video, preview only, dead link):
@@ -463,7 +478,7 @@ class Downloader:
             if (self.options.itunes_sync and not _is_itunes_folder(folder)
                     and target.suffix.lower() in (".mp3", ".m4a")):
                 _copy_to_itunes(target, log=self.log)
-        except DownloadCancelled:
+        except _download_cancelled():
             self._track_event(track, "cancel")
             return None
         except Exception as e:  # one broken track must not stop the whole album
@@ -520,7 +535,7 @@ class Downloader:
 
         def on_progress(status: dict) -> None:
             if self.stop_event.is_set():
-                raise DownloadCancelled(t("остановлено пользователем"))
+                raise _download_cancelled()(t("остановлено пользователем"))
             total = status.get("total_bytes") or status.get("total_bytes_estimate")
             if status.get("status") == "downloading" and clock is not None:
                 clock.enter("download")
@@ -563,6 +578,7 @@ class Downloader:
         opts.update(_cookie_options(self.options, match.source))
         if self.ffmpeg:
             opts["ffmpeg_location"] = self.ffmpeg
+        import yt_dlp
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(match.url, download=True)
 
@@ -702,7 +718,7 @@ def _convert(ffmpeg: str, source: Path, target: Path, audio_format: str, copy: b
     try:
         for line in process.stdout:  # "out_time_us=12345678", twice a second
             if stop is not None and stop.is_set():
-                raise DownloadCancelled(t("остановлено пользователем"))
+                raise _download_cancelled()(t("остановлено пользователем"))
             key, _, value = line.strip().partition("=")
             if key == "out_time_us" and value.isdigit() and duration and on_fraction:
                 on_fraction(int(value) / 1_000_000 / duration)
