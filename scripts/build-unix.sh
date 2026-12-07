@@ -113,7 +113,17 @@ if [ "$(uname -s)" = Darwin ]; then
   staging="$(mktemp -d)"
   cp -R dist/Sonicache.app "$staging/"
   ln -s /Applications "$staging/Applications"
-  hdiutil create -volname Sonicache -srcfolder "$staging" -ov -format UDZO "$package" > /dev/null
+  # hdiutil occasionally hits "Resource busy" on GitHub macOS runners while
+  # Spotlight/APFS finishes indexing the staging folder; retrying clears it.
+  for attempt in 1 2 3 4; do
+    if hdiutil create -volname Sonicache -srcfolder "$staging" -ov -format UDZO "$package" > /dev/null; then
+      break
+    fi
+    if [ "$attempt" -eq 4 ]; then
+      exit 1
+    fi
+    sleep 5
+  done
   rm -rf "$staging"
 else
   # xz packs the Qt and ffmpeg libraries noticeably tighter than gzip
