@@ -219,3 +219,42 @@ class TestItunesSyncBackends:
         assert res["added"] == 1
         assert (auto_dir / "01 - Song.mp3").is_file()
         assert itunes_sync.album_sync_status(album_dir) == "synced"
+
+
+class TestItunesSyncBridge:
+    @pytest.mark.skipif(not FFMPEG, reason="needs ffmpeg")
+    def test_bridge_itunes_status_and_sync_events(self, tmp_path, monkeypatch):
+        import time
+        from sonicache import gui
+
+        album_dir = tmp_path / "Album"
+        album_dir.mkdir()
+        _make_audio(album_dir, "01 - Track", "mp3")
+        auto_dir = tmp_path / "Automatically Add to Apple Music"
+        auto_dir.mkdir()
+
+        monkeypatch.setattr(itunes_sync, "detect_backend", lambda: "autoadd")
+        monkeypatch.setattr(itunes_sync, "find_itunes_folder", lambda: auto_dir)
+
+        api = gui.Api()
+        status = api.itunes_status([str(album_dir)])
+        assert status["backend"] == "autoadd"
+        assert status["statuses"][str(album_dir)] == "none"
+
+        started = api.itunes_sync_albums([str(album_dir)], force=False)
+        assert started["ok"] is True
+
+        # Drain events until done (max 5s)
+        events = []
+        deadline = time.monotonic() + 5.0
+        while time.monotonic() < deadline:
+            while not api._events.empty():
+                events.append(api._events.get_nowait())
+            if any(ev.get("type") == "itunes_sync" and ev.get("state") == "done" for ev in events):
+                break
+            time.sleep(0.05)
+
+        done_ev = next((ev for ev in events if ev.get("type") == "itunes_sync" and ev.get("state") == "done"), None)
+        assert done_ev is not None
+        assert done_ev["added"] == 1
+        assert api.itunes_status([str(album_dir)])["statuses"][str(album_dir)] == "synced"

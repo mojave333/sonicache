@@ -21,8 +21,10 @@ from . import __version__, logs, mediacontrols, prefs, presence, relay_for, scro
 from .bridge.catalogue import Catalogue
 from .bridge.devices import Devices
 from .bridge.downloads import Downloads, _load_history
+from .bridge.itunes import ItunesSync
 from .bridge.library import Library
 from .bridge.player import Player
+from .bridge.tagger import Tagger
 from .bridge.window import FRAMELESS, MIN_SIZE, TITLE, WEB_DIR, WINDOW_SIZE, Window
 from .engine import use_relay
 from .engine.downloader import DEFAULT_OUTPUT_DIR, Downloader, Options, use_proxy
@@ -38,7 +40,7 @@ WEBVIEW2_SETUP_URL = "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
 PAGE_LIGHT = "#ECECEC"
 
 
-class Api(Window, Downloads, Catalogue, Library, Player, Devices):
+class Api(Window, Downloads, Catalogue, Library, Player, Devices, Tagger, ItunesSync):
     """What the page calls on window.pywebview.api: the parts in bridge/, and the start and the settings
     here. pywebview finds the methods of all of them on the one object."""
 
@@ -60,6 +62,7 @@ class Api(Window, Downloads, Catalogue, Library, Player, Devices):
         self._covers = _CoverServer()
         self._tidying: threading.Event | None = None  # set to stop the tidy-up that runs
         self._syncing: threading.Event | None = None  # set to stop the sync to a device that runs
+        self._itunes_syncing: threading.Event | None = None  # set to stop the selective iTunes sync that runs
         self._wifi: subsonic.Listener | None = None  # the library on the home network, while it is on
         self._wifi_port = 0
         self._wifi_error = ""

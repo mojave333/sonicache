@@ -153,4 +153,9 @@ ENGLISH.update({
     "Проверка уведомлений": "Notification test",
     "Файл не найден": "File not found",
     "Не удалось сохранить теги: {error}": "Could not save tags: {error}",
+    "Аудиофайлы не найдены": "No audio files found",
+    "Неизвестная операция": "Unknown operation",
+    "Не выбраны альбомы для синхронизации": "No albums selected for sync",
+    "iTunes или Apple Music не найден на этом компьютере": "iTunes or Apple Music was not found on this computer",
+    "Синхронизация с iTunes уже выполняется": "iTunes sync is already running",
 })

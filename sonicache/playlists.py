@@ -274,3 +274,31 @@ def smart(kind: str, listens: list[dict] | None = None, size: int = SMART_SIZE) 
     tally = counts(listens)
     ordered = sorted(latest.values(), key=lambda entry: (tally[entry["path"]], entry["time"]), reverse=True)
     return [{**entry, "plays": tally[entry["path"]]} for entry in ordered[:size]]
+
+
+
+def rename_paths(mapping: dict[str, str]) -> int:
+    """Updates track paths across all user playlists after Tag->Filename renames."""
+    if not mapping:
+        return 0
+    norm_map = {os.path.normcase(os.path.abspath(k)): v for k, v in mapping.items() if k and v}
+    changed = 0
+    with _lock:
+        playlists = load()
+        now = int(time.time())
+        touched = False
+        for pl in playlists:
+            pl_touched = False
+            for tr in pl.get("tracks") or []:
+                old_p = tr.get("path") or ""
+                new_p = norm_map.get(os.path.normcase(os.path.abspath(old_p))) if old_p else None
+                if new_p and new_p != old_p:
+                    tr["path"] = new_p
+                    changed += 1
+                    pl_touched = True
+            if pl_touched:
+                pl["modified"] = now
+                touched = True
+        if touched:
+            logs.write_json(playlists_file(), playlists)
+    return changed

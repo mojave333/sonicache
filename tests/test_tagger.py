@@ -234,3 +234,49 @@ class TestTaggerConvertersAndActions:
 
         r_strip = tagger.preview_action(items, "strip_fields", {"fields": ["comment"]})
         assert r_strip["rows"][0]["fields"]["comment"] == ""
+
+
+class TestTaggerBridgeAndPlaylists:
+    def test_playlists_rename_paths_updates_entries(self, tmp_path):
+        from sonicache import playlists
+
+        old_p = str(tmp_path / "01.mp3")
+        new_p = str(tmp_path / "01 - Track.mp3")
+        pl = playlists.save(None, "My Mix", [{"path": old_p, "title": "Track", "artists": "Band", "album": "LP", "duration": 100}])
+        changed = playlists.rename_paths({old_p: new_p})
+        assert changed == 1
+        reloaded = next(p for p in playlists.load() if p["id"] == pl["id"])
+        assert reloaded["tracks"][0]["path"] == new_p
+
+    @pytest.mark.skipif(not FFMPEG, reason="needs ffmpeg")
+    def test_bridge_tagger_load_save_and_synced_album_detection(self, tmp_path):
+        from sonicache import gui
+        from sonicache.engine import itunes_sync
+
+        album_dir = tmp_path / "Radiohead - Kid A"
+        album_dir.mkdir()
+        track = make_audio(album_dir, "01 - Track", "mp3")
+        tagger.write_track_patch(track, {"title": "Old", "artist": "Radiohead", "album": "Kid A"})
+
+        # Mark album as synced in iTunes registry
+        reg = itunes_sync.load_registry()
+        reg[itunes_sync.norm_key(album_dir)] = {
+            "signature": itunes_sync.album_signature(album_dir),
+            "synced_at": 1000.0,
+            "backend": "com",
+            "album_key": ["Radiohead", "Kid A"],
+            "tracks": {track.name: {"persistent_id": "1111222233334444", "itunes_path": "", "format": "mp3"}},
+        }
+        itunes_sync.save_registry(reg)
+
+        api = gui.Api()
+        loaded = api.tagger_load([str(album_dir)])
+        assert loaded["ok"] is True
+        assert len(loaded["tracks"]) == 1
+        assert loaded["tracks"][0]["title"] == "Old"
+
+        saved = api.tagger_save([{"path": str(track), "patch": {"title": "New Title"}}], {"update_folder_cover": False})
+        assert saved["ok"] is True
+        assert saved["saved"] == [str(track)]
+        assert str(album_dir) in saved["synced_albums"]
+        assert tagger.read_track_tags(track)["title"] == "New Title"
