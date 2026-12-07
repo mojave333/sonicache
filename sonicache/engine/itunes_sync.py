@@ -20,7 +20,6 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from .. import logs
 from . import folders, tagger
 from .downloader import find_itunes_folder
 
@@ -39,19 +38,38 @@ def norm_key(path: str | Path) -> str:
     return os.path.normcase(os.path.abspath(str(Path(path).expanduser())))
 
 
+def _data_dir() -> Path:
+    if sys.platform == "win32":
+        base = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
+    elif sys.platform == "darwin":
+        base = Path.home() / "Library" / "Application Support"
+    else:
+        base = Path(os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local" / "share"))
+    return base / "Sonicache"
+
+
 def _registry_path() -> Path:
-    return logs.data_dir() / REGISTRY_FILE
+    return _data_dir() / REGISTRY_FILE
 
 
 def load_registry() -> dict:
     with _registry_lock:
-        data = logs.read_json(_registry_path(), dict)
+        path = _registry_path()
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
         return data if isinstance(data, dict) else {}
 
 
 def save_registry(data: dict) -> None:
     with _registry_lock:
-        logs.write_json(_registry_path(), data if isinstance(data, dict) else {})
+        path = _registry_path()
+        payload = data if isinstance(data, dict) else {}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(path.suffix + ".tmp")
+        tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(path)
 
 
 _SYNCABLE_SUFFIXES = folders.AUDIO_SUFFIXES | ITUNES_NATIVE_SUFFIXES | {".flac", ".ogg", ".opus"}
@@ -116,13 +134,12 @@ def statuses_for(paths: list[str]) -> dict[str, str]:
 
 def forget_album(path: str | Path) -> bool:
     key = norm_key(path)
-    with _registry_lock:
-        data = logs.read_json(_registry_path(), dict)
-        if not isinstance(data, dict) or key not in data:
-            return False
-        data.pop(key, None)
-        logs.write_json(_registry_path(), data)
-        return True
+    data = load_registry()
+    if key not in data:
+        return False
+    data.pop(key, None)
+    save_registry(data)
+    return True
 
 
 def update_renamed_paths(renames: list[dict]) -> int:
@@ -130,25 +147,24 @@ def update_renamed_paths(renames: list[dict]) -> int:
     if not renames:
         return 0
     changed = 0
-    with _registry_lock:
-        data = logs.read_json(_registry_path(), dict)
-        if not isinstance(data, dict) or not data:
-            return 0
-        for item in renames:
-            old_p = Path(str(item.get("old_path") or ""))
-            new_p = Path(str(item.get("new_path") or ""))
-            if not old_p.name or not new_p.name:
-                continue
-            album_key = norm_key(old_p.parent)
-            entry = data.get(album_key)
-            if not isinstance(entry, dict):
-                continue
-            tracks = entry.get("tracks")
-            if isinstance(tracks, dict) and old_p.name in tracks:
-                tracks[new_p.name] = tracks.pop(old_p.name)
-                changed += 1
-        if changed:
-            logs.write_json(_registry_path(), data)
+    data = load_registry()
+    if not data:
+        return 0
+    for item in renames:
+        old_p = Path(str(item.get("old_path") or ""))
+        new_p = Path(str(item.get("new_path") or ""))
+        if not old_p.name or not new_p.name:
+            continue
+        album_key = norm_key(old_p.parent)
+        entry = data.get(album_key)
+        if not isinstance(entry, dict):
+            continue
+        tracks = entry.get("tracks")
+        if isinstance(tracks, dict) and old_p.name in tracks:
+            tracks[new_p.name] = tracks.pop(old_p.name)
+            changed += 1
+    if changed:
+        save_registry(data)
     return changed
 
 
