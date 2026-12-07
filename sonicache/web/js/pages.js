@@ -758,6 +758,8 @@ function onLibraryMenuClick(event) {
   closeLibraryMenu(false);
   const items = selectedItems();
   if (action === "again") downloadAgain(items.filter(hasMissing));
+  else if (action === "tags") openTagEditor(items.map((it) => it.path));
+  else if (action === "itunes-sync" && typeof syncAlbumsToItunes === "function") syncAlbumsToItunes(items.map((it) => it.path));
   else if (action === "open" && items.length === 1) api().open_folder(items[0].path);
   else if (action === "tidy") tidyLibrary(items.filter(hasGaps));
   else if (action === "delete") deleteSelected();
@@ -825,6 +827,8 @@ async function onPageAction(event) {
   const { item } = top;
   if (action === "open") api().open_folder(item.path);
   else if (action === "again") downloadAgain([item]);
+  else if (action === "tags") openTagEditor(item.path);
+  else if (action === "itunes-sync" && typeof onAlbumItunesButtonClick === "function") onAlbumItunesButtonClick(item, event);
   else if (action === "tidy") tidyLibrary([item]);
   else if (action === "play") pagePlaying() ? togglePlay() : playAlbumPage(0);
   else if (action === "watch") {

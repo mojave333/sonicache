@@ -1384,117 +1384,41 @@ function onTrackMenuClick(event) {
   else if (action === "album") openTrackAlbum(track);
 }
 
-const tagEditorState = { path: "", coverPath: "", bound: false };
+// Temporarily releases the <audio> file handle on Windows while editing tags or
+// renaming the currently playing file, then restores playback position and state.
+async function withReleasedAudio(affectedPaths, asyncFn, pathRemap = null) {
+  const curPath = player.info?.path || "";
+  const normSet = new Set((affectedPaths || []).map((p) => pathKey(p)));
+  const hit = Boolean(curPath && normSet.has(pathKey(curPath)));
+  if (!hit) return await asyncFn();
 
-function bindTagEditor() {
-  if (tagEditorState.bound) return;
-  tagEditorState.bound = true;
-  const modal = $("#tag-editor");
-  if (!modal) return;
-  $("#tag-editor-close")?.addEventListener("click", closeTagEditor);
-  $("#tag-editor-cancel")?.addEventListener("click", closeTagEditor);
-  modal.addEventListener("click", (event) => {
-    if (event.target === modal) closeTagEditor();
-  });
-  modal.addEventListener("close", () => {
-    tagEditorState.path = "";
-    tagEditorState.coverPath = "";
-  });
-  $("#tag-cover-pick")?.addEventListener("click", async () => {
-    const picked = await api().choose_tag_cover();
-    if (!picked) return;
-    tagEditorState.coverPath = picked;
-    const img = $("#tag-cover-img");
-    const src = await api().cover(picked);
-    if (src && img) {
-      img.src = src;
-      img.hidden = false;
-    }
-  });
-  $("#tag-editor-form")?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (!tagEditorState.path) return;
-    const btn = $("#tag-editor-save");
-    const err = $("#tag-editor-error");
-    btn.disabled = true;
-    err.hidden = true;
-    const res = await api().save_tags(tagEditorState.path, {
-      title: $("#tag-title").value,
-      artists: $("#tag-artists").value,
-      album: $("#tag-album").value,
-      album_artist: $("#tag-album-artist").value,
-      genre: $("#tag-genre").value,
-      year: $("#tag-year").value,
-      number: $("#tag-number").value,
-      disc: $("#tag-disc").value,
-      cover_path: tagEditorState.coverPath,
-    });
-    btn.disabled = false;
-    if (!res?.ok) {
-      err.textContent = res?.error || t("Не удалось сохранить теги");
-      err.hidden = false;
-      return;
-    }
-    const saved = res.tags;
-    if (player.info?.path === tagEditorState.path && saved) {
-      Object.assign(player.info, {
-        title: saved.title || player.info.title,
-        artists: saved.artists,
-        album: saved.album,
-        album_artist: saved.album_artist,
-        genre: saved.genre,
-        year: saved.year,
-        cover: saved.cover || player.info.cover,
-      });
-      renderPlayer();
-    }
-    closeTagEditor();
-    state.library.stale = true;
-    state.covers.clear();
-    loadLibrary();
-    announce(t("Теги сохранены"));
-  });
-}
+  const wasPlaying = !player.audio.paused;
+  const savedTime = player.audio.currentTime || 0;
+  player.audio.pause();
+  player.audio.removeAttribute("src");
+  player.audio.load();
 
-async function openTagEditor(path) {
-  if (!path) return;
-  bindTagEditor();
-  const modal = $("#tag-editor");
-  if (!modal) return;
-  const info = await api().track_tags(path);
-  if (!info?.ok) {
-    announce(info?.error || t("Файл не найден"));
-    return;
+  let result;
+  try {
+    result = await asyncFn();
+  } finally {
+    const nextPath = (typeof pathRemap === "function" ? pathRemap(curPath, result) : "") || curPath;
+    if (nextPath !== curPath && player.info) {
+      player.info.path = nextPath;
+      if (player.queue[player.index]) player.queue[player.index].path = nextPath;
+    }
+    try {
+      const fresh = await api().track_url(nextPath);
+      if (fresh) {
+        player.audio.src = fresh;
+        player.audio.addEventListener("loadedmetadata", () => {
+          try { player.audio.currentTime = Math.min(savedTime, player.audio.duration || savedTime); } catch {}
+          if (wasPlaying) player.audio.play().catch(() => {});
+        }, { once: true });
+      }
+    } catch {}
   }
-  tagEditorState.path = info.path;
-  tagEditorState.coverPath = "";
-  $("#tag-title").value = info.title || "";
-  $("#tag-artists").value = info.artists || "";
-  $("#tag-album").value = info.album || "";
-  $("#tag-album-artist").value = info.album_artist || "";
-  $("#tag-genre").value = info.genre || "";
-  $("#tag-year").value = info.year || "";
-  $("#tag-number").value = info.number || "";
-  $("#tag-disc").value = info.disc || "";
-  $("#tag-editor-path").textContent = info.path;
-  $("#tag-editor-error").hidden = true;
-  const img = $("#tag-cover-img");
-  if (info.cover) {
-    img.src = info.cover;
-    img.hidden = false;
-  } else {
-    img.hidden = true;
-    img.removeAttribute("src");
-  }
-  if (!modal.open) modal.showModal();
-  $("#tag-title").focus();
-}
-
-function closeTagEditor() {
-  const modal = $("#tag-editor");
-  if (modal?.open) modal.close();
-  tagEditorState.path = "";
-  tagEditorState.coverPath = "";
+  return result;
 }
 
 // The album a track belongs to: the library's entry for its folder, or for the file itself

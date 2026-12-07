@@ -674,10 +674,20 @@ function runItunesMenuAction(action) {
       toggleSettings();
       break;
     case "song-tags": {
-      const targetPath = player.info?.path
-        || document.activeElement?.closest(".track-item[data-path], .album-track[data-path]")?.dataset.path;
-      if (targetPath) openTagEditor(targetPath);
-      else announce(t("Выберите трек или включите воспроизведение"));
+      const topPage = state.library.pages?.[state.library.pages.length - 1];
+      const picked = selectedItems().map((it) => it.path);
+      if (!$("#library-page")?.hidden && topPage?.kind === "album" && topPage.item?.path) {
+        openTagEditor(topPage.item.path);
+      } else if (picked.length) {
+        openTagEditor(picked);
+      } else if (state.view === "home" && itunesState.cfItems[itunesState.cfIndex]?.path) {
+        openTagEditor(itunesState.cfItems[itunesState.cfIndex].path);
+      } else {
+        const targetPath = player.info?.path
+          || document.activeElement?.closest(".track-item[data-path], .album-track[data-path]")?.dataset.path;
+        if (targetPath) openTagEditor(targetPath);
+        else announce(t("Выберите трек или включите воспроизведение"));
+      }
       break;
     }
     case "song-album":

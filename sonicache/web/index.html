@@ -667,6 +667,8 @@
                   <button type="button" class="btn primary aqua" data-page-action="play"><svg class="icon sm" aria-hidden="true"><use href="#i-play"/></svg><span>Слушать</span></button>
                   <button type="button" class="tool-btn icon-only" data-page-action="open" title="Открыть папку в проводнике" aria-label="Открыть папку"><svg class="icon sm" aria-hidden="true"><use href="#i-folder"/></svg></button>
                   <button type="button" class="tool-btn" data-page-action="again"><span>Докачать недостающее</span></button>
+                  <button type="button" class="tool-btn" data-page-action="tags" title="Редактировать теги альбома (как в Mp3tag)"><span>Теги</span></button>
+                  <button type="button" class="tool-btn" data-page-action="itunes-sync" title="Синхронизировать альбом с iTunes" hidden><span>В iTunes</span></button>
                   <button type="button" class="tool-btn" data-page-action="tidy" title="Дописать жанры, обложки, тексты и недостающие теги, ничего не скачивая заново"><span>Дописать теги</span></button>
                   <button type="button" class="tool-btn" data-page-action="watch" aria-pressed="false"><span>Следить</span></button>
                   <button type="button" class="tool-btn icon-only" data-page-action="shuffle" title="Слушать вперемешку" aria-label="Слушать вперемешку"><svg class="icon sm" aria-hidden="true"><use href="#i-shuffle"/></svg></button>
@@ -1442,6 +1444,8 @@
       <button type="button" role="menuitem" data-action="playlist">Добавить в плейлист…</button>
       <div class="menu-divider"></div>
       <button type="button" role="menuitem" data-action="again">Докачать недостающее</button>
+      <button type="button" role="menuitem" data-action="tags">Редактировать теги…</button>
+      <button type="button" role="menuitem" data-action="itunes-sync">Синхронизировать с iTunes</button>
       <button type="button" role="menuitem" data-action="tidy">Дописать теги</button>
       <button type="button" role="menuitem" data-action="open">Показать в проводнике</button>
       <button type="button" role="menuitem" data-action="delete" class="danger-item">Удалить</button>
@@ -1488,44 +1492,108 @@
         <button type="button" class="btn danger" id="confirm-ok"></button>
       </div>
     </dialog>
-    <dialog id="tag-editor" class="prefs-overlay" aria-label="Сведения о треке">
-      <form class="itunes-prefs-window tag-editor-window" id="tag-editor-form" role="document">
+    <dialog id="tag-editor" class="prefs-overlay" aria-label="Редактор тегов">
+      <div class="itunes-prefs-window tagger-window" id="tag-editor-form" role="document">
         <div class="library-head settings-head itunes-prefs-titlebar">
-          <div class="library-what">
-            <h2 class="settings-title" id="tag-editor-heading">Сведения</h2>
+          <div class="library-what tagger-head-title">
+            <h2 class="settings-title" id="tag-editor-heading">Редактор тегов</h2>
+            <span class="tagger-sub" id="tagger-sub"></span>
           </div>
           <button type="button" class="prefs-close-dot" id="tag-editor-close" title="Закрыть (Esc)" aria-label="Закрыть"></button>
         </div>
-        <div class="tag-editor-body">
-          <div class="tag-editor-top">
-            <div class="tag-cover-box">
-              <div class="tag-cover cover"><img id="tag-cover-img" alt="" hidden><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg></div>
-              <button type="button" class="tool-btn" id="tag-cover-pick">Сменить обложку…</button>
-            </div>
-            <div class="tag-grid">
-              <label class="tag-row"><span>Название</span><input id="tag-title" type="text" autocomplete="off"></label>
-              <label class="tag-row"><span>Исполнитель</span><input id="tag-artists" type="text" autocomplete="off"></label>
-              <label class="tag-row"><span>Альбом</span><input id="tag-album" type="text" autocomplete="off"></label>
-              <label class="tag-row"><span>Исполнитель альбома</span><input id="tag-album-artist" type="text" autocomplete="off"></label>
-              <div class="tag-row-split">
-                <label class="tag-row"><span>Жанр</span><input id="tag-genre" type="text" autocomplete="off"></label>
-                <label class="tag-row tag-small"><span>Год</span><input id="tag-year" type="text" autocomplete="off" maxlength="10"></label>
-              </div>
-              <div class="tag-row-split">
-                <label class="tag-row tag-small"><span>Трек №</span><input id="tag-number" type="text" autocomplete="off" maxlength="6"></label>
-                <label class="tag-row tag-small"><span>Диск №</span><input id="tag-disc" type="text" autocomplete="off" maxlength="4"></label>
-              </div>
-            </div>
-          </div>
-          <p class="tag-editor-path" id="tag-editor-path"></p>
-          <p class="tag-editor-error" id="tag-editor-error" hidden></p>
+
+        <div class="tagger-toolbar" role="toolbar" aria-label="Инструменты тегов">
+          <button type="button" class="tool-btn" data-tagger-tool="filename_to_tag">Имя → Теги</button>
+          <button type="button" class="tool-btn" data-tagger-tool="tag_to_filename">Теги → Имя</button>
+          <button type="button" class="tool-btn" data-tagger-tool="autonumber">Автонумерация</button>
+          <button type="button" class="tool-btn" data-tagger-tool="action">Действия…</button>
+          <span class="spacer"></span>
+          <span class="tagger-dirty-badge" id="tagger-dirty-badge" hidden>Есть несохранённые изменения</span>
+          <span class="tagger-sel-count" id="tagger-sel-count"></span>
         </div>
+
+        <div class="tagger-split">
+          <aside class="tagger-panel" aria-label="Панель тегов">
+            <div class="tagger-cover-card">
+              <div class="tag-cover cover tagger-cover-preview"><img id="tag-cover-img" alt="" hidden><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg></div>
+              <div class="tagger-cover-meta" id="tagger-cover-meta"></div>
+              <div class="tagger-cover-btns">
+                <button type="button" class="tool-btn" id="tag-cover-pick">Заменить…</button>
+                <button type="button" class="tool-btn" id="tag-cover-remove">Удалить</button>
+              </div>
+              <label class="tagger-check"><input type="checkbox" id="tag-cover-folder" checked><span>Обновить cover.jpg в папке</span></label>
+            </div>
+
+            <div class="tagger-fields">
+              <label class="tag-row"><span>Название</span><input id="tag-title" data-tag-field="title" type="text" autocomplete="off"></label>
+              <label class="tag-row"><span>Исполнитель</span><input id="tag-artists" data-tag-field="artist" type="text" autocomplete="off"></label>
+              <label class="tag-row"><span>Альбом</span><input id="tag-album" data-tag-field="album" type="text" autocomplete="off"></label>
+              <label class="tag-row"><span>Исполнитель альбома</span><input id="tag-album-artist" data-tag-field="album_artist" type="text" autocomplete="off"></label>
+              <div class="tag-row-split">
+                <label class="tag-row"><span>Жанр</span><input id="tag-genre" data-tag-field="genre" type="text" autocomplete="off"></label>
+                <label class="tag-row tag-small"><span>Год</span><input id="tag-year" data-tag-field="year" type="text" autocomplete="off" maxlength="10"></label>
+              </div>
+              <div class="tag-row-split">
+                <label class="tag-row tag-small"><span>Трек</span><input id="tag-number" data-tag-field="track" type="text" autocomplete="off" maxlength="10" placeholder="01/12"></label>
+                <label class="tag-row tag-small"><span>Диск</span><input id="tag-disc" data-tag-field="disc" type="text" autocomplete="off" maxlength="8" placeholder="1/1"></label>
+              </div>
+              <label class="tag-row"><span>Композитор</span><input id="tag-composer" data-tag-field="composer" type="text" autocomplete="off"></label>
+              <label class="tag-row"><span>Комментарий</span><input id="tag-comment" data-tag-field="comment" type="text" autocomplete="off"></label>
+              <label class="tagger-check"><input type="checkbox" id="tag-compilation" data-tag-field="compilation"><span>Сборник (Compilation)</span></label>
+            </div>
+          </aside>
+
+          <section class="tagger-main">
+            <div class="tagger-drawer" id="tagger-drawer" hidden>
+              <div class="tagger-drawer-head">
+                <b id="tagger-drawer-title"></b>
+                <button type="button" class="icon-btn" id="tagger-drawer-close" title="Закрыть панель" aria-label="Закрыть панель"><svg class="icon sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+              </div>
+              <div class="tagger-drawer-controls" id="tagger-drawer-controls"></div>
+              <p class="tag-editor-error" id="tagger-drawer-error" hidden></p>
+              <div class="tagger-preview-wrap" id="tagger-preview-wrap" hidden>
+                <table class="tagger-preview-table">
+                  <thead><tr><th>Файл</th><th>Результат</th></tr></thead>
+                  <tbody id="tagger-preview-tbody"></tbody>
+                </table>
+              </div>
+              <div class="tagger-drawer-foot">
+                <span class="tagger-drawer-hint" id="tagger-drawer-hint"></span>
+                <span class="spacer"></span>
+                <button type="button" class="btn primary aqua" id="tagger-drawer-apply">Применить к выбранным</button>
+              </div>
+            </div>
+
+            <div class="tagger-table-wrap">
+              <table class="tagger-table" id="tagger-table">
+                <thead>
+                  <tr>
+                    <th class="col-chk"><input type="checkbox" id="tagger-select-all" aria-label="Выбрать все"></th>
+                    <th class="col-dot"></th>
+                    <th class="col-num">#</th>
+                    <th class="col-disc">Диск</th>
+                    <th>Название</th>
+                    <th>Исполнитель</th>
+                    <th>Альбом</th>
+                    <th class="col-year">Год</th>
+                    <th>Жанр</th>
+                    <th>Файл</th>
+                  </tr>
+                </thead>
+                <tbody id="tagger-tbody"></tbody>
+              </table>
+            </div>
+            <p class="tag-editor-error" id="tag-editor-error" hidden></p>
+          </section>
+        </div>
+
         <div class="itunes-prefs-foot">
+          <span class="tagger-foot-tip">Двойной клик по ячейке — правка · Ctrl+S — сохранить</span>
           <span class="spacer"></span>
           <button type="button" class="tool-btn" id="tag-editor-cancel">Отмена</button>
-          <button type="submit" class="btn primary aqua" id="tag-editor-save">Сохранить</button>
+          <button type="button" class="btn primary aqua" id="tag-editor-save">Сохранить</button>
         </div>
-      </form>
+      </div>
     </dialog>
     <div id="toast" class="toast" role="status" hidden>
       <span class="toast-text"></span>
@@ -1657,6 +1725,8 @@
   <script src="js/playlists.js"></script>
   <script src="js/nowplaying.js"></script>
   <script src="js/devices.js"></script>
+  <script src="js/tagger.js"></script>
+  <script src="js/itunes_sync.js"></script>
   <script src="js/itunes.js"></script>
   <script src="app.js"></script>
 </body>

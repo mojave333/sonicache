@@ -3948,3 +3948,359 @@ dialog.confirm::backdrop { background: rgba(0, 0, 0, 0.3); }
   color: #ffffff !important;
   fill: #ffffff !important;
 }
+
+
+/* ---------- Mp3tag-style Batch Tag Editor Overlay ---------- */
+
+.tagger-window {
+  width: min(92vw, 1180px);
+  height: min(88vh, 780px);
+  max-width: 96vw;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tagger-head-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tagger-sub {
+  font-size: 12px;
+  color: var(--ink-muted, #666);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tagger-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.12));
+  background: var(--surface-2, rgba(0, 0, 0, 0.03));
+  flex-wrap: wrap;
+}
+
+.tagger-toolbar .tool-btn.on {
+  background: var(--accent, #2e7cf6);
+  color: #fff;
+  border-color: transparent;
+}
+
+.tagger-dirty-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent, #2e7cf6);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(46, 124, 246, 0.12);
+}
+
+.tagger-sel-count {
+  font-size: 12px;
+  color: var(--ink-muted, #666);
+}
+
+.tagger-split {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.tagger-panel {
+  border-right: 1px solid var(--line, rgba(0, 0, 0, 0.12));
+  padding: 12px 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tagger-cover-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.08));
+}
+
+.tagger-cover-preview {
+  width: 124px;
+  height: 124px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.tagger-cover-meta {
+  font-size: 11px;
+  color: var(--ink-muted, #666);
+  text-align: center;
+}
+
+.tagger-cover-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.tagger-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tagger-fields .tag-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--ink-muted, #555);
+}
+
+.tagger-fields .tag-row input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px 8px;
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.2));
+  border-radius: 4px;
+  background: var(--surface, #fff);
+  color: var(--ink, #111);
+  font-size: 12px;
+}
+
+.tagger-fields .tag-row input[data-keep="1"]::placeholder {
+  font-style: italic;
+  color: var(--accent, #2e7cf6);
+  opacity: 0.85;
+}
+
+.tagger-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink, #222);
+  cursor: pointer;
+  user-select: none;
+}
+
+.tagger-main {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tagger-drawer {
+  border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.14));
+  background: var(--surface-2, rgba(0, 0, 0, 0.025));
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 46%;
+  overflow-y: auto;
+}
+
+.tagger-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.tagger-drawer-controls,
+.tagger-act-sub {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tagger-ctl {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--ink-muted, #666);
+  min-width: 160px;
+}
+
+.tagger-ctl-sm {
+  min-width: 84px;
+  max-width: 100px;
+}
+
+.tagger-ctl input,
+.tagger-ctl select {
+  padding: 5px 8px;
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.2));
+  border-radius: 4px;
+  background: var(--surface, #fff);
+  color: var(--ink, #111);
+  font-size: 12px;
+}
+
+.tagger-preview-wrap {
+  max-height: 150px;
+  overflow-y: auto;
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
+  border-radius: 4px;
+  background: var(--surface, #fff);
+}
+
+.tagger-preview-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.tagger-preview-table th,
+.tagger-preview-table td {
+  padding: 4px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.06));
+}
+
+.tagger-preview-table tr.is-collision td {
+  color: #c62828;
+  font-weight: 600;
+}
+
+.tagger-preview-table tr.is-changed td:last-child {
+  color: var(--accent, #2e7cf6);
+}
+
+.tagger-drawer-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tagger-drawer-hint,
+.tagger-foot-tip {
+  font-size: 11px;
+  color: var(--ink-muted, #666);
+}
+
+.tagger-table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tagger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  table-layout: fixed;
+}
+
+.tagger-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  text-align: left;
+  padding: 6px 8px;
+  font-weight: 600;
+  font-size: 11px;
+  background: var(--surface-2, #e8e8e8);
+  border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.16));
+  white-space: nowrap;
+}
+
+.tagger-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.06));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: default;
+}
+
+.tagger-table tbody tr:nth-child(even) {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.tagger-table tbody tr.sel {
+  background: rgba(46, 124, 246, 0.18);
+}
+
+.tagger-table .col-chk { width: 30px; text-align: center; }
+.tagger-table .col-dot { width: 16px; text-align: center; padding: 0; }
+.tagger-table .col-num { width: 52px; }
+.tagger-table .col-disc { width: 46px; }
+.tagger-table .col-year { width: 54px; }
+
+.tagger-table tbody tr.is-dirty .col-dot::after {
+  content: "•";
+  color: var(--accent, #2e7cf6);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.tagger-inline-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 2px 4px;
+  font-size: 12px;
+  border: 1px solid var(--accent, #2e7cf6);
+  border-radius: 3px;
+  background: var(--surface, #fff);
+  color: var(--ink, #111);
+}
+
+/* ---------- Selective iTunes Sync Badges & Buttons ---------- */
+
+.itunes-sync-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  vertical-align: middle;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+.itunes-sync-badge.is-synced {
+  color: #1b7f4b;
+  background: rgba(27, 127, 75, 0.12);
+}
+
+.itunes-sync-badge.is-outdated {
+  color: #b45309;
+  background: rgba(217, 119, 6, 0.15);
+}
+
+[data-page-action="itunes-sync"].is-outdated {
+  border-color: #d97706;
+  color: #b45309;
+}
+
+[data-page-action="itunes-sync"].is-synced {
+  color: #1b7f4b;
+}
+
+@media (max-width: 820px) {
+  .tagger-split {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .tagger-panel {
+    border-right: none;
+    border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.12));
+    max-height: 240px;
+  }
+}
