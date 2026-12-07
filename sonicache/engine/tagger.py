@@ -7,8 +7,10 @@ with zero extra third-party dependencies.
 from __future__ import annotations
 
 import base64
+import os
 import re
 import struct
+import uuid
 from pathlib import Path
 
 from mutagen import File as MutagenFile
@@ -525,3 +527,369 @@ def apply_tag_changes(changes: list[dict], *, update_folder_cover: bool = True) 
                 pass
 
     return {"saved": saved, "failed": failed}
+
+
+# ---------- Mp3tag-style converters & actions ----------
+
+FILENAME_PRESETS = (
+    "%track% - %title%",
+    "%track%. %title%",
+    "%track% - %artist% - %title%",
+    "%artist% - %title%",
+    "%artist% - %album% - %track% - %title%",
+    r"%artist%\%album%\%track% - %title%",
+)
+
+_TOKEN_TO_FIELD = {
+    "track": "track",
+    "title": "title",
+    "artist": "artist",
+    "album": "album",
+    "albumartist": "album_artist",
+    "year": "year",
+    "genre": "genre",
+    "discnumber": "disc",
+    "disc": "disc",
+    "comment": "comment",
+    "composer": "composer",
+    "dummy": None,
+}
+
+_TOKEN_RE = re.compile(r"%([a-zA-Z0-9_]+)%")
+_TEXT_ACTION_FIELDS = ("title", "artist", "album", "album_artist", "genre", "comment", "composer", "year")
+
+
+def _compile_filename_pattern(pattern: str) -> tuple[re.Pattern | None, list[tuple[str, str]], int, str]:
+    """Compiles an Mp3tag pattern like '%track% - %title%' into a regex.
+
+    Returns (regex, [(group_name, field_key), ...], path_segments_needed, error).
+    """
+    pat = (pattern or "").strip()
+    if not pat:
+        return (None, [], 1, "Empty pattern")
+    norm_pat = pat.replace("\\", "/")
+    segments = norm_pat.split("/")
+    parts: list[str] = []
+    groups: list[tuple[str, str]] = []
+    pos = 0
+    idx = 0
+    for match in _TOKEN_RE.finditer(norm_pat):
+        if match.start() > pos:
+            parts.append(re.escape(norm_pat[pos:match.start()]))
+        token = match.group(1).lower()
+        if token not in _TOKEN_TO_FIELD:
+            return (None, [], 1, f"Unknown placeholder: %{match.group(1)}%")
+        field = _TOKEN_TO_FIELD[token]
+        if field is None:
+            parts.append(r"[^/]+?")
+        else:
+            gname = f"g{idx}"
+            idx += 1
+            groups.append((gname, field))
+            # Last token in a segment is greedy so titles with dashes stay intact
+            rest = norm_pat[match.end():]
+            is_last_in_seg = (not rest) or rest.startswith("/")
+            quant = r"[^/]+" if is_last_in_seg else r"[^/]+?"
+            parts.append(f"(?P<{gname}>{quant})")
+        pos = match.end()
+    if pos < len(norm_pat):
+        parts.append(re.escape(norm_pat[pos:]))
+    if not groups:
+        return (None, [], 1, "Pattern has no tag placeholders")
+    regex = re.compile("^" + "".join(parts) + "$")
+    return (regex, groups, len(segments), "")
+
+
+def preview_filename_to_tag(items: list[dict], pattern: str) -> dict:
+    """Extracts tag fields from filenames (and parent folders when pattern contains / or \\)."""
+    regex, groups, seg_count, err = _compile_filename_pattern(pattern)
+    if err or regex is None:
+        return {"ok": False, "error": err, "rows": []}
+
+    rows = []
+    for item in items or []:
+        raw_path = str(item.get("path") or "")
+        p = Path(raw_path)
+        if seg_count <= 1:
+            subject = p.stem
+        else:
+            parent_parts = list(p.parent.parts)[-(seg_count - 1):]
+            subject = "/".join([*parent_parts, p.stem])
+        m = regex.match(subject)
+        if not m:
+            rows.append({"path": raw_path, "matched": False, "fields": {}})
+            continue
+        fields = {}
+        for gname, field in groups:
+            val = (m.group(gname) or "").strip()
+            if val:
+                fields[field] = val
+        rows.append({"path": raw_path, "matched": True, "fields": fields})
+    return {"ok": True, "error": "", "rows": rows}
+
+
+def _track_num_only(value: str) -> str:
+    raw = str(value or "").strip()
+    if "/" in raw:
+        raw = raw.split("/", 1)[0].strip()
+    return raw
+
+
+def _render_filename_template(item: dict, pattern: str) -> str:
+    def repl(match: re.Match) -> str:
+        token = match.group(1).lower()
+        field = _TOKEN_TO_FIELD.get(token)
+        if not field:
+            return ""
+        val = str(item.get(field) or "").strip()
+        if field in ("track", "disc"):
+            val = _track_num_only(val)
+            if val.isdigit() and len(val) == 1 and field == "track":
+                val = val.zfill(2)
+        return val
+
+    rendered = _TOKEN_RE.sub(repl, pattern)
+    return _safe_name(rendered)
+
+
+def preview_tag_to_filename(items: list[dict], pattern: str) -> dict:
+    """Computes proposed filenames from tags and flags collisions before touching disk."""
+    pat = (pattern or "").strip()
+    if not pat:
+        return {"ok": False, "error": "Empty pattern", "has_collisions": False, "rows": []}
+    if "/" in pat or "\\" in pat:
+        return {"ok": False, "error": "Folder separators are not allowed in filename pattern", "has_collisions": False, "rows": []}
+
+    rows = []
+    old_norm_set = {os.path.normcase(os.path.abspath(str(it.get("path") or ""))) for it in items or [] if it.get("path")}
+    target_counts: dict[str, int] = {}
+
+    for item in items or []:
+        raw_path = str(item.get("path") or "")
+        p = Path(raw_path)
+        stem = _render_filename_template(item, pat)
+        new_name = f"{stem}{p.suffix}"
+        new_path = p.with_name(new_name)
+        norm_new = os.path.normcase(os.path.abspath(str(new_path)))
+        target_counts[norm_new] = target_counts.get(norm_new, 0) + 1
+        changed = new_name != p.name
+        rows.append({
+            "path": raw_path,
+            "old_name": p.name,
+            "new_name": new_name,
+            "new_path": str(new_path),
+            "changed": changed,
+            "collision": False,
+            "error": "",
+            "_norm_new": norm_new,
+        })
+
+    has_collisions = False
+    for row in rows:
+        norm_new = row.pop("_norm_new")
+        if target_counts.get(norm_new, 0) > 1:
+            row["collision"] = True
+            row["error"] = "Duplicate target filename"
+            has_collisions = True
+        elif row["changed"] and norm_new not in old_norm_set and Path(row["new_path"]).exists():
+            row["collision"] = True
+            row["error"] = "Target file already exists"
+            has_collisions = True
+
+    return {"ok": True, "error": "", "has_collisions": has_collisions, "rows": rows}
+
+
+def rename_files(renames: list[dict]) -> dict:
+    """Safely renames audio files (and paired .lrc files), supporting cyclic swaps via two-phase temp names."""
+    pairs: list[tuple[Path, Path]] = []
+    for entry in renames or []:
+        if not isinstance(entry, dict):
+            continue
+        old_s = str(entry.get("old_path") or "").strip()
+        new_s = str(entry.get("new_path") or "").strip()
+        if not old_s or not new_s or old_s == new_s:
+            continue
+        pairs.append((Path(old_s), Path(new_s)))
+
+    if not pairs:
+        return {"renamed": [], "failed": []}
+
+    # Validate collisions upfront
+    norm_targets = [os.path.normcase(os.path.abspath(str(dst))) for _, dst in pairs]
+    if len(set(norm_targets)) != len(norm_targets):
+        return {"renamed": [], "failed": [{"path": str(pairs[0][0]), "error": "Duplicate target filename"}]}
+
+    # Phase 1: move sources to unique temporary names in the same folder
+    staged: list[tuple[Path, Path, Path, Path | None, Path | None]] = []
+    failed: list[dict] = []
+    for src, dst in pairs:
+        if not src.exists():
+            failed.append({"path": str(src), "error": "File not found"})
+            continue
+        token = uuid.uuid4().hex[:8]
+        tmp_audio = src.with_name(f".sonicache_ren_{token}{src.suffix}")
+        src_lrc = src.with_suffix(".lrc")
+        tmp_lrc = src.with_name(f".sonicache_ren_{token}.lrc") if src_lrc.is_file() else None
+        try:
+            src.rename(tmp_audio)
+            if tmp_lrc is not None:
+                src_lrc.rename(tmp_lrc)
+            staged.append((src, tmp_audio, dst, src_lrc if tmp_lrc else None, tmp_lrc))
+        except OSError as exc:
+            # Roll back audio if lrc failed
+            if tmp_audio.exists() and not src.exists():
+                try:
+                    tmp_audio.rename(src)
+                except OSError:
+                    pass
+            failed.append({"path": str(src), "error": str(exc)})
+
+    # Phase 2: move temporary names to final destinations
+    renamed: list[dict] = []
+    for src, tmp_audio, dst, src_lrc, tmp_lrc in staged:
+        try:
+            tmp_audio.rename(dst)
+            if tmp_lrc is not None and tmp_lrc.exists():
+                tmp_lrc.rename(dst.with_suffix(".lrc"))
+            renamed.append({"old_path": str(src), "new_path": str(dst)})
+        except OSError as exc:
+            # Attempt rollback
+            if tmp_audio.exists():
+                try:
+                    tmp_audio.rename(src)
+                except OSError:
+                    pass
+            if tmp_lrc is not None and tmp_lrc.exists() and src_lrc is not None:
+                try:
+                    tmp_lrc.rename(src_lrc)
+                except OSError:
+                    pass
+            failed.append({"path": str(src), "error": str(exc)})
+
+    return {"renamed": renamed, "failed": failed}
+
+
+def preview_autonumber(
+    items: list[dict],
+    *,
+    start: int = 1,
+    leading_zeros: bool = True,
+    save_total: bool = True,
+    reset_per_disc: bool = True,
+    reset_per_folder: bool = True,
+) -> dict:
+    """Computes Mp3tag-style auto-numbering for selected tracks in their current order."""
+    start = max(1, int(start or 1))
+    groups: list[tuple[tuple[str, str], list[int]]] = []
+    group_map: dict[tuple[str, str], list[int]] = {}
+
+    for idx, item in enumerate(items or []):
+        folder_key = str(item.get("folder") or Path(str(item.get("path") or "")).parent) if reset_per_folder else ""
+        disc_key = _track_num_only(str(item.get("disc") or "1")) or "1" if reset_per_disc else ""
+        key = (folder_key, disc_key)
+        if key not in group_map:
+            bucket: list[int] = []
+            group_map[key] = bucket
+            groups.append((key, bucket))
+        group_map[key].append(idx)
+
+    rows = [{"path": str(it.get("path") or ""), "matched": True, "fields": {}} for it in items or []]
+    for _, indices in groups:
+        total = start + len(indices) - 1
+        width = max(2, len(str(total))) if leading_zeros else 1
+        for offset, idx in enumerate(indices):
+            num = start + offset
+            num_s = str(num).zfill(width) if leading_zeros else str(num)
+            if save_total:
+                tot_s = str(total).zfill(width) if leading_zeros else str(total)
+                rows[idx]["fields"]["track"] = f"{num_s}/{tot_s}"
+            else:
+                rows[idx]["fields"]["track"] = num_s
+    return {"ok": True, "error": "", "rows": rows}
+
+
+def _apply_case(text: str, mode: str) -> str:
+    clean = " ".join(text.split())
+    if not clean:
+        return ""
+    if mode == "upper":
+        return clean.upper()
+    if mode == "lower":
+        return clean.lower()
+    if mode == "sentence":
+        return clean[0].upper() + clean[1:].lower()
+    # title case: capitalize first letter of every word (works for Cyrillic + Latin)
+    return re.sub(r"([^\W\d_])([^\W\d_]*)", lambda m: m.group(1).upper() + m.group(2).lower(), clean)
+
+
+def preview_action(items: list[dict], action: str, params: dict | None = None) -> dict:
+    """Computes Mp3tag quick actions: case, replace, trim, strip_fields."""
+    params = params or {}
+    act = (action or "").strip().lower()
+    rows = []
+
+    if act == "case":
+        mode = str(params.get("mode") or "title").lower()
+        fields = [f for f in (params.get("fields") or ["title"]) if f in _TEXT_ACTION_FIELDS]
+        for item in items or []:
+            out = {}
+            for f in fields:
+                old = str(item.get(f) or "")
+                new = _apply_case(old, mode)
+                if new != old:
+                    out[f] = new
+            rows.append({"path": str(item.get("path") or ""), "matched": bool(out), "fields": out})
+        return {"ok": True, "error": "", "rows": rows}
+
+    if act == "replace":
+        find = str(params.get("find") or "")
+        if not find:
+            return {"ok": False, "error": "Empty search pattern", "rows": []}
+        repl = str(params.get("replace") or "")
+        use_regex = bool(params.get("regex", False))
+        case_sensitive = bool(params.get("case_sensitive", False))
+        field_sel = str(params.get("field") or "all")
+        fields = list(_TEXT_ACTION_FIELDS) if field_sel == "all" else ([field_sel] if field_sel in _TEXT_ACTION_FIELDS else [])
+        flags = 0 if case_sensitive else re.IGNORECASE
+        try:
+            rx = re.compile(find if use_regex else re.escape(find), flags)
+        except re.error as exc:
+            return {"ok": False, "error": str(exc), "rows": []}
+        for item in items or []:
+            out = {}
+            for f in fields:
+                old = str(item.get(f) or "")
+                if not old:
+                    continue
+                new = rx.sub(repl, old).strip() if repl == "" else rx.sub(repl, old)
+                if new != old:
+                    out[f] = new
+            rows.append({"path": str(item.get("path") or ""), "matched": bool(out), "fields": out})
+        return {"ok": True, "error": "", "rows": rows}
+
+    if act == "trim":
+        fields = [f for f in (params.get("fields") or _TEXT_ACTION_FIELDS) if f in _TEXT_ACTION_FIELDS]
+        for item in items or []:
+            out = {}
+            for f in fields:
+                old = str(item.get(f) or "")
+                new = " ".join(old.split())
+                if new != old:
+                    out[f] = new
+            rows.append({"path": str(item.get("path") or ""), "matched": bool(out), "fields": out})
+        return {"ok": True, "error": "", "rows": rows}
+
+    if act == "strip_fields":
+        fields = [f for f in (params.get("fields") or []) if f in TAG_FIELDS]
+        for item in items or []:
+            out = {}
+            for f in fields:
+                if f == "compilation":
+                    if item.get(f):
+                        out[f] = False
+                elif str(item.get(f) or ""):
+                    out[f] = ""
+            rows.append({"path": str(item.get("path") or ""), "matched": bool(out), "fields": out})
+        return {"ok": True, "error": "", "rows": rows}
+
+    return {"ok": False, "error": f"Unknown action: {act}", "rows": []}
