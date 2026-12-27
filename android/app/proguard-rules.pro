@@ -1,0 +1,2 @@
+-keep class com.chaquo.python.** { *; }
+-keep class com.mojave333.sonicache.** { *; }

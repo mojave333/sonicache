@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Sonicache" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:statusBarColor">#6d84a2</item>
+        <item name="android:navigationBarColor">#000000</item>
+    </style>
+</resources>

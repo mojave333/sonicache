@@ -164,6 +164,14 @@ def tool_dirs() -> list[Path]:
 
 def find_tool(name: str) -> str | None:
     """A copy shipped with the program wins over one installed system-wide."""
+    env_override = os.environ.get(f"SONICACHE_{name.upper()}")
+    if env_override and Path(env_override).is_file():
+        return env_override
+    native_dir = os.environ.get("SONICACHE_NATIVE_LIB_DIR")
+    if native_dir:
+        lib_candidate = Path(native_dir) / f"lib{name}.so"
+        if lib_candidate.is_file():
+            return str(lib_candidate)
     filename = f"{name}.exe" if os.name == "nt" else name
     for folder in tool_dirs():
         candidate = folder / filename

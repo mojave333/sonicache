@@ -1,0 +1,196 @@
+package com.mojave333.sonicache
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.media.MediaScannerConnection
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.webkit.WebChromeClient
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import com.chaquo.python.PyObject
+import com.chaquo.python.Python
+import com.chaquo.python.android.AndroidPlatform
+import java.io.File
+import java.util.concurrent.Executors
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var webView: WebView
+    private val executor = Executors.newSingleThreadExecutor()
+    private var serverReady = false
+    private var pendingSharedText: String? = null
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        window.statusBarColor = Color.parseColor("#6d84a2")
+        window.navigationBarColor = Color.BLACK
+
+        webView = WebView(this)
+        setContentView(webView)
+
+        webView.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            cacheMode = WebSettings.LOAD_DEFAULT
+            allowFileAccess = true
+            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+        }
+        webView.webChromeClient = WebChromeClient()
+        webView.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                serverReady = true
+                deliverPendingShare()
+            }
+        }
+
+        // Splash placeholder while embedded Python server boots (~0.5s)
+        webView.loadData(
+            """
+            <html><body style="margin:0;height:100vh;display:grid;place-items:center;
+            background:linear-gradient(#b0bccd,#6d84a2);font-family:sans-serif;color:#fff;">
+            <div style="text-align:center">
+              <div style="font-size:24px;font-weight:bold;text-shadow:0 -1px 0 rgba(0,0,0,.4)">Sonicache</div>
+              <div style="font-size:13px;opacity:.85;margin-top:6px">Запуск медиатеки…</div>
+            </div>
+            </body></html>
+            """.trimIndent(),
+            "text/html; charset=utf-8",
+            "utf-8"
+        )
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (!serverReady) {
+                    finish()
+                    return
+                }
+                webView.evaluateJavascript("window.sonicacheBack && window.sonicacheBack()") { result ->
+                    if (result != "true") {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                        isEnabled = true
+                    }
+                }
+            }
+        })
+
+        requestRuntimePermissions()
+        extractShareIntent(intent)
+        bootPythonServer()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        extractShareIntent(intent)
+        deliverPendingShare()
+    }
+
+    private fun extractShareIntent(intent: Intent?) {
+        if (intent?.action == Intent.ACTION_SEND && intent.type == "text/plain") {
+            val shared = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()
+            if (!shared.isNullOrEmpty()) {
+                pendingSharedText = shared
+            }
+        }
+    }
+
+    private fun deliverPendingShare() {
+        val text = pendingSharedText ?: return
+        if (!serverReady) return
+        pendingSharedText = null
+        val escaped = text
+            .replace("\\", "\\\\")
+            .replace("'", "\\'")
+            .replace("\n", " ")
+        webView.post {
+            webView.evaluateJavascript("window.sonicacheIncomingLink && window.sonicacheIncomingLink('$escaped')", null)
+        }
+    }
+
+    private fun requestRuntimePermissions() {
+        val needed = mutableListOf<String>()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_AUDIO)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                needed.add(Manifest.permission.READ_MEDIA_AUDIO)
+            }
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                needed.add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        } else if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                needed.add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            }
+        }
+        if (needed.isNotEmpty()) {
+            ActivityCompat.requestPermissions(this, needed.toTypedArray(), 101)
+        }
+    }
+
+    private fun resolveMusicDir(): File {
+        val publicMusic = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)
+        val preferred = File(publicMusic, "Sonicache")
+        if (preferred.exists() || preferred.mkdirs()) {
+            return preferred
+        }
+        val appMusic = File(getExternalFilesDir(Environment.DIRECTORY_MUSIC) ?: filesDir, "Sonicache")
+        appMusic.mkdirs()
+        return appMusic
+    }
+
+    private fun bootPythonServer() {
+        executor.execute {
+            if (!Python.isStarted()) {
+                Python.start(AndroidPlatform(this))
+            }
+            val py = Python.getInstance()
+            val mod = py.getModule("sonicache.mobile_server")
+            val musicDir = resolveMusicDir().absolutePath
+            val dataDir = filesDir.absolutePath
+            val nativeLibDir = applicationInfo.nativeLibraryDir ?: ""
+
+            val scanCallback = PyObject.fromJava(object {
+                @Suppress("unused")
+                fun __call__(path: String) {
+                    MediaScannerConnection.scanFile(
+                        applicationContext,
+                        arrayOf(path),
+                        null,
+                        null
+                    )
+                }
+            })
+
+            val port = mod.callAttr(
+                "start_android",
+                musicDir,
+                dataDir,
+                nativeLibDir,
+                scanCallback
+            ).toInt()
+
+            runOnUiThread {
+                webView.loadUrl("http://127.0.0.1:$port/")
+            }
+        }
+    }
+}

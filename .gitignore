@@ -27,3 +27,11 @@ vendor/
 
 # What wrangler keeps for itself after a deploy of relay/
 .wrangler/
+
+# Android build outputs and synced Python sources
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/python/
+android/local.properties
+*.apk
