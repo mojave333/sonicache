@@ -457,6 +457,31 @@ class MobileBackend:
                     note="",
                 )
 
+            def on_event(kind: str, data: dict) -> None:
+                if kind != "track" or not isinstance(data, dict):
+                    return
+                state = str(data.get("state") or "")
+                text = str(data.get("text") or "")
+                src = str(data.get("source") or "")
+                frac = float(data.get("progress") or 0)
+                cur_n = min(total, done_count + 1)
+                if state == "search":
+                    step = "поиск…" if self._settings.get("lang") != "en" else "searching…"
+                elif state == "download":
+                    pct_s = f" {int(frac * 100)}%" if 0 < frac < 1 else ""
+                    step = (text or src or ("загрузка…" if self._settings.get("lang") != "en" else "downloading…")) + pct_s
+                elif state in ("error", "missing"):
+                    step = text or state
+                else:
+                    return
+                self._update_job(
+                    job_id,
+                    done=done_count + (frac * 0.9 if state == "download" and 0 < frac < 1 else 0),
+                    n=total,
+                    note_code="",
+                    note=f"{cur_n}/{total} · {step}",
+                )
+
             opts = Options(
                 output_dir=self.music_dir,
                 audio_format=audio_fmt,
@@ -469,6 +494,7 @@ class MobileBackend:
                 log=lambda _msg: None,
                 progress=on_progress,
                 stop_event=stop_ev,
+                events=on_event,
             )
             report = dl.download_release(resolved, link=query)
 
