@@ -17,6 +17,10 @@ tasks.named("preBuild") {
     dependsOn(syncSonicachePython)
 }
 
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("PythonSources") }.configureEach {
+    dependsOn(syncSonicachePython)
+}
+
 android {
     namespace = "com.mojave333.sonicache"
     compileSdk = 34
