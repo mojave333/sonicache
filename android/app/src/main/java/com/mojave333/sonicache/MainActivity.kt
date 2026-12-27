@@ -8,10 +8,12 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
 import android.media.MediaScannerConnection
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.provider.Settings
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -164,6 +166,24 @@ class MainActivity : AppCompatActivity() {
         if (needed.isNotEmpty()) {
             ActivityCompat.requestPermissions(this, needed.toTypedArray(), 101)
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
+            val prefs = getSharedPreferences("sonicache_prefs", MODE_PRIVATE)
+            if (!prefs.getBoolean("asked_all_files", false)) {
+                prefs.edit().putBoolean("asked_all_files", true).apply()
+                try {
+                    val intent = Intent(
+                        Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                        Uri.parse("package:$packageName")
+                    )
+                    startActivity(intent)
+                } catch (_: Throwable) {
+                    try {
+                        startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+                    } catch (_: Throwable) {
+                    }
+                }
+            }
+        }
     }
 
     private fun resolveMusicDir(): File {
@@ -178,6 +198,12 @@ class MainActivity : AppCompatActivity() {
     private fun exportToMediaStore(path: String) {
         val file = File(path)
         if (!file.isFile) return
+        val publicRoot = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC).absolutePath
+        // If file is already inside public Music (e.g. after tagging in-place), just rescan it
+        if (file.absolutePath.startsWith(publicRoot)) {
+            MediaScannerConnection.scanFile(applicationContext, arrayOf(path), null, null)
+            return
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             try {
                 val ext = file.extension.lowercase()
