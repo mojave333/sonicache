@@ -101,6 +101,16 @@ def test_mobile_server_endpoints(tmp_path: Path):
         status, cleared = _post(f"{base}/api/downloads/clear", {})
         assert status == 200
         assert cleared["ok"] is True
+
+        # Tidy status & empty start
+        status, tidy_st = _get(f"{base}/api/tidy/status")
+        assert status == 200
+        assert tidy_st["running"] is False
+
+        status, tidy_res = _post(f"{base}/api/tidy/start", {})
+        assert status == 200
+        assert tidy_res["ok"] is False
+        assert tidy_res["error"] == "empty"
     finally:
         server.shutdown()
         server.server_close()

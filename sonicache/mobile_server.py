@@ -27,6 +27,7 @@ from . import __version__, i18n, libraryscan, logs, playlists
 from .engine import catalog, folders, sources
 from .engine.downloader import Downloader, Options, find_tool, read_tags
 from .engine.models import SourceError
+from .engine.tidy import tidy as tidy_up
 from .mediaserver import _CoverServer, _send_audio, image_mime
 
 MOBILE_WEB_DIR = Path(__file__).resolve().parent / "mobile_web"
@@ -121,6 +122,17 @@ class MobileBackend:
         self._settings = self._load_settings()
         self._downloads: list[dict] = self._load_history()
         self._stop_events: dict[str, threading.Event] = {}
+        self._tidy_stop: threading.Event | None = None
+        self._tidy_state: dict = {
+            "running": False,
+            "done": 0,
+            "total": 0,
+            "current": "",
+            "files": 0,
+            "covers": 0,
+            "lyrics": 0,
+            "missed": 0,
+        }
         self._job_queue: queue.Queue[str] = queue.Queue()
         self._worker = threading.Thread(target=self._download_loop, name="sonicache-mobile-dl", daemon=True)
         self._worker.start()
@@ -534,6 +546,95 @@ class MobileBackend:
             alb["have"] = key in owned
         return res
 
+    # ---------- tidy (fill in tags & covers) ----------
+
+    def get_tidy_status(self) -> dict:
+        with self._lock:
+            return dict(self._tidy_state)
+
+    def start_tidy(self, album_id: str = "") -> dict:
+        self.scan_library()
+        with self._lock:
+            if self._tidy_state.get("running"):
+                return {"ok": True, "alreadyRunning": True, "state": dict(self._tidy_state)}
+            if album_id:
+                alb = self._albums_by_id.get(album_id)
+                targets = [alb] if alb else []
+            else:
+                targets = list(self._albums_cache)
+            wanted = [
+                (Path(a["path"]), str(a.get("artist") or ""), str(a.get("title") or ""))
+                for a in targets
+                if a and a.get("path")
+            ]
+            if not wanted:
+                return {"ok": False, "error": "empty", "state": dict(self._tidy_state)}
+            stop = threading.Event()
+            self._tidy_stop = stop
+            self._tidy_state = {
+                "running": True,
+                "done": 0,
+                "total": len(wanted),
+                "current": wanted[0][2] or wanted[0][0].stem,
+                "files": 0,
+                "covers": 0,
+                "lyrics": 0,
+                "missed": 0,
+            }
+        with_lyrics = bool(self.get_settings().get("art_lyrics", True))
+        threading.Thread(
+            target=self._run_tidy,
+            args=(wanted, with_lyrics, stop),
+            name="sonicache-mobile-tidy",
+            daemon=True,
+        ).start()
+        return {"ok": True, "state": self.get_tidy_status()}
+
+    def stop_tidy(self) -> dict:
+        with self._lock:
+            if self._tidy_stop is not None:
+                self._tidy_stop.set()
+        return {"ok": True}
+
+    def _run_tidy(self, wanted: list[tuple[Path, str, str]], with_lyrics: bool, stop: threading.Event) -> None:
+        files_n = 0
+        covers_n = 0
+        lyrics_n = 0
+        missed_n = 0
+        try:
+            for idx, (path, artist, title) in enumerate(wanted):
+                if stop.is_set():
+                    break
+                name = title or path.stem
+                with self._lock:
+                    self._tidy_state.update(done=idx, current=name)
+                try:
+                    outcome = tidy_up(path, artist, title, with_lyrics=with_lyrics, stop=stop)
+                except Exception:
+                    outcome = None
+                if outcome is None or not outcome.found:
+                    missed_n += 1
+                else:
+                    files_n += int(outcome.files or 0)
+                    covers_n += int(outcome.cover or 0)
+                    lyrics_n += int(outcome.lyrics or 0)
+                with self._lock:
+                    self._tidy_state.update(
+                        done=idx + 1,
+                        files=files_n,
+                        covers=covers_n,
+                        lyrics=lyrics_n,
+                        missed=missed_n,
+                    )
+        finally:
+            with self._lock:
+                self._tidy_state.update(running=False, current="")
+                self._tidy_stop = None
+                # Reset cover server tokens so freshly written covers bypass browser cache
+                self._covers = _CoverServer()
+                self._tracks_cache.clear()
+            self.scan_library(force=True)
+
     # ---------- storage ----------
 
     def storage_info(self) -> dict:
@@ -639,6 +740,9 @@ def _make_handler(backend: MobileBackend):
             if route == "/api/storage":
                 self._send_json(backend.storage_info())
                 return
+            if route == "/api/tidy/status":
+                self._send_json(backend.get_tidy_status())
+                return
             if route.startswith("/cover/"):
                 token = route.removeprefix("/cover/")
                 data = backend.cover_bytes(token)
@@ -695,6 +799,12 @@ def _make_handler(backend: MobileBackend):
                 return
             if route == "/api/settings":
                 self._send_json(backend.update_settings(body))
+                return
+            if route == "/api/tidy/start":
+                self._send_json(backend.start_tidy(str(body.get("albumId") or "")))
+                return
+            if route == "/api/tidy/stop":
+                self._send_json(backend.stop_tidy())
                 return
             self.send_error(404)
 

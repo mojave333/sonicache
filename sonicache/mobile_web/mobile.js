@@ -56,6 +56,10 @@ const I18N = {
     audio: "Аудио", other: "Другое", free: "Свободно",
     rescan: "Обновить медиатеку", rescanning: "Обновление…",
     rescan_done: n => `В медиатеке: ${n} ${pluralRu(n, "альбом", "альбома", "альбомов")}.`,
+    tidy_btn: "Дописать теги и обложки", tidy_album_btn: "Дописать теги и обложку",
+    tidy_running: (d, t) => `Дописываем теги (${d}/${t})…`,
+    tidy_empty: "В медиатеке нет альбомов для обработки.",
+    tidy_done: (f, c, l) => `Обновлено файлов: ${f}, обложек: ${c}, текстов: ${l}.`,
     sec_playback: "Воспроизведение", gapless: "Без пауз", crossfade: "Плавный переход",
     replaygain: "Ровная громкость", eq: "Эквалайзер",
     sec_downloads: "Загрузки", art_lyrics: "Обложки, тексты", wifi_only: "Только Wi‑Fi",
@@ -105,6 +109,10 @@ const I18N = {
     audio: "Audio", other: "Other", free: "Free",
     rescan: "Rescan Library", rescanning: "Scanning…",
     rescan_done: n => `Library contains ${n} ${n === 1 ? "album" : "albums"}.`,
+    tidy_btn: "Fill in tags & covers", tidy_album_btn: "Fill in tags & cover",
+    tidy_running: (d, t) => `Filling tags (${d}/${t})…`,
+    tidy_empty: "No albums in library to process.",
+    tidy_done: (f, c, l) => `Files updated: ${f}, covers: ${c}, lyrics: ${l}.`,
     sec_playback: "Playback", gapless: "Gapless", crossfade: "Crossfade",
     replaygain: "Sound Check", eq: "Equalizer",
     sec_downloads: "Downloads", art_lyrics: "Artwork & Lyrics", wifi_only: "Wi‑Fi Only",
@@ -723,7 +731,7 @@ class SonicacheMobileApp {
     this.push({
       title: a.title,
       right: this.npBtn(),
-      body: `<div class="ahead"><img src="${esc(cover)}" alt="" onerror="this.src='${FALLBACK_COVER}'"><div><b class="aa">${esc(a.artist)}</b><b class="at">${esc(a.title)}</b>${a.year ? `<span>${this.tr("released")} ${a.year}</span>` : ""}<span>${this.tr("songs_count", tracks.length)}, ${totalMins} ${this.tr("min_short")}</span></div></div><div class="tracks">${tracks.map((t, k) => `<div class="trk" data-play="${esc(lid)}:${k}" data-tk="${esc(t.id)}" data-no="${t.no}"><span class="no">${t.no}</span><b>${esc(t.title)}</b><span class="du">${fmt(t.duration)}</span></div>`).join("")}</div><div class="afoot">${esc(a.genre || this.tr("music"))}</div>`
+      body: `<div class="ahead"><img src="${esc(cover)}" alt="" onerror="this.src='${FALLBACK_COVER}'"><div><b class="aa">${esc(a.artist)}</b><b class="at">${esc(a.title)}</b>${a.year ? `<span>${this.tr("released")} ${a.year}</span>` : ""}<span>${this.tr("songs_count", tracks.length)}, ${totalMins} ${this.tr("min_short")}</span></div></div><div class="tracks">${tracks.map((t, k) => `<div class="trk" data-play="${esc(lid)}:${k}" data-tk="${esc(t.id)}" data-no="${t.no}"><span class="no">${t.no}</span><b>${esc(t.title)}</b><span class="du">${fmt(t.duration)}</span></div>`).join("")}</div><div class="afoot">${esc(a.genre || this.tr("music"))}</div><div class="grp" style="margin:0 12px 20px"><div class="gc center" data-act="tidy" data-aid="${esc(a.id)}">${this.tr("tidy_album_btn")}</div></div>`
     });
   }
 
@@ -936,7 +944,7 @@ class SonicacheMobileApp {
         <div class="gh">${this.tr("memory")} · ${this.fmtBytes(st.total)}</div>
         <div class="cap"><div class="capbar"><i class="c-au" style="width:${auPct.toFixed(1)}%"></i><i class="c-ot" style="width:${otPct.toFixed(1)}%"></i></div>
           <div class="leg"><span><i class="c-au"></i>${this.tr("audio")} <em>${this.fmtBytes(st.audio)}</em></span><span><i class="c-ot"></i>${this.tr("other")} <em>${this.fmtBytes(st.other)}</em></span><span><i class="fr"></i>${this.tr("free")} <em>${this.fmtBytes(st.free)}</em></span></div></div>
-        <div class="grp"><div class="gc center" data-act="rescan">${this.tr("rescan")}</div></div>
+        <div class="grp"><div class="gc center" data-act="rescan">${this.tr("rescan")}</div><div class="gc center" data-act="tidy">${this.tr("tidy_btn")}</div></div>
         <div class="gf small">${esc(st.musicDir)}</div>`
     });
   }
@@ -1153,6 +1161,28 @@ class SonicacheMobileApp {
       await this.refreshLibrary();
       t.textContent = this.tr("rescan");
       this.alert(this.tr("done"), this.tr("rescan_done", this.lib.albums.length));
+    }
+    if (a === "tidy") {
+      const aid = t.dataset.aid || "";
+      const origLabel = aid ? this.tr("tidy_album_btn") : this.tr("tidy_btn");
+      const res = await apiPost("/api/tidy/start", aid ? { albumId: aid } : {}).catch(() => ({ ok: false }));
+      if (!res || !res.ok) {
+        this.alert(this.tr("done"), this.tr("tidy_empty"));
+        return;
+      }
+      t.innerHTML = `${SPIN}&nbsp;${this.tr("tidy_running", 0, res.state?.total || 1)}`;
+      const waitDone = async () => {
+        const st = await apiGet("/api/tidy/status").catch(() => ({ running: false }));
+        if (st.running) {
+          t.innerHTML = `${SPIN}&nbsp;${this.tr("tidy_running", st.done || 0, st.total || 1)}`;
+          setTimeout(waitDone, 900);
+          return;
+        }
+        t.textContent = origLabel;
+        await this.refreshLibrary();
+        this.alert(this.tr("done"), this.tr("tidy_done", st.files || 0, st.covers || 0, st.lyrics || 0));
+      };
+      setTimeout(waitDone, 700);
     }
   }
 
