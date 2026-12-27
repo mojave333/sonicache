@@ -449,7 +449,7 @@ class MobileBackend:
                 progress=on_progress,
                 stop_event=stop_ev,
             )
-            report = dl.download(album)
+            report = dl.download_release(resolved, link=query)
 
             if stop_ev.is_set():
                 return
