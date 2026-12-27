@@ -396,8 +396,9 @@ class SonicacheMobileApp {
     if (code === "track_progress") return this.tr("track_of", Math.min(n, Math.floor(done) + 1), n);
     if (code === "done_ok") return this.tr("done_ok", ok, n);
     if (code === "done_partial") return this.tr("done_partial", ok, n, fail);
-    if (code === "interrupted") return this.tr("interrupted");
-    if (code === "failed") return this.tr("failed_dl");
+    if (code === "interrupted" || x.note === "Прервано при закрытии приложения") return this.tr("interrupted");
+    if (code === "failed" || x.note === "Не удалось скачать") return this.tr("failed_dl");
+    if (x.note === "Ищем треки…") return this.tr("searching");
     return x.note || "";
   }
 
