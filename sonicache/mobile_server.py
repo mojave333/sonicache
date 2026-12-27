@@ -34,7 +34,7 @@ MOBILE_SETTINGS_FILE = "mobile-settings.json"
 MOBILE_HISTORY_FILE = "mobile-downloads.json"
 
 DEFAULT_MOBILE_SETTINGS: dict = {
-    "lang": "ru",
+    "lang": "auto",
     "format": "mp3",
     "bitrate_label": "MP3 320 кбит/с",
     "gapless": True,

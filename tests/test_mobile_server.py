@@ -73,7 +73,7 @@ def test_mobile_server_endpoints(tmp_path: Path):
         status, settings = _get(f"{base}/api/settings")
         assert status == 200
         assert settings["format"] == "mp3"
-        assert settings["lang"] == "ru"
+        assert settings["lang"] == "auto"
         assert "lastfm" not in settings
 
         status, updated = _post(f"{base}/api/settings", {"bitrate_label": "M4A (AAC)", "eq": "Рок", "lang": "en"})

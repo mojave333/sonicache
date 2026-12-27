@@ -55,7 +55,7 @@ const I18N = {
     sec_playback: "Воспроизведение", gapless: "Без пауз", crossfade: "Плавный переход",
     replaygain: "Ровная громкость", eq: "Эквалайзер",
     sec_downloads: "Загрузки", art_lyrics: "Обложки, тексты", wifi_only: "Только Wi‑Fi",
-    sec_app: "Приложение", language: "Язык",
+    sec_app: "Приложение", language: "Язык", lang_auto: "Системный",
     fmt_hint: "320 кбит/с — по умолчанию. Opus сохраняется так, как его отдаёт YouTube.",
     settings_footer: "Sonicache Mobile для Android<br>Python + yt-dlp + FFmpeg",
     loading_tracks: "Загрузка треков…",
@@ -100,7 +100,7 @@ const I18N = {
     sec_playback: "Playback", gapless: "Gapless", crossfade: "Crossfade",
     replaygain: "Sound Check", eq: "Equalizer",
     sec_downloads: "Downloads", art_lyrics: "Artwork & Lyrics", wifi_only: "Wi‑Fi Only",
-    sec_app: "App", language: "Language",
+    sec_app: "App", language: "Language", lang_auto: "System",
     fmt_hint: "320 kbps is the default. Opus is saved as YouTube streams it.",
     settings_footer: "Sonicache Mobile for Android<br>Python + yt-dlp + FFmpeg",
     loading_tracks: "Loading tracks…",
@@ -307,9 +307,10 @@ const TAB_KEYS = ["albums", "artists", "downloads", "catalogue", "more"];
 const CHOICES = {
   eq: ["Выкл.", "Акустика", "Бас+", "Джаз", "Классика", "Поп", "Рок", "Электроника"],
   bitrate_label: ["MP3 320 кбит/с", "MP3 256 кбит/с", "M4A (AAC)", "Opus"],
-  lang: ["ru", "en"]
+  lang: ["auto", "ru", "en"]
 };
 const LANG_NAMES = { ru: "Русский", en: "English" };
+const detectSystemLang = () => ((navigator.language || (navigator.languages && navigator.languages[0]) || "en").toLowerCase().startsWith("ru") ? "ru" : "en");
 
 /* ============================================================ Mobile App */
 class SonicacheMobileApp {
@@ -328,7 +329,7 @@ class SonicacheMobileApp {
     this.trackLists = {};
     this.downloads = [];
     this.set = {
-      lang: "ru",
+      lang: "auto",
       bitrate_label: "MP3 320 кбит/с",
       format: "mp3",
       gapless: true,
@@ -350,8 +351,18 @@ class SonicacheMobileApp {
     this.init();
   }
 
+  resolvedLang() {
+    if (this.set.lang === "ru" || this.set.lang === "en") return this.set.lang;
+    return detectSystemLang();
+  }
+
+  langLabel(code) {
+    if (code === "auto") return this.tr("lang_auto");
+    return LANG_NAMES[code] || this.tr("lang_auto");
+  }
+
   tr(key, arg) {
-    const dict = I18N[this.set.lang === "en" ? "en" : "ru"];
+    const dict = I18N[this.resolvedLang()];
     const val = dict[key];
     return typeof val === "function" ? val(arg) : (val ?? key);
   }
@@ -384,7 +395,7 @@ class SonicacheMobileApp {
       apiGet("/api/downloads").catch(() => ({ items: [] }))
     ]);
     Object.assign(this.set, sets || {});
-    document.documentElement.lang = this.set.lang === "en" ? "en" : "ru";
+    document.documentElement.lang = this.resolvedLang();
     this.applyLibrary(lib);
     this.downloads = (dls && dls.items) || [];
     this.renderTabbar();
@@ -402,8 +413,8 @@ class SonicacheMobileApp {
   }
 
   applyLanguage(lang) {
-    this.set.lang = lang === "en" ? "en" : "ru";
-    document.documentElement.lang = this.set.lang;
+    this.set.lang = (lang === "ru" || lang === "en") ? lang : "auto";
+    document.documentElement.lang = this.resolvedLang();
     apiPost("/api/settings", { lang: this.set.lang }).catch(() => {});
     // Rebuild all tabs cleanly in the new language and keep user on Settings
     TAB_KEYS.forEach(k => {
@@ -893,7 +904,7 @@ class SonicacheMobileApp {
     const ch = (k, l, displayVal) => `<div class="gc" data-push="choice:${k}"><span class="lb">${l}</span><span class="val" data-val="${k}">${esc(displayVal ?? s[k])}</span><i class="chev"></i></div>`;
     return {
       title: this.tr("more_settings"), grouped: true,
-      body: `<div class="gh">${this.tr("sec_app")}</div><div class="grp">${ch("lang", this.tr("language"), LANG_NAMES[s.lang] || "Русский")}</div>
+      body: `<div class="gh">${this.tr("sec_app")}</div><div class="grp">${ch("lang", this.tr("language"), this.langLabel(s.lang))}</div>
         <div class="gh">${this.tr("sec_playback")}</div><div class="grp">${sw("gapless", this.tr("gapless"))}${sw("crossfade", this.tr("crossfade"))}${sw("replaygain", this.tr("replaygain"))}${ch("eq", this.tr("eq"))}</div>
         <div class="gh">${this.tr("sec_downloads")}</div><div class="grp">${ch("bitrate_label", this.tr("format"))}${sw("art_lyrics", this.tr("art_lyrics"))}${sw("wifi_only", this.tr("wifi_only"))}</div>
         <div class="gf">${this.tr("settings_footer")}</div>`
@@ -906,7 +917,7 @@ class SonicacheMobileApp {
     return {
       title, grouped: true,
       body: `<div class="grp" style="margin-top:14px">${opts.map(o => {
-        const label = k === "lang" ? LANG_NAMES[o] : o;
+        const label = k === "lang" ? this.langLabel(o) : o;
         return `<div class="gc${o === this.set[k] ? " on" : ""}" data-pick="${esc(o)}"><span class="lb">${esc(label)}</span>${ic("check", "ck")}</div>`;
       }).join("")}</div>${k === "bitrate_label" ? `<div class="gf">${this.tr("fmt_hint")}</div>` : ""}`,
       mount(el, app) {
