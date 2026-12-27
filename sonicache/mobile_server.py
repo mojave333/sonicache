@@ -23,7 +23,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Callable
 
-from . import __version__, libraryscan, logs, playlists
+from . import __version__, i18n, libraryscan, logs, playlists
 from .engine import catalog, folders, sources
 from .engine.downloader import Downloader, Options, find_tool, read_tags
 from .engine.models import SourceError
@@ -151,6 +151,11 @@ class MobileBackend:
                     self._settings[k] = v
             if "bitrate_label" in patch and patch["bitrate_label"] in FORMAT_LABELS:
                 self._settings["format"] = FORMAT_LABELS[patch["bitrate_label"]]
+            if "lang" in patch and patch["lang"] in ("ru", "en"):
+                try:
+                    i18n.set_language(patch["lang"])
+                except Exception:
+                    pass
             logs.write_json(self._settings_path(), self._settings)
             return dict(self._settings)
 
@@ -161,6 +166,7 @@ class MobileBackend:
         for it in items:
             if it.get("st") in ("act", "q", "find"):
                 it["st"] = "warn"
+                it["note_code"] = "interrupted"
                 it["note"] = "Прервано при закрытии приложения"
         return items[:60]
 
@@ -353,13 +359,14 @@ class MobileBackend:
             "query": q,
             "format": audio_fmt,
             "t": title,
-            "a": artist or "Определяем…",
+            "a": artist or "",
             "c": "",
             "n": 1,
             "done": 0,
             "svc": _service_from_query(q),
             "st": "find",
-            "note": "Ищем треки…",
+            "note_code": "searching",
+            "note": "",
         }
         with self._lock:
             self._downloads.insert(0, item)
@@ -420,7 +427,8 @@ class MobileBackend:
                 done=0,
                 svc=album.service or job["svc"],
                 st="act",
-                note=f"Трек 1 из {total}",
+                note_code="track_progress",
+                note="",
             )
 
             done_count = 0
@@ -432,7 +440,8 @@ class MobileBackend:
                     job_id,
                     done=done,
                     n=max(1, tot),
-                    note=f"Трек {min(tot, done + 1)} из {tot}",
+                    note_code="track_progress",
+                    note="",
                 )
 
             opts = Options(
@@ -466,19 +475,33 @@ class MobileBackend:
                 self._update_job(
                     job_id,
                     done=total,
+                    ok_n=ok_n,
+                    fail_n=0,
                     st="ok",
-                    note=f"{ok_n} из {total} · готово",
+                    note_code="done_ok",
+                    note="",
                 )
             elif ok_n > 0:
                 self._update_job(
                     job_id,
                     done=ok_n,
+                    ok_n=ok_n,
+                    fail_n=fail_n,
                     st="warn",
-                    note=f"{ok_n} из {total} · не найдено: {fail_n}",
+                    note_code="done_partial",
+                    note="",
                 )
             else:
-                reason = report.failures[0].message if report.failures else "Не удалось скачать"
-                self._update_job(job_id, done=0, st="warn", note=reason)
+                reason = report.failures[0].message if report.failures else ""
+                self._update_job(
+                    job_id,
+                    done=0,
+                    ok_n=0,
+                    fail_n=fail_n,
+                    st="warn",
+                    note_code="failed" if not reason else "",
+                    note=reason,
+                )
 
             self.scan_library(force=True)
         except Exception as exc:

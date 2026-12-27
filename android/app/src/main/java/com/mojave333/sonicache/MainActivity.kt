@@ -22,6 +22,7 @@ import com.chaquo.python.PyObject
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
 import java.io.File
+import java.util.Locale
 import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
@@ -58,6 +59,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        val splashMsg = if (Locale.getDefault().language.equals("ru", ignoreCase = true)) {
+            "Запуск медиатеки…"
+        } else {
+            "Starting library…"
+        }
+
         // Splash placeholder while embedded Python server boots (~0.5s)
         webView.loadData(
             """
@@ -65,7 +72,7 @@ class MainActivity : AppCompatActivity() {
             background:linear-gradient(#b0bccd,#6d84a2);font-family:sans-serif;color:#fff;">
             <div style="text-align:center">
               <div style="font-size:24px;font-weight:bold;text-shadow:0 -1px 0 rgba(0,0,0,.4)">Sonicache</div>
-              <div style="font-size:13px;opacity:.85;margin-top:6px">Запуск медиатеки…</div>
+              <div style="font-size:13px;opacity:.85;margin-top:6px">$splashMsg</div>
             </div>
             </body></html>
             """.trimIndent(),

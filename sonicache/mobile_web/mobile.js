@@ -33,7 +33,11 @@ const I18N = {
     format: "Формат", download_btn: "Загрузить",
     dl_services_hint: "Spotify, Apple\u00a0Music, Deezer, YouTube, SoundCloud, Bandcamp, Last.fm или просто название",
     dl_device_hint: "Файлы скачиваются прямо на телефон (yt-dlp + ffmpeg) и попадают в папку Music/Sonicache.",
-    downloading: "Загружается", done: "Готово", queued: "В очереди", searching: "Ищем…",
+    downloading: "Загружается", done: "Готово", queued: "В очереди", searching: "Ищем треки…",
+    resolving: "Определяем…", interrupted: "Прервано при закрытии приложения", failed_dl: "Не удалось скачать",
+    track_of: (cur, tot) => `Трек ${cur} из ${tot}`,
+    done_ok: (ok, tot) => `${ok} из ${tot} · готово`,
+    done_partial: (ok, tot, fail) => `${ok} из ${tot} · не найдено: ${fail}`,
     nothing_dl_title: "Нечего загружать",
     nothing_dl_msg: "Вставьте ссылку на альбом, плейлист или трек либо введите «Исполнитель – Альбом».",
     cat_placeholder: "Поиск в Deezer (артист, альбом…)",
@@ -78,7 +82,11 @@ const I18N = {
     format: "Format", download_btn: "Download",
     dl_services_hint: "Spotify, Apple\u00a0Music, Deezer, YouTube, SoundCloud, Bandcamp, Last.fm or a plain name",
     dl_device_hint: "Files download directly on your phone (yt-dlp + ffmpeg) into Music/Sonicache.",
-    downloading: "Downloading", done: "Done", queued: "Queued", searching: "Searching…",
+    downloading: "Downloading", done: "Done", queued: "Queued", searching: "Searching tracks…",
+    resolving: "Resolving…", interrupted: "Interrupted when app closed", failed_dl: "Download failed",
+    track_of: (cur, tot) => `Track ${cur} of ${tot}`,
+    done_ok: (ok, tot) => `${ok} of ${tot} · done`,
+    done_partial: (ok, tot, fail) => `${ok} of ${tot} · missing: ${fail}`,
     nothing_dl_title: "Nothing to download",
     nothing_dl_msg: "Paste a link to an album, playlist or track, or type «Artist – Album».",
     cat_placeholder: "Search Deezer (artist, album…)",
@@ -310,6 +318,14 @@ const CHOICES = {
   lang: ["auto", "ru", "en"]
 };
 const LANG_NAMES = { ru: "Русский", en: "English" };
+const EQ_EN = {
+  "Выкл.": "Off", "Акустика": "Acoustic", "Бас+": "Bass Booster", "Джаз": "Jazz",
+  "Классика": "Classical", "Поп": "Pop", "Рок": "Rock", "Электроника": "Electronic"
+};
+const FMT_EN = {
+  "MP3 320 кбит/с": "MP3 320 kbps", "MP3 256 кбит/с": "MP3 256 kbps",
+  "M4A (AAC)": "M4A (AAC)", "Opus": "Opus"
+};
 const detectSystemLang = () => ((navigator.language || (navigator.languages && navigator.languages[0]) || "en").toLowerCase().startsWith("ru") ? "ru" : "en");
 
 /* ============================================================ Mobile App */
@@ -361,10 +377,34 @@ class SonicacheMobileApp {
     return LANG_NAMES[code] || this.tr("lang_auto");
   }
 
-  tr(key, arg) {
+  choiceLabel(k, val) {
+    if (k === "lang") return this.langLabel(val);
+    if (this.resolvedLang() === "en") {
+      if (k === "eq") return EQ_EN[val] || val;
+      if (k === "bitrate_label") return FMT_EN[val] || val;
+    }
+    return val;
+  }
+
+  dlNote(x) {
+    const code = x.note_code || "";
+    const n = Math.max(1, Number(x.n) || 1);
+    const done = Number(x.done) || 0;
+    const ok = Number(x.ok_n ?? done) || 0;
+    const fail = Number(x.fail_n) || 0;
+    if (code === "searching") return this.tr("searching");
+    if (code === "track_progress") return this.tr("track_of", Math.min(n, Math.floor(done) + 1), n);
+    if (code === "done_ok") return this.tr("done_ok", ok, n);
+    if (code === "done_partial") return this.tr("done_partial", ok, n, fail);
+    if (code === "interrupted") return this.tr("interrupted");
+    if (code === "failed") return this.tr("failed_dl");
+    return x.note || "";
+  }
+
+  tr(key, ...args) {
     const dict = I18N[this.resolvedLang()];
     const val = dict[key];
-    return typeof val === "function" ? val(arg) : (val ?? key);
+    return typeof val === "function" ? val(...args) : (val ?? key);
   }
 
   fmtBytes(b) {
@@ -725,7 +765,7 @@ class SonicacheMobileApp {
       right: `<button class="bb r" data-act="dlclear">${this.tr("clear")}</button>`,
       body: `<div class="gh">${this.tr("new_download")}</div><div class="grp">
           <div class="gc in"><input data-dlin placeholder="${esc(this.tr("dl_placeholder"))}"></div>
-          <div class="gc" data-push="choice:bitrate_label"><span class="lb">${this.tr("format")}</span><span class="val" data-val="bitrate_label">${esc(this.set.bitrate_label)}</span><i class="chev"></i></div>
+          <div class="gc" data-push="choice:bitrate_label"><span class="lb">${this.tr("format")}</span><span class="val" data-val="bitrate_label">${esc(this.choiceLabel("bitrate_label", this.set.bitrate_label))}</span><i class="chev"></i></div>
           <div class="gc center" data-act="dlgo">${this.tr("download_btn")}</div></div>
         <div class="gf small">${this.tr("dl_services_hint")}</div>
         <div class="dl-live"></div>
@@ -753,13 +793,15 @@ class SonicacheMobileApp {
     const done = this.downloads.filter(x => x.st === "ok" || x.st === "warn");
     const art = x => x.c ? `<img src="${esc(x.c)}" alt="" onerror="this.src='${FALLBACK_COVER}'">` : `<div class="noart">${ic("note")}</div>`;
     const row = x => {
-      if (x.st === "find") return `<div class="gc dl">${art(x)}<div class="dtx"><b>${esc(x.t)}</b><span>${esc(x.note || this.tr("searching"))}</span></div>${SPIN}</div>`;
+      const artist = x.a || this.tr("resolving");
+      const note = this.dlNote(x);
+      if (x.st === "find") return `<div class="gc dl">${art(x)}<div class="dtx"><b>${esc(x.t)}</b><span>${esc(note || this.tr("searching"))}</span></div>${SPIN}</div>`;
       if (x.st === "act") {
         const pct = clamp((Number(x.done) || 0) / Math.max(1, Number(x.n) || 1)) * 100;
-        return `<div class="gc dl">${art(x)}<div class="dtx"><b>${esc(x.t)}</b><span>${esc(x.a)} · ${esc(x.svc)}</span><div class="pv"><i style="width:${pct.toFixed(1)}%"></i></div><span class="st">${esc(x.note || "")}</span></div><button class="xbtn" data-act="dlx" data-id="${esc(x.id)}">×</button></div>`;
+        return `<div class="gc dl">${art(x)}<div class="dtx"><b>${esc(x.t)}</b><span>${esc(artist)} · ${esc(x.svc)}</span><div class="pv"><i style="width:${pct.toFixed(1)}%"></i></div><span class="st">${esc(note)}</span></div><button class="xbtn" data-act="dlx" data-id="${esc(x.id)}">×</button></div>`;
       }
-      if (x.st === "q") return `<div class="gc dl">${art(x)}<div class="dtx"><b>${esc(x.t)}</b><span>${esc(x.a)} · ${esc(x.svc)}</span><div class="pv"><i style="width:0"></i></div><span class="st">${this.tr("queued")}</span></div><button class="xbtn" data-act="dlx" data-id="${esc(x.id)}">×</button></div>`;
-      return `<div class="gc dl">${art(x)}<div class="dtx"><b>${esc(x.t)}</b><span>${esc(x.a)} · ${esc(x.svc)}</span><span class="st ${x.st}">${esc(x.note || "")}</span></div>${ic(x.st === "ok" ? "check" : "warn", "dico " + x.st)}</div>`;
+      if (x.st === "q") return `<div class="gc dl">${art(x)}<div class="dtx"><b>${esc(x.t)}</b><span>${esc(artist)} · ${esc(x.svc)}</span><div class="pv"><i style="width:0"></i></div><span class="st">${this.tr("queued")}</span></div><button class="xbtn" data-act="dlx" data-id="${esc(x.id)}">×</button></div>`;
+      return `<div class="gc dl">${art(x)}<div class="dtx"><b>${esc(x.t)}</b><span>${esc(artist)} · ${esc(x.svc)}</span><span class="st ${x.st}">${esc(note)}</span></div>${ic(x.st === "ok" ? "check" : "warn", "dico " + x.st)}</div>`;
     };
     box.innerHTML =
       (live.length ? `<div class="gh">${this.tr("downloading")}</div><div class="grp">${live.map(row).join("")}</div>` : "") +
@@ -901,10 +943,10 @@ class SonicacheMobileApp {
   viewSettings() {
     const s = this.set;
     const sw = (k, l) => `<div class="gc"><span class="lb">${l}</span>${this.swHtml(k, s[k])}</div>`;
-    const ch = (k, l, displayVal) => `<div class="gc" data-push="choice:${k}"><span class="lb">${l}</span><span class="val" data-val="${k}">${esc(displayVal ?? s[k])}</span><i class="chev"></i></div>`;
+    const ch = (k, l) => `<div class="gc" data-push="choice:${k}"><span class="lb">${l}</span><span class="val" data-val="${k}">${esc(this.choiceLabel(k, s[k]))}</span><i class="chev"></i></div>`;
     return {
       title: this.tr("more_settings"), grouped: true,
-      body: `<div class="gh">${this.tr("sec_app")}</div><div class="grp">${ch("lang", this.tr("language"), this.langLabel(s.lang))}</div>
+      body: `<div class="gh">${this.tr("sec_app")}</div><div class="grp">${ch("lang", this.tr("language"))}</div>
         <div class="gh">${this.tr("sec_playback")}</div><div class="grp">${sw("gapless", this.tr("gapless"))}${sw("crossfade", this.tr("crossfade"))}${sw("replaygain", this.tr("replaygain"))}${ch("eq", this.tr("eq"))}</div>
         <div class="gh">${this.tr("sec_downloads")}</div><div class="grp">${ch("bitrate_label", this.tr("format"))}${sw("art_lyrics", this.tr("art_lyrics"))}${sw("wifi_only", this.tr("wifi_only"))}</div>
         <div class="gf">${this.tr("settings_footer")}</div>`
@@ -917,7 +959,7 @@ class SonicacheMobileApp {
     return {
       title, grouped: true,
       body: `<div class="grp" style="margin-top:14px">${opts.map(o => {
-        const label = k === "lang" ? this.langLabel(o) : o;
+        const label = this.choiceLabel(k, o);
         return `<div class="gc${o === this.set[k] ? " on" : ""}" data-pick="${esc(o)}"><span class="lb">${esc(label)}</span>${ic("check", "ck")}</div>`;
       }).join("")}</div>${k === "bitrate_label" ? `<div class="gf">${this.tr("fmt_hint")}</div>` : ""}`,
       mount(el, app) {
@@ -932,7 +974,7 @@ class SonicacheMobileApp {
           app.set[k] = val;
           apiPost("/api/settings", { [k]: val }).catch(() => {});
           $$(".gc", el).forEach(x => x.classList.toggle("on", x === r));
-          $$(`[data-val="${k}"]`, app.scr).forEach(v => v.textContent = val);
+          $$(`[data-val="${k}"]`, app.scr).forEach(v => v.textContent = app.choiceLabel(k, val));
         });
       }
     };
