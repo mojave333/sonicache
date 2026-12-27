@@ -18,6 +18,7 @@ import re
 import shutil
 import threading
 import time
+import traceback
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -518,11 +519,14 @@ class MobileBackend:
             self.scan_library(force=True)
         except Exception as exc:
             if not stop_ev.is_set():
+                tb = traceback.extract_tb(exc.__traceback__)
+                loc = f" [{Path(tb[-1].filename).name}:{tb[-1].lineno}]" if tb else ""
+                msg = (str(exc) or type(exc).__name__) + loc
                 self._update_job(
                     job_id,
                     st="warn",
                     note_code="",
-                    note=str(exc) or type(exc).__name__,
+                    note=msg,
                 )
 
     # ---------- catalogue ----------
@@ -857,6 +861,9 @@ def start_android(
         return _ANDROID_PORT
     os.environ["HOME"] = data_dir
     os.environ["XDG_DATA_HOME"] = data_dir
+    tmp_dir = Path(data_dir) / "tmp"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    os.environ["TMPDIR"] = str(tmp_dir)
     os.environ["SONICACHE_MUSIC_DIR"] = music_dir
     if native_lib_dir:
         os.environ["SONICACHE_NATIVE_LIB_DIR"] = native_lib_dir

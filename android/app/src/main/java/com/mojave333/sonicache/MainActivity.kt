@@ -167,9 +167,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun resolveMusicDir(): File {
-        // Use app-owned external Music directory so yt-dlp/ffmpeg/mutagen have full POSIX access
-        // without Android 11+ Scoped Storage EPERM on .part/.json/.lrc files.
-        val appMusic = File(getExternalFilesDir(Environment.DIRECTORY_MUSIC) ?: filesDir, "Sonicache")
+        // Use app-internal ext4/f2fs storage so yt-dlp/ffmpeg/mutagen have full POSIX support
+        // (utime/chmod/rename) without Android FUSE/sdcardfs EPERM; finished tracks are also
+        // exported to public Music/Sonicache via MediaStore.
+        val appMusic = File(filesDir, "Music")
         appMusic.mkdirs()
         return appMusic
     }
