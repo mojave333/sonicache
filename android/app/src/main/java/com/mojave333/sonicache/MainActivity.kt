@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Color
 import android.media.MediaScannerConnection
 import android.os.Build
@@ -97,6 +98,15 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         extractShareIntent(intent)
         deliverPendingShare()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (serverReady) {
+            webView.postDelayed({
+                webView.evaluateJavascript("window.dispatchEvent(new Event('orientationchange'))", null)
+            }, 80)
+        }
     }
 
     private fun extractShareIntent(intent: Intent?) {

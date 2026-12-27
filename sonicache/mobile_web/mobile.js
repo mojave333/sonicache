@@ -1,6 +1,7 @@
 /* ============================================================
    Sonicache Mobile · Real Backend Client (Android WebView + Browser)
    Faithful implementation of docs/design/itunes/mobile.html
+   Supports RU / EN i18n and automatic landscape Cover Flow
    ============================================================ */
 "use strict";
 
@@ -12,15 +13,103 @@ const fmt = s => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const plural = (n, one, few, many) => {
+const pluralRu = (n, one, few, many) => {
   const a = n % 10, b = n % 100;
   return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
 };
-const fmtBytes = b => {
-  b = Number(b) || 0;
-  if (b >= 1024 ** 3) return (b / 1024 ** 3).toFixed(1).replace(".", ",") + " ГБ";
-  if (b >= 1024 ** 2) return (b / 1024 ** 2).toFixed(1).replace(".", ",") + " МБ";
-  return Math.max(1, Math.round(b / 1024)) + " КБ";
+
+/* ============================================================ i18n (RU / EN) */
+const I18N = {
+  ru: {
+    tab_albums: "Альбомы", tab_artists: "Артисты", tab_downloads: "Загрузки", tab_catalogue: "Каталог", tab_more: "Ещё",
+    now_playing_btn: "Сейчас<br>играет", now_playing: "Исполняется", back: "Назад",
+    on: "ВКЛ", off: "ВЫКЛ", search: "Поиск", clear: "Очистить", close: "Закрыть",
+    empty_lib_title: "Медиатека пока пуста",
+    empty_lib_desc: "Скачайте альбом по ссылке или найдите его в каталоге Deezer — треки сразу появятся здесь и на устройстве.",
+    go_downloads: "Перейти в «Загрузки»",
+    no_artists: "Нет артистов", no_artists_desc: "Скачайте музыку во вкладке «Загрузки» или «Каталог».",
+    artist: "Артист", released: "Дата выпуска:", min_short: "мин.", music: "Музыка",
+    new_download: "Новая загрузка", dl_placeholder: "Ссылка или «Исполнитель – Альбом»",
+    format: "Формат", download_btn: "Загрузить",
+    dl_services_hint: "Spotify, Apple\u00a0Music, Deezer, YouTube, SoundCloud, Bandcamp, Last.fm или просто название",
+    dl_device_hint: "Файлы скачиваются прямо на телефон (yt-dlp + ffmpeg) и попадают в папку Music/Sonicache.",
+    downloading: "Загружается", done: "Готово", queued: "В очереди", searching: "Ищем…",
+    nothing_dl_title: "Нечего загружать",
+    nothing_dl_msg: "Вставьте ссылку на альбом, плейлист или трек либо введите «Исполнитель – Альбом».",
+    cat_placeholder: "Поиск в Deezer (артист, альбом…)",
+    cat_albums: "Альбомы", cat_songs: "Песни", cat_artists: "Артисты",
+    cat_title: "Каталог Deezer", cat_desc: "Введите имя артиста или название альбома в строке поиска сверху и нажмите Enter.",
+    cat_err: "Ошибка поиска", cat_empty: "Ничего не найдено", cat_empty_desc: "Попробуйте другой запрос.",
+    cat_no_songs: "Песни не найдены", cat_no_artists: "Артисты не найдены",
+    cat_searching: q => `Ищем «${q}» в Deezer…`,
+    cat_found: n => `Deezer · найдено ${n}`,
+    in_library: "В МЕДИАТЕКЕ", in_queue: "В ОЧЕРЕДИ",
+    btn_download: "СКАЧАТЬ", btn_dl_album: "СКАЧАТЬ АЛЬБОМ", btn_dl_song: "СКАЧАТЬ ПЕСНЮ",
+    more_songs: "Песни", more_genres: "Жанры", more_storage: "Хранилище", more_settings: "Настройки",
+    shuffle: "Перемешать", no_songs: "Песен пока нет", no_genres: "Жанров пока нет", genre: "Жанр",
+    on_device: "На этом устройстве", albums_lbl: "Альбомов", songs_lbl: "Песен",
+    embedded_ok: "Встроен ✓", not_found: "Не найден", memory: "Память",
+    audio: "Аудио", other: "Другое", free: "Свободно",
+    rescan: "Обновить медиатеку", rescanning: "Обновление…",
+    rescan_done: n => `В медиатеке: ${n} ${pluralRu(n, "альбом", "альбома", "альбомов")}.`,
+    sec_playback: "Воспроизведение", gapless: "Без пауз", crossfade: "Плавный переход",
+    replaygain: "Ровная громкость", eq: "Эквалайзер",
+    sec_downloads: "Загрузки", art_lyrics: "Обложки, тексты", wifi_only: "Только Wi‑Fi",
+    sec_app: "Приложение", language: "Язык",
+    fmt_hint: "320 кбит/с — по умолчанию. Opus сохраняется так, как его отдаёт YouTube.",
+    settings_footer: "Sonicache Mobile для Android<br>Python + yt-dlp + FFmpeg",
+    loading_tracks: "Загрузка треков…",
+    of: "из",
+    albums_count: n => `${n} ${pluralRu(n, "альбом", "альбома", "альбомов")}`,
+    artists_count: n => `${n} ${pluralRu(n, "артист", "артиста", "артистов")}`,
+    songs_count: n => `${n} ${pluralRu(n, "песня", "песни", "песен")}`,
+    gb: "ГБ", mb: "МБ", kb: "КБ",
+  },
+  en: {
+    tab_albums: "Albums", tab_artists: "Artists", tab_downloads: "Downloads", tab_catalogue: "Catalogue", tab_more: "More",
+    now_playing_btn: "Now<br>Playing", now_playing: "Now Playing", back: "Back",
+    on: "ON", off: "OFF", search: "Search", clear: "Clear", close: "Close",
+    empty_lib_title: "Your library is empty",
+    empty_lib_desc: "Download an album by link or search the Deezer catalogue — tracks will appear here and on your device.",
+    go_downloads: "Go to Downloads",
+    no_artists: "No artists", no_artists_desc: "Download music from the Downloads or Catalogue tab.",
+    artist: "Artist", released: "Released:", min_short: "min", music: "Music",
+    new_download: "New Download", dl_placeholder: "Link or «Artist – Album»",
+    format: "Format", download_btn: "Download",
+    dl_services_hint: "Spotify, Apple\u00a0Music, Deezer, YouTube, SoundCloud, Bandcamp, Last.fm or a plain name",
+    dl_device_hint: "Files download directly on your phone (yt-dlp + ffmpeg) into Music/Sonicache.",
+    downloading: "Downloading", done: "Done", queued: "Queued", searching: "Searching…",
+    nothing_dl_title: "Nothing to download",
+    nothing_dl_msg: "Paste a link to an album, playlist or track, or type «Artist – Album».",
+    cat_placeholder: "Search Deezer (artist, album…)",
+    cat_albums: "Albums", cat_songs: "Songs", cat_artists: "Artists",
+    cat_title: "Deezer Catalogue", cat_desc: "Type an artist or album name in the search bar above and press Enter.",
+    cat_err: "Search error", cat_empty: "Nothing found", cat_empty_desc: "Try a different query.",
+    cat_no_songs: "No songs found", cat_no_artists: "No artists found",
+    cat_searching: q => `Searching Deezer for «${q}»…`,
+    cat_found: n => `Deezer · ${n} found`,
+    in_library: "IN LIBRARY", in_queue: "QUEUED",
+    btn_download: "DOWNLOAD", btn_dl_album: "GET ALBUM", btn_dl_song: "GET SONG",
+    more_songs: "Songs", more_genres: "Genres", more_storage: "Storage", more_settings: "Settings",
+    shuffle: "Shuffle", no_songs: "No songs yet", no_genres: "No genres yet", genre: "Genre",
+    on_device: "On this device", albums_lbl: "Albums", songs_lbl: "Songs",
+    embedded_ok: "Built-in ✓", not_found: "Not found", memory: "Storage",
+    audio: "Audio", other: "Other", free: "Free",
+    rescan: "Rescan Library", rescanning: "Scanning…",
+    rescan_done: n => `Library contains ${n} ${n === 1 ? "album" : "albums"}.`,
+    sec_playback: "Playback", gapless: "Gapless", crossfade: "Crossfade",
+    replaygain: "Sound Check", eq: "Equalizer",
+    sec_downloads: "Downloads", art_lyrics: "Artwork & Lyrics", wifi_only: "Wi‑Fi Only",
+    sec_app: "App", language: "Language",
+    fmt_hint: "320 kbps is the default. Opus is saved as YouTube streams it.",
+    settings_footer: "Sonicache Mobile for Android<br>Python + yt-dlp + FFmpeg",
+    loading_tracks: "Loading tracks…",
+    of: "of",
+    albums_count: n => `${n} ${n === 1 ? "album" : "albums"}`,
+    artists_count: n => `${n} ${n === 1 ? "artist" : "artists"}`,
+    songs_count: n => `${n} ${n === 1 ? "song" : "songs"}`,
+    gb: "GB", mb: "MB", kb: "KB",
+  }
 };
 
 const FALLBACK_COVER = "data:image/svg+xml," + encodeURIComponent(
@@ -66,7 +155,6 @@ const MASKS = {
   downloads: `<path d="M12 3h6v10h5.5L15 22.5 6.5 13H12z"/><path d="M3 21h3.2v3.6h17.6V21H27v7H3z"/>`,
   catalogue: `<ellipse cx="9" cy="23.6" rx="4" ry="3.2"/><ellipse cx="21.4" cy="20.6" rx="4" ry="3.2"/><path d="M11 23.5V8.2L25.4 5v15.6h-2.1V10.4L13 12.7v10.8z"/>`,
   more: `<circle cx="6" cy="15" r="3.2"/><circle cx="15" cy="15" r="3.2"/><circle cx="24" cy="15" r="3.2"/>`,
-  playlists: `<path d="M3 6h16v3H3zM3 12h16v3H3zM3 18h9v3H3z"/><ellipse cx="18" cy="24" rx="3.6" ry="2.9"/><path d="M20 24V12.5l6-1.5v3l-3.8.9V24z"/>`,
   songs: `<ellipse cx="11" cy="22.5" rx="5" ry="4"/><path d="M14.2 22.5V3.5h2.4c.3 3.2 2.2 4.6 4.3 6.2 2.6 2 3.6 4.6 2.3 8.2-.2-3.4-2.6-5.2-6.6-5.6v10.2z"/>`,
   genres: `<path d="M4 17h4.2v10H4zM10.2 9h4.2v18h-4.2zM16.4 13h4.2v14h-4.2zM22.6 4h4.2v23h-4.2z"/>`,
   devices: `<path fill-rule="evenodd" d="M8.5 2h13A2.5 2.5 0 0 1 24 4.5v21a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 6 25.5v-21A2.5 2.5 0 0 1 8.5 2zM9 5v8.5h12V5zM15 15.4a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 1 0 0-10.6zM15 18.9a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 1 1 0-3.6z"/>`,
@@ -104,7 +192,7 @@ class AudioPlayer {
     this.list = [];
     this.listId = "";
     this.i = -1;
-    this.rep = 0; // 0=off, 1=all, 2=one
+    this.rep = 0;
     this.shf = false;
     this.subs = new Set();
     this.el.volume = 0.85;
@@ -215,20 +303,13 @@ function slider(el, get, set) {
   upd();
 }
 
-/* ============================================================ Shared Chrome & Choices */
-const NPBTN = `<button class="bb fwd r" data-np><span>Сейчас<br>играет</span></button>`;
-const SWITCH = (k, on) => `<div class="sw${on ? " on" : ""}" data-sw="${k}"><div class="tr"><span class="y">ВКЛ</span><span class="k"></span><span class="n">ВЫКЛ</span></div></div>`;
-const TABS = [
-  ["albums", "Альбомы"],
-  ["artists", "Артисты"],
-  ["downloads", "Загрузки"],
-  ["catalogue", "Каталог"],
-  ["more", "Ещё"]
-];
+const TAB_KEYS = ["albums", "artists", "downloads", "catalogue", "more"];
 const CHOICES = {
   eq: ["Выкл.", "Акустика", "Бас+", "Джаз", "Классика", "Поп", "Рок", "Электроника"],
-  bitrate_label: ["MP3 320 кбит/с", "MP3 256 кбит/с", "M4A (AAC)", "Opus"]
+  bitrate_label: ["MP3 320 кбит/с", "MP3 256 кбит/с", "M4A (AAC)", "Opus"],
+  lang: ["ru", "en"]
 };
+const LANG_NAMES = { ru: "Русский", en: "English" };
 
 /* ============================================================ Mobile App */
 class SonicacheMobileApp {
@@ -240,12 +321,14 @@ class SonicacheMobileApp {
     this.busy = false;
     this.pend = null;
     this.queued = new Set();
+    this.cfDismissedInLandscape = false;
 
     this.lib = { albums: [], artists: [], genres: [], playlists: [], musicDir: "", ffmpeg: true };
     this.albumsById = {};
     this.trackLists = {};
     this.downloads = [];
     this.set = {
+      lang: "ru",
       bitrate_label: "MP3 320 кбит/с",
       format: "mp3",
       gapless: true,
@@ -253,23 +336,45 @@ class SonicacheMobileApp {
       replaygain: true,
       eq: "Выкл.",
       art_lyrics: true,
-      wifi_only: false,
-      lastfm: false,
-      discord: false
+      wifi_only: false
     };
-    this.storage = null;
 
-    this.scr.innerHTML = `<div class="navbg"></div><div class="views"></div><div class="tabbar">${TABS.map(
-      ([k, l]) => `<div class="tab" data-tab="${k}"><i class="ic mask m-${k}"></i>${l}${k === "downloads" ? '<span class="bdg"></span>' : ""}</div>`
-    ).join("")}</div>`;
+    this.scr.innerHTML = `<div class="navbg"></div><div class="views"></div><div class="tabbar"></div>`;
     this.views = $(".views", this.scr);
     this.tb = $(".tabbar", this.scr);
-    TABS.forEach(([k]) => this.st[k] = []);
+    TAB_KEYS.forEach(k => this.st[k] = []);
 
     this.scr.addEventListener("click", e => this.click(e));
     this.p.on(kind => this.paintPlayer(kind !== "tick"));
 
     this.init();
+  }
+
+  tr(key, arg) {
+    const dict = I18N[this.set.lang === "en" ? "en" : "ru"];
+    const val = dict[key];
+    return typeof val === "function" ? val(arg) : (val ?? key);
+  }
+
+  fmtBytes(b) {
+    b = Number(b) || 0;
+    if (b >= 1024 ** 3) return (b / 1024 ** 3).toFixed(1) + " " + this.tr("gb");
+    if (b >= 1024 ** 2) return (b / 1024 ** 2).toFixed(1) + " " + this.tr("mb");
+    return Math.max(1, Math.round(b / 1024)) + " " + this.tr("kb");
+  }
+
+  npBtn() {
+    return this.p.cur ? `<button class="bb fwd r" data-np><span>${this.tr("now_playing_btn")}</span></button>` : "";
+  }
+
+  swHtml(k, on) {
+    return `<div class="sw${on ? " on" : ""}" data-sw="${k}"><div class="tr"><span class="y">${this.tr("on")}</span><span class="k"></span><span class="n">${this.tr("off")}</span></div></div>`;
+  }
+
+  renderTabbar() {
+    this.tb.innerHTML = TAB_KEYS.map(
+      k => `<div class="tab${k === this.tab ? " on" : ""}" data-tab="${k}"><i class="ic mask m-${k}"></i>${this.tr("tab_" + k)}${k === "downloads" ? '<span class="bdg"></span>' : ""}</div>`
+    ).join("");
   }
 
   async init() {
@@ -278,18 +383,37 @@ class SonicacheMobileApp {
       apiGet("/api/settings").catch(() => this.set),
       apiGet("/api/downloads").catch(() => ({ items: [] }))
     ]);
-    this.applyLibrary(lib);
     Object.assign(this.set, sets || {});
+    document.documentElement.lang = this.set.lang === "en" ? "en" : "ru";
+    this.applyLibrary(lib);
     this.downloads = (dls && dls.items) || [];
+    this.renderTabbar();
     this.switchTab("albums");
     this.renderDownloads();
 
-    // Poll downloads while active
     setInterval(() => this.pollDownloads(), 1500);
 
-    // Landscape -> Cover Flow
+    // Orientation -> automatic Cover Flow
+    const mq = window.matchMedia("(orientation: landscape)");
+    if (mq.addEventListener) mq.addEventListener("change", () => this.checkOrientation());
     window.addEventListener("resize", () => this.checkOrientation());
-    window.addEventListener("orientationchange", () => setTimeout(() => this.checkOrientation(), 150));
+    window.addEventListener("orientationchange", () => setTimeout(() => this.checkOrientation(), 120));
+    this.checkOrientation();
+  }
+
+  applyLanguage(lang) {
+    this.set.lang = lang === "en" ? "en" : "ru";
+    document.documentElement.lang = this.set.lang;
+    apiPost("/api/settings", { lang: this.set.lang }).catch(() => {});
+    // Rebuild all tabs cleanly in the new language and keep user on Settings
+    TAB_KEYS.forEach(k => {
+      this.st[k].forEach(e => e.el.remove());
+      this.st[k] = [];
+    });
+    this.renderTabbar();
+    this.switchTab("more");
+    this.push(this.viewSettings(), false);
+    this.renderDownloads();
   }
 
   applyLibrary(lib) {
@@ -303,11 +427,9 @@ class SonicacheMobileApp {
     const lib = await apiGet("/api/library?refresh=1").catch(() => null);
     if (lib) {
       this.applyLibrary(lib);
-      if (this.tab === "albums" && this.st.albums.length === 1) {
-        this.rebuildRoot("albums");
-      } else if (this.tab === "artists" && this.st.artists.length === 1) {
-        this.rebuildRoot("artists");
-      }
+      if (this.tab === "albums" && this.st.albums.length === 1) this.rebuildRoot("albums");
+      else if (this.tab === "artists" && this.st.artists.length === 1) this.rebuildRoot("artists");
+      this.checkOrientation();
     }
   }
 
@@ -347,7 +469,7 @@ class SonicacheMobileApp {
       let left = spec.left || "";
       if (prev) {
         const lbl = prev.spec.title;
-        left = `<button class="bb back" data-back>${esc(lbl.length > 10 ? "Назад" : lbl)}</button>`;
+        left = `<button class="bb back" data-back>${esc(lbl.length > 10 ? this.tr("back") : lbl)}</button>`;
       }
       nav = `<div class="nav">${left}<h1>${esc(spec.title)}</h1>${spec.right || ""}</div>`;
     }
@@ -358,7 +480,7 @@ class SonicacheMobileApp {
 
   vis() {
     const t = this.top();
-    TABS.forEach(([k]) => this.st[k].forEach(e => { e.el.style.visibility = e === t ? "" : "hidden"; }));
+    TAB_KEYS.forEach(k => this.st[k].forEach(e => { e.el.style.visibility = e === t ? "" : "hidden"; }));
   }
 
   chrome(spec, anim) {
@@ -476,12 +598,12 @@ class SonicacheMobileApp {
     const letters = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "#"];
     const albums = this.lib.albums || [];
     const body = albums.length
-      ? `<div class="sbar" style="padding-right:24px"><div class="field">${ic("mag")}<input placeholder="Поиск" data-filter></div></div>${albums.map(a => this.albumRow(a)).join("")}<div class="afoot">${albums.length} ${plural(albums.length, "альбом", "альбома", "альбомов")}</div>`
-      : `<div class="empty-box"><b>Медиатека пока пуста</b><p>Скачайте альбом по ссылке или найдите его в каталоге Deezer — треки сразу появятся здесь и на устройстве.</p><button class="cta" data-tab="downloads">Перейти в «Загрузки»</button></div>`;
+      ? `<div class="sbar" style="padding-right:24px"><div class="field">${ic("mag")}<input placeholder="${esc(this.tr("search"))}" data-filter></div></div>${albums.map(a => this.albumRow(a)).join("")}<div class="afoot">${this.tr("albums_count", albums.length)}</div>`
+      : `<div class="empty-box"><b>${this.tr("empty_lib_title")}</b><p>${this.tr("empty_lib_desc")}</p><button class="cta" data-tab="downloads">${this.tr("go_downloads")}</button></div>`;
     return {
-      title: "Альбомы",
+      title: this.tr("tab_albums"),
       left: albums.length ? `<button class="bb l" data-act="cf">Cover</button>` : "",
-      right: this.p.cur ? NPBTN : "",
+      right: this.npBtn(),
       body,
       extra: albums.length ? `<div class="idx">${ic("mag")}${letters.map(l => `<span data-ix="${l}">${l}</span>`).join("")}</div>` : "",
       mount(el) {
@@ -520,10 +642,10 @@ class SonicacheMobileApp {
       html += `<div class="prow" data-push="artist:${k}"><span class="nm">${esc(a.name)}</span></div>`;
     });
     return {
-      title: "Артисты",
-      right: this.p.cur ? NPBTN : "",
-      body: artists.length ? html + `<div class="afoot">${artists.length} ${plural(artists.length, "артист", "артиста", "артистов")}</div>`
-        : `<div class="empty-box"><b>Нет артистов</b><p>Скачайте музыку во вкладке «Загрузки» или «Каталог».</p></div>`
+      title: this.tr("tab_artists"),
+      right: this.npBtn(),
+      body: artists.length ? html + `<div class="afoot">${this.tr("artists_count", artists.length)}</div>`
+        : `<div class="empty-box"><b>${this.tr("no_artists")}</b><p>${this.tr("no_artists_desc")}</p></div>`
     };
   }
 
@@ -531,8 +653,8 @@ class SonicacheMobileApp {
     const a = this.lib.artists[+k];
     const albs = (a?.albumIds || []).map(id => this.albumsById[id]).filter(Boolean);
     return {
-      title: a ? a.name : "Артист",
-      right: this.p.cur ? NPBTN : "",
+      title: a ? a.name : this.tr("artist"),
+      right: this.npBtn(),
       body: albs.map(x => this.albumRow(x, x.year ? String(x.year) : x.genre)).join("")
     };
   }
@@ -548,14 +670,14 @@ class SonicacheMobileApp {
     const cover = a.cover || FALLBACK_COVER;
     this.push({
       title: a.title,
-      right: this.p.cur ? NPBTN : "",
-      body: `<div class="ahead"><img src="${esc(cover)}" alt="" onerror="this.src='${FALLBACK_COVER}'"><div><b class="aa">${esc(a.artist)}</b><b class="at">${esc(a.title)}</b>${a.year ? `<span>Дата выпуска: ${a.year}</span>` : ""}<span>${tracks.length} ${plural(tracks.length, "песня", "песни", "песен")}, ${totalMins} мин.</span></div></div><div class="tracks">${tracks.map((t, k) => `<div class="trk" data-play="${esc(lid)}:${k}" data-tk="${esc(t.id)}" data-no="${t.no}"><span class="no">${t.no}</span><b>${esc(t.title)}</b><span class="du">${fmt(t.duration)}</span></div>`).join("")}</div><div class="afoot">${esc(a.genre || "Музыка")}</div>`
+      right: this.npBtn(),
+      body: `<div class="ahead"><img src="${esc(cover)}" alt="" onerror="this.src='${FALLBACK_COVER}'"><div><b class="aa">${esc(a.artist)}</b><b class="at">${esc(a.title)}</b>${a.year ? `<span>${this.tr("released")} ${a.year}</span>` : ""}<span>${this.tr("songs_count", tracks.length)}, ${totalMins} ${this.tr("min_short")}</span></div></div><div class="tracks">${tracks.map((t, k) => `<div class="trk" data-play="${esc(lid)}:${k}" data-tk="${esc(t.id)}" data-no="${t.no}"><span class="no">${t.no}</span><b>${esc(t.title)}</b><span class="du">${fmt(t.duration)}</span></div>`).join("")}</div><div class="afoot">${esc(a.genre || this.tr("music"))}</div>`
     });
   }
 
   viewNowPlaying() {
     return {
-      title: "Исполняется", full: true, cls: "np",
+      title: this.tr("now_playing"), full: true, cls: "np",
       nav: `<div class="nav own blk"><button class="bb blk back" data-back>${ic("larr")}</button><div class="np-t"><span data-b="artist"></span><b data-b="title"></b><span data-b="album"></span></div><button class="bb blk r flipb" data-act="flip"><span class="li">${ic("list")}</span><img class="th" data-b="cover" alt=""></button></div>`,
       body: `<div class="np-stage"><div class="np-card">
           <div class="face front"><img data-b="cover" alt="">
@@ -588,15 +710,15 @@ class SonicacheMobileApp {
 
   viewDownloads() {
     return {
-      title: "Загрузки", grouped: true,
-      right: `<button class="bb r" data-act="dlclear">Очистить</button>`,
-      body: `<div class="gh">Новая загрузка</div><div class="grp">
-          <div class="gc in"><input data-dlin placeholder="Ссылка или «Исполнитель – Альбом»"></div>
-          <div class="gc" data-push="choice:bitrate_label"><span class="lb">Формат</span><span class="val" data-val="bitrate_label">${esc(this.set.bitrate_label)}</span><i class="chev"></i></div>
-          <div class="gc center" data-act="dlgo">Загрузить</div></div>
-        <div class="gf small">Spotify, Apple&nbsp;Music, Deezer, YouTube, SoundCloud, Bandcamp, Last.fm или просто название</div>
+      title: this.tr("tab_downloads"), grouped: true,
+      right: `<button class="bb r" data-act="dlclear">${this.tr("clear")}</button>`,
+      body: `<div class="gh">${this.tr("new_download")}</div><div class="grp">
+          <div class="gc in"><input data-dlin placeholder="${esc(this.tr("dl_placeholder"))}"></div>
+          <div class="gc" data-push="choice:bitrate_label"><span class="lb">${this.tr("format")}</span><span class="val" data-val="bitrate_label">${esc(this.set.bitrate_label)}</span><i class="chev"></i></div>
+          <div class="gc center" data-act="dlgo">${this.tr("download_btn")}</div></div>
+        <div class="gf small">${this.tr("dl_services_hint")}</div>
         <div class="dl-live"></div>
-        <div class="gf">Файлы скачиваются прямо на телефон (yt-dlp + ffmpeg) и попадают в папку Music/Sonicache.</div>`,
+        <div class="gf">${this.tr("dl_device_hint")}</div>`,
       mount(el, app) {
         $("[data-dlin]", el).addEventListener("keydown", e => { if (e.key === "Enter") app.act("dlgo"); });
       }
@@ -620,63 +742,64 @@ class SonicacheMobileApp {
     const done = this.downloads.filter(x => x.st === "ok" || x.st === "warn");
     const art = x => x.c ? `<img src="${esc(x.c)}" alt="" onerror="this.src='${FALLBACK_COVER}'">` : `<div class="noart">${ic("note")}</div>`;
     const row = x => {
-      if (x.st === "find") return `<div class="gc dl">${art(x)}<div class="dtx"><b>${esc(x.t)}</b><span>${esc(x.note || "Ищем…")}</span></div>${SPIN}</div>`;
+      if (x.st === "find") return `<div class="gc dl">${art(x)}<div class="dtx"><b>${esc(x.t)}</b><span>${esc(x.note || this.tr("searching"))}</span></div>${SPIN}</div>`;
       if (x.st === "act") {
         const pct = clamp((Number(x.done) || 0) / Math.max(1, Number(x.n) || 1)) * 100;
         return `<div class="gc dl">${art(x)}<div class="dtx"><b>${esc(x.t)}</b><span>${esc(x.a)} · ${esc(x.svc)}</span><div class="pv"><i style="width:${pct.toFixed(1)}%"></i></div><span class="st">${esc(x.note || "")}</span></div><button class="xbtn" data-act="dlx" data-id="${esc(x.id)}">×</button></div>`;
       }
-      if (x.st === "q") return `<div class="gc dl">${art(x)}<div class="dtx"><b>${esc(x.t)}</b><span>${esc(x.a)} · ${esc(x.svc)}</span><div class="pv"><i style="width:0"></i></div><span class="st">В очереди</span></div><button class="xbtn" data-act="dlx" data-id="${esc(x.id)}">×</button></div>`;
+      if (x.st === "q") return `<div class="gc dl">${art(x)}<div class="dtx"><b>${esc(x.t)}</b><span>${esc(x.a)} · ${esc(x.svc)}</span><div class="pv"><i style="width:0"></i></div><span class="st">${this.tr("queued")}</span></div><button class="xbtn" data-act="dlx" data-id="${esc(x.id)}">×</button></div>`;
       return `<div class="gc dl">${art(x)}<div class="dtx"><b>${esc(x.t)}</b><span>${esc(x.a)} · ${esc(x.svc)}</span><span class="st ${x.st}">${esc(x.note || "")}</span></div>${ic(x.st === "ok" ? "check" : "warn", "dico " + x.st)}</div>`;
     };
     box.innerHTML =
-      (live.length ? `<div class="gh">Загружается</div><div class="grp">${live.map(row).join("")}</div>` : "") +
-      (done.length ? `<div class="gh">Готово</div><div class="grp">${done.map(row).join("")}</div>` : "");
+      (live.length ? `<div class="gh">${this.tr("downloading")}</div><div class="grp">${live.map(row).join("")}</div>` : "") +
+      (done.length ? `<div class="gh">${this.tr("done")}</div><div class="grp">${done.map(row).join("")}</div>` : "");
   }
 
   viewCatalogue() {
+    const app = this;
     return {
-      title: "Каталог", cls: "store",
-      nav: `<div class="nav own snav"><div class="field">${ic("mag")}<input placeholder="Поиск в Deezer (артист, альбом…)" data-q><i class="clr" data-act="clr">×</i></div><div class="seg"><b class="on" data-seg="al">Альбомы</b><b data-seg="tr">Песни</b><b data-seg="ar">Артисты</b></div></div>`,
-      body: `<div class="slist"><div class="empty-box"><b>Каталог Deezer</b><p>Введите имя артиста или название альбома в строке поиска сверху и нажмите Enter.</p></div></div>`,
-      mount(el, app) {
+      title: this.tr("tab_catalogue"), cls: "store",
+      nav: `<div class="nav own snav"><div class="field">${ic("mag")}<input placeholder="${esc(this.tr("cat_placeholder"))}" data-q><i class="clr" data-act="clr">×</i></div><div class="seg"><b class="on" data-seg="al">${this.tr("cat_albums")}</b><b data-seg="tr">${this.tr("cat_songs")}</b><b data-seg="ar">${this.tr("cat_artists")}</b></div></div>`,
+      body: `<div class="slist"><div class="empty-box"><b>${this.tr("cat_title")}</b><p>${this.tr("cat_desc")}</p></div></div>`,
+      mount(el) {
         const list = $(".slist", el);
         const inp = $("[data-q]", el);
         let lastData = { albums: [], tracks: [], artists: [] };
 
         const draw = seg => {
           if (lastData.error) {
-            list.innerHTML = `<div class="empty-box"><b>Ошибка поиска</b><p>${esc(lastData.error)}</p></div>`;
+            list.innerHTML = `<div class="empty-box"><b>${app.tr("cat_err")}</b><p>${esc(lastData.error)}</p></div>`;
             return;
           }
           if (seg === "al") {
             const rows = lastData.albums || [];
             list.innerHTML = rows.length
-              ? rows.map((a, i) => {
+              ? rows.map(a => {
                   const key = "a:" + (a.link || a.title);
                   const btn = a.have
-                    ? `<span class="buy have">В МЕДИАТЕКЕ</span>`
+                    ? `<span class="buy have">${app.tr("in_library")}</span>`
                     : app.queued.has(key)
-                      ? `<span class="buy q">В ОЧЕРЕДИ</span>`
-                      : `<button class="buy" data-act="buy" data-kind="al" data-link="${esc(a.link || (a.artist + " - " + a.title))}" data-key="${esc(key)}">СКАЧАТЬ</button>`;
-                  return `<div class="srow"><img src="${esc(a.cover || FALLBACK_COVER)}" alt="" onerror="this.src='${FALLBACK_COVER}'"><div class="tx"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span><span>${a.year || ""}${a.tracks ? ` · ${a.tracks} ${plural(a.tracks, "песня", "песни", "песен")}` : ""}</span></div>${btn}</div>`;
-                }).join("") + `<div class="afoot">Deezer · найдено ${rows.length}</div>`
-              : `<div class="empty-box"><b>Ничего не найдено</b><p>Попробуйте другой запрос.</p></div>`;
+                      ? `<span class="buy q">${app.tr("in_queue")}</span>`
+                      : `<button class="buy" data-act="buy" data-kind="al" data-link="${esc(a.link || (a.artist + " - " + a.title))}" data-key="${esc(key)}">${app.tr("btn_download")}</button>`;
+                  return `<div class="srow"><img src="${esc(a.cover || FALLBACK_COVER)}" alt="" onerror="this.src='${FALLBACK_COVER}'"><div class="tx"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span><span>${a.year || ""}${a.tracks ? ` · ${app.tr("songs_count", a.tracks)}` : ""}</span></div>${btn}</div>`;
+                }).join("") + `<div class="afoot">${app.tr("cat_found", rows.length)}</div>`
+              : `<div class="empty-box"><b>${app.tr("cat_empty")}</b><p>${app.tr("cat_empty_desc")}</p></div>`;
           } else if (seg === "tr") {
             const rows = lastData.tracks || [];
             list.innerHTML = rows.length
               ? rows.map((t, k) => {
                   const key = "t:" + (t.link || t.title);
                   const btn = app.queued.has(key)
-                    ? `<span class="buy q">В ОЧЕРЕДИ</span>`
-                    : `<button class="buy" data-act="buy" data-kind="tr" data-link="${esc(t.link || (t.artist + " - " + t.title))}" data-key="${esc(key)}">СКАЧАТЬ</button>`;
+                    ? `<span class="buy q">${app.tr("in_queue")}</span>`
+                    : `<button class="buy" data-act="buy" data-kind="tr" data-link="${esc(t.link || (t.artist + " - " + t.title))}" data-key="${esc(key)}">${app.tr("btn_download")}</button>`;
                   return `<div class="srow song"><span class="no">${k + 1}</span><img src="${esc(t.cover || FALLBACK_COVER)}" alt="" onerror="this.src='${FALLBACK_COVER}'"><div class="tx"><b>${esc(t.title)}</b><span>${esc(t.artist)}${t.duration ? " · " + fmt(t.duration) : ""}</span></div>${btn}</div>`;
                 }).join("")
-              : `<div class="empty-box"><b>Песни не найдены</b></div>`;
+              : `<div class="empty-box"><b>${app.tr("cat_no_songs")}</b></div>`;
           } else {
             const rows = lastData.artists || [];
             list.innerHTML = rows.length
-              ? rows.map(ar => `<div class="prow" data-act="searchArtist" data-name="${esc(ar.name)}"><div class="tx"><b style="font-size:16px">${esc(ar.name)}</b><span>${ar.albums ? ar.albums + " альбомов" : "Deezer"}</span></div><i class="chev"></i></div>`).join("")
-              : `<div class="empty-box"><b>Артисты не найдены</b></div>`;
+              ? rows.map(ar => `<div class="prow" data-act="searchArtist" data-name="${esc(ar.name)}"><div class="tx"><b style="font-size:16px">${esc(ar.name)}</b><span>${ar.albums ? app.tr("albums_count", ar.albums) : "Deezer"}</span></div><i class="chev"></i></div>`).join("")
+              : `<div class="empty-box"><b>${app.tr("cat_no_artists")}</b></div>`;
           }
           $(".body", el).scrollTop = 0;
         };
@@ -684,7 +807,7 @@ class SonicacheMobileApp {
         const runSearch = async q => {
           q = (q || "").trim();
           if (!q) return;
-          list.innerHTML = `<div class="empty-box">${SPIN}<p style="margin-top:10px">Ищем «${esc(q)}» в Deezer…</p></div>`;
+          list.innerHTML = `<div class="empty-box">${SPIN}<p style="margin-top:10px">${esc(app.tr("cat_searching", q))}</p></div>`;
           lastData = await apiGet(`/api/catalogue/search?q=${encodeURIComponent(q)}`).catch(e => ({ error: String(e) }));
           draw($(".seg b.on", el).dataset.seg);
         };
@@ -704,9 +827,12 @@ class SonicacheMobileApp {
   viewMore() {
     const row = (k, lbl, m) => `<div class="prow" data-push="${k}"><i class="ic mask m-${m}" style="width:30px;height:30px;flex:none;background:linear-gradient(#8e9db2,#56677f)"></i><span class="nm">${lbl}</span><i class="chev"></i></div>`;
     return {
-      title: "Ещё",
-      right: this.p.cur ? NPBTN : "",
-      body: row("songs", "Песни", "songs") + row("genres", "Жанры", "genres") + row("storage", "Хранилище", "devices") + row("settings", "Настройки", "settings")
+      title: this.tr("tab_more"),
+      right: this.npBtn(),
+      body: row("songs", this.tr("more_songs"), "songs") +
+        row("genres", this.tr("more_genres"), "genres") +
+        row("storage", this.tr("more_storage"), "devices") +
+        row("settings", this.tr("more_settings"), "settings")
     };
   }
 
@@ -715,29 +841,29 @@ class SonicacheMobileApp {
     const songs = data.songs || [];
     this.trackLists["all:songs"] = songs;
     this.push({
-      title: "Песни",
-      right: this.p.cur ? NPBTN : "",
+      title: this.tr("more_songs"),
+      right: this.npBtn(),
       body: songs.length
-        ? `<div class="prow shuf" data-shuffle="all:songs"><span class="nm">Перемешать</span>${ic("shf")}</div>${songs.map((t, j) => this.songRow(t, "all:songs", j)).join("")}`
-        : `<div class="empty-box"><b>Песен пока нет</b></div>`
+        ? `<div class="prow shuf" data-shuffle="all:songs"><span class="nm">${this.tr("shuffle")}</span>${ic("shf")}</div>${songs.map((t, j) => this.songRow(t, "all:songs", j)).join("")}`
+        : `<div class="empty-box"><b>${this.tr("no_songs")}</b></div>`
     });
   }
 
   viewGenres() {
     const genres = this.lib.genres || [];
     return {
-      title: "Жанры",
-      right: this.p.cur ? NPBTN : "",
+      title: this.tr("more_genres"),
+      right: this.npBtn(),
       body: genres.length
         ? genres.map((g, k) => `<div class="prow" data-push="genre:${k}"><span class="nm">${esc(g.name)}</span><span class="ct">${g.albumIds.length}</span></div>`).join("")
-        : `<div class="empty-box"><b>Жанров пока нет</b></div>`
+        : `<div class="empty-box"><b>${this.tr("no_genres")}</b></div>`
     };
   }
 
   viewGenre(k) {
     const g = this.lib.genres[+k];
     const albs = (g?.albumIds || []).map(id => this.albumsById[id]).filter(Boolean);
-    return { title: g ? g.name : "Жанр", right: this.p.cur ? NPBTN : "", body: albs.map(a => this.albumRow(a)).join("") };
+    return { title: g ? g.name : this.tr("genre"), right: this.npBtn(), body: albs.map(a => this.albumRow(a)).join("") };
   }
 
   async openStorage() {
@@ -746,47 +872,56 @@ class SonicacheMobileApp {
     const auPct = Math.max(st.audio > 0 ? 3 : 0, (st.audio / tot) * 100);
     const otPct = Math.min(100 - auPct, (st.other / tot) * 100);
     this.push({
-      title: "Хранилище", grouped: true,
-      body: `<div class="gh">На этом устройстве</div>
+      title: this.tr("more_storage"), grouped: true,
+      body: `<div class="gh">${this.tr("on_device")}</div>
         <div class="grp">
-          <div class="gc"><span class="lb">Альбомов</span><span class="val">${st.albums}</span></div>
-          <div class="gc"><span class="lb">Песен</span><span class="val">${st.songs}</span></div>
-          <div class="gc"><span class="lb">FFmpeg</span><span class="val">${st.ffmpeg ? "Встроен ✓" : "Не найден"}</span></div>
+          <div class="gc"><span class="lb">${this.tr("albums_lbl")}</span><span class="val">${st.albums}</span></div>
+          <div class="gc"><span class="lb">${this.tr("songs_lbl")}</span><span class="val">${st.songs}</span></div>
+          <div class="gc"><span class="lb">FFmpeg</span><span class="val">${st.ffmpeg ? this.tr("embedded_ok") : this.tr("not_found")}</span></div>
         </div>
-        <div class="gh">Память · ${fmtBytes(st.total)}</div>
+        <div class="gh">${this.tr("memory")} · ${this.fmtBytes(st.total)}</div>
         <div class="cap"><div class="capbar"><i class="c-au" style="width:${auPct.toFixed(1)}%"></i><i class="c-ot" style="width:${otPct.toFixed(1)}%"></i></div>
-          <div class="leg"><span><i class="c-au"></i>Аудио <em>${fmtBytes(st.audio)}</em></span><span><i class="c-ot"></i>Другое <em>${fmtBytes(st.other)}</em></span><span><i class="fr"></i>Свободно <em>${fmtBytes(st.free)}</em></span></div></div>
-        <div class="grp"><div class="gc center" data-act="rescan">Обновить медиатеку</div></div>
+          <div class="leg"><span><i class="c-au"></i>${this.tr("audio")} <em>${this.fmtBytes(st.audio)}</em></span><span><i class="c-ot"></i>${this.tr("other")} <em>${this.fmtBytes(st.other)}</em></span><span><i class="fr"></i>${this.tr("free")} <em>${this.fmtBytes(st.free)}</em></span></div></div>
+        <div class="grp"><div class="gc center" data-act="rescan">${this.tr("rescan")}</div></div>
         <div class="gf small">${esc(st.musicDir)}</div>`
     });
   }
 
   viewSettings() {
     const s = this.set;
-    const sw = (k, l) => `<div class="gc"><span class="lb">${l}</span>${SWITCH(k, s[k])}</div>`;
-    const ch = (k, l) => `<div class="gc" data-push="choice:${k}"><span class="lb">${l}</span><span class="val" data-val="${k}">${esc(s[k])}</span><i class="chev"></i></div>`;
+    const sw = (k, l) => `<div class="gc"><span class="lb">${l}</span>${this.swHtml(k, s[k])}</div>`;
+    const ch = (k, l, displayVal) => `<div class="gc" data-push="choice:${k}"><span class="lb">${l}</span><span class="val" data-val="${k}">${esc(displayVal ?? s[k])}</span><i class="chev"></i></div>`;
     return {
-      title: "Настройки", grouped: true,
-      body: `<div class="gh">Воспроизведение</div><div class="grp">${sw("gapless", "Без пауз")}${sw("crossfade", "Плавный переход")}${sw("replaygain", "Ровная громкость")}${ch("eq", "Эквалайзер")}</div>
-        <div class="gh">Загрузки</div><div class="grp">${ch("bitrate_label", "Формат")}${sw("art_lyrics", "Обложки, тексты")}${sw("wifi_only", "Только Wi‑Fi")}</div>
-        <div class="gh">Сервисы</div><div class="grp">${sw("lastfm", "Last.fm")}</div>
-        <div class="gf">Sonicache Mobile для Android<br>Python + yt-dlp + FFmpeg</div>`
+      title: this.tr("more_settings"), grouped: true,
+      body: `<div class="gh">${this.tr("sec_app")}</div><div class="grp">${ch("lang", this.tr("language"), LANG_NAMES[s.lang] || "Русский")}</div>
+        <div class="gh">${this.tr("sec_playback")}</div><div class="grp">${sw("gapless", this.tr("gapless"))}${sw("crossfade", this.tr("crossfade"))}${sw("replaygain", this.tr("replaygain"))}${ch("eq", this.tr("eq"))}</div>
+        <div class="gh">${this.tr("sec_downloads")}</div><div class="grp">${ch("bitrate_label", this.tr("format"))}${sw("art_lyrics", this.tr("art_lyrics"))}${sw("wifi_only", this.tr("wifi_only"))}</div>
+        <div class="gf">${this.tr("settings_footer")}</div>`
     };
   }
 
   viewChoice(k) {
     const opts = CHOICES[k] || [];
+    const title = k === "eq" ? this.tr("eq") : k === "lang" ? this.tr("language") : this.tr("format");
     return {
-      title: k === "eq" ? "Эквалайзер" : "Формат", grouped: true,
-      body: `<div class="grp" style="margin-top:14px">${opts.map(o => `<div class="gc${o === this.set[k] ? " on" : ""}" data-pick="${esc(o)}"><span class="lb">${esc(o)}</span>${ic("check", "ck")}</div>`).join("")}</div>${k === "bitrate_label" ? '<div class="gf">320 кбит/с — по умолчанию. Opus сохраняется так, как его отдаёт YouTube.</div>' : ""}`,
+      title, grouped: true,
+      body: `<div class="grp" style="margin-top:14px">${opts.map(o => {
+        const label = k === "lang" ? LANG_NAMES[o] : o;
+        return `<div class="gc${o === this.set[k] ? " on" : ""}" data-pick="${esc(o)}"><span class="lb">${esc(label)}</span>${ic("check", "ck")}</div>`;
+      }).join("")}</div>${k === "bitrate_label" ? `<div class="gf">${this.tr("fmt_hint")}</div>` : ""}`,
       mount(el, app) {
         $(".grp", el).addEventListener("click", e => {
           const r = e.target.closest("[data-pick]");
           if (!r) return;
-          app.set[k] = r.dataset.pick;
-          apiPost("/api/settings", { [k]: app.set[k] }).catch(() => {});
+          const val = r.dataset.pick;
+          if (k === "lang") {
+            app.applyLanguage(val);
+            return;
+          }
+          app.set[k] = val;
+          apiPost("/api/settings", { [k]: val }).catch(() => {});
           $$(".gc", el).forEach(x => x.classList.toggle("on", x === r));
-          $$(`[data-val="${k}"]`, app.scr).forEach(v => v.textContent = app.set[k]);
+          $$(`[data-val="${k}"]`, app.scr).forEach(v => v.textContent = val);
         });
       }
     };
@@ -801,7 +936,7 @@ class SonicacheMobileApp {
       set("title", t.title);
       set("artist", t.artist);
       set("album", t.album);
-      set("count", `${this.p.i + 1} из ${this.p.list.length}`);
+      set("count", `${this.p.i + 1} ${this.tr("of")} ${this.p.list.length}`);
       const cov = t.cover || FALLBACK_COVER;
       $$('img[data-b="cover"]', this.scr).forEach(e => { if (e.getAttribute("src") !== cov) e.src = cov; });
       $$('[data-b="pp"]', this.scr).forEach(e => e.innerHTML = ic(this.p.playing ? "pause" : "play"));
@@ -842,7 +977,7 @@ class SonicacheMobileApp {
   click(e) {
     if (this.pend && !e.target.closest(".buy.ok")) {
       this.pend.classList.remove("ok");
-      this.pend.textContent = "СКАЧАТЬ";
+      this.pend.textContent = this.tr("btn_download");
       this.pend = null;
     }
     const sw = e.target.closest("[data-sw]");
@@ -913,7 +1048,7 @@ class SonicacheMobileApp {
     if (a === "rep") { this.p.rep = (this.p.rep + 1) % 3; this.p.emit("state"); }
     if (a === "shf") { this.p.shf = !this.p.shf; this.p.emit("state"); }
     if (a === "clr") { const i = $("[data-q]", view); if (i) { i.value = ""; i.focus(); } }
-    if (a === "cf") this.openCoverFlow();
+    if (a === "cf") { this.cfDismissedInLandscape = false; this.openCoverFlow(); }
     if (a === "dlx") {
       await apiPost("/api/downloads/cancel", { id: t.dataset.id }).catch(() => {});
       this.pollDownloads();
@@ -926,7 +1061,7 @@ class SonicacheMobileApp {
       const inp = $("[data-dlin]", this.scr);
       const v = (inp?.value || "").trim();
       if (!v) {
-        this.alert("Нечего загружать", "Вставьте ссылку на альбом, плейлист или трек либо введите «Исполнитель – Альбом».");
+        this.alert(this.tr("nothing_dl_title"), this.tr("nothing_dl_msg"));
         return;
       }
       inp.value = "";
@@ -936,7 +1071,7 @@ class SonicacheMobileApp {
     if (a === "buy") {
       if (!t.classList.contains("ok")) {
         t.classList.add("ok");
-        t.textContent = t.dataset.kind === "al" ? "СКАЧАТЬ АЛЬБОМ" : "СКАЧАТЬ ПЕСНЮ";
+        t.textContent = t.dataset.kind === "al" ? this.tr("btn_dl_album") : this.tr("btn_dl_song");
         this.pend = t;
         return;
       }
@@ -947,7 +1082,7 @@ class SonicacheMobileApp {
       const img = t.closest(".srow")?.querySelector("img");
       const q = document.createElement("span");
       q.className = "buy q";
-      q.textContent = "В ОЧЕРЕДИ";
+      q.textContent = this.tr("in_queue");
       t.replaceWith(q);
       if (img) this.fly(img, () => this.startDownload(link));
       else this.startDownload(link);
@@ -960,10 +1095,10 @@ class SonicacheMobileApp {
       if (view._runSearch) view._runSearch(name);
     }
     if (a === "rescan") {
-      t.innerHTML = `${SPIN}&nbsp;Обновление…`;
+      t.innerHTML = `${SPIN}&nbsp;${this.tr("rescanning")}`;
       await this.refreshLibrary();
-      t.textContent = "Обновить медиатеку";
-      this.alert("Готово", `В медиатеке: ${this.lib.albums.length} ${plural(this.lib.albums.length, "альбом", "альбома", "альбомов")}.`);
+      t.textContent = this.tr("rescan");
+      this.alert(this.tr("done"), this.tr("rescan_done", this.lib.albums.length));
     }
   }
 
@@ -1004,14 +1139,19 @@ class SonicacheMobileApp {
     document.body.appendChild(o);
   }
 
-  /* ---------- Cover Flow ---------- */
+  /* ---------- Cover Flow (auto-opens on landscape rotation) ---------- */
   checkOrientation() {
-    const isLand = window.innerWidth > window.innerHeight && window.innerHeight < 520;
+    const isLand = window.matchMedia("(orientation: landscape)").matches || window.innerWidth > window.innerHeight;
     const ov = document.getElementById("cf-overlay");
-    if (isLand && this.lib.albums.length && ov.hidden) {
-      this.openCoverFlow();
-    } else if (!isLand && !ov.hidden) {
-      this.closeCoverFlow();
+    if (isLand) {
+      if (this.lib.albums.length && ov.hidden && !this.cfDismissedInLandscape) {
+        this.openCoverFlow();
+      }
+    } else {
+      this.cfDismissedInLandscape = false;
+      if (!ov.hidden) {
+        this.closeCoverFlow(false);
+      }
     }
   }
 
@@ -1021,9 +1161,9 @@ class SonicacheMobileApp {
     const ov = document.getElementById("cf-overlay");
     ov.hidden = false;
     let ci = Math.floor(items.length / 2), flip = false;
-    ov.innerHTML = `<div class="cf"><button class="cf-close" data-cf-close>✕ Закрыть</button><div class="cf-stage">${items.map((a, k) => {
+    ov.innerHTML = `<div class="cf"><button class="cf-close" data-cf-close>✕ ${this.tr("close")}</button><div class="cf-stage">${items.map((a, k) => {
       const cov = a.cover || FALLBACK_COVER;
-      return `<div class="cf-it" data-k="${k}"><div class="cf-card"><img src="${esc(cov)}" alt="" draggable="false"><div class="cf-back"><div class="h">${esc(a.title)} — ${esc(a.artist)}</div><div class="cf-tracks" data-aid="${esc(a.id)}"><div class="r"><span>…</span><span>Загрузка треков…</span><span></span></div></div></div></div><img class="cf-ref" src="${esc(cov)}" alt="" draggable="false"></div>`;
+      return `<div class="cf-it" data-k="${k}"><div class="cf-card"><img src="${esc(cov)}" alt="" draggable="false"><div class="cf-back"><div class="h">${esc(a.title)} — ${esc(a.artist)}</div><div class="cf-tracks" data-aid="${esc(a.id)}"><div class="r"><span>…</span><span>${this.tr("loading_tracks")}</span><span></span></div></div></div></div><img class="cf-ref" src="${esc(cov)}" alt="" draggable="false"></div>`;
     }).join("")}</div><div class="cf-cap"><b></b><span></span></div><button class="cf-i">i</button></div>`;
 
     const its = $$(".cf-it", ov), cap = $(".cf-cap", ov);
@@ -1077,7 +1217,7 @@ class SonicacheMobileApp {
       x0 = null;
     });
     $(".cf-i", ov).addEventListener("click", e => { e.stopPropagation(); flip = !flip; lay(); });
-    $("[data-cf-close]", ov).addEventListener("click", () => this.closeCoverFlow());
+    $("[data-cf-close]", ov).addEventListener("click", () => this.closeCoverFlow(true));
     ov.addEventListener("click", e => {
       const r = e.target.closest("[data-cf-play]");
       if (!r) return;
@@ -1085,31 +1225,30 @@ class SonicacheMobileApp {
       const list = this.trackLists["alb:" + aid];
       if (list) {
         this.p.load(list, +idx, "alb:" + aid);
-        this.closeCoverFlow();
+        this.closeCoverFlow(true);
         this.push(this.viewNowPlaying());
       }
     });
     lay();
   }
 
-  closeCoverFlow() {
+  closeCoverFlow(userDismissed = false) {
     const ov = document.getElementById("cf-overlay");
     ov.hidden = true;
     ov.innerHTML = "";
+    if (userDismissed) this.cfDismissedInLandscape = true;
   }
 }
 
 /* ============================================================ Boot + Android hooks */
 const mobileApp = new SonicacheMobileApp(document.getElementById("app"));
 
-// Called by Android hardware/gesture Back button
 window.sonicacheBack = () => {
   const ov = document.getElementById("cf-overlay");
-  if (!ov.hidden) { mobileApp.closeCoverFlow(); return true; }
+  if (!ov.hidden) { mobileApp.closeCoverFlow(true); return true; }
   return mobileApp.pop();
 };
 
-// Called by Android Share intent (ACTION_SEND)
 window.sonicacheIncomingLink = url => {
   if (!url) return;
   mobileApp.switchTab("downloads");
