@@ -248,6 +248,8 @@ class MainActivity : AppCompatActivity() {
                 }
             })
 
+            val publicMusic = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC).absolutePath
+
             val port = mod.callAttr(
                 "start_android",
                 musicDir,
@@ -255,7 +257,8 @@ class MainActivity : AppCompatActivity() {
                 nativeLibDir,
                 scanCallback,
                 ffmpegPath,
-                ffmpegLibDir
+                ffmpegLibDir,
+                publicMusic
             ).toInt()
 
             runOnUiThread {

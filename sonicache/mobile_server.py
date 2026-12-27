@@ -105,12 +105,14 @@ class MobileBackend:
         music_dir: Path | None = None,
         data_dir: Path | None = None,
         on_file_saved: Callable[[str], None] | None = None,
+        extra_music_dirs: list[Path] | None = None,
     ):
         self.data_dir = Path(data_dir) if data_dir else logs.data_dir()
         self.data_dir.mkdir(parents=True, exist_ok=True)
         default_music = Path(os.environ.get("SONICACHE_MUSIC_DIR") or (Path.home() / "Music" / "Sonicache"))
         self.music_dir = Path(music_dir) if music_dir else default_music
         self.music_dir.mkdir(parents=True, exist_ok=True)
+        self.extra_music_dirs: list[Path] = [Path(d) for d in (extra_music_dirs or []) if d]
         self.on_file_saved = on_file_saved
 
         self._lock = threading.Lock()
@@ -209,15 +211,33 @@ class MobileBackend:
             if not force and self._albums_cache and (now - self._library_ts) < 15:
                 return self._build_library_payload()
 
-        raw_items = libraryscan._library_items(self.music_dir) if self.music_dir.exists() else []
+        raw_items: list[dict] = []
+        scan_roots = [self.music_dir, *self.extra_music_dirs]
+        seen_roots: set[str] = set()
+        for root in scan_roots:
+            key = str(root)
+            if key in seen_roots or not root.exists():
+                continue
+            seen_roots.add(key)
+            try:
+                raw_items.extend(libraryscan._library_items(root))
+            except OSError:
+                pass
+
         albums: list[dict] = []
         by_id: dict[str, dict] = {}
-        tracks_by_album: dict[str, list[dict]] = {}
+        seen_albums: set[tuple[str, str]] = set()
 
         for item in raw_items:
             path_str = str(item.get("path") or "")
             if not path_str:
                 continue
+            title_s = str(item.get("title") or Path(path_str).name)
+            artist_s = str(item.get("artist") or "Неизвестный артист")
+            dedupe_key = (title_s.casefold(), artist_s.casefold())
+            if dedupe_key in seen_albums:
+                continue
+            seen_albums.add(dedupe_key)
             aid = _album_id(path_str)
             cover_path = str(item.get("cover_file") or "")
             if not cover_path and item.get("files"):
@@ -225,8 +245,8 @@ class MobileBackend:
             cover_url = self._cover_url(cover_path) if cover_path else ""
             alb = {
                 "id": aid,
-                "title": str(item.get("title") or Path(path_str).name),
-                "artist": str(item.get("artist") or "Неизвестный артист"),
+                "title": title_s,
+                "artist": artist_s,
                 "year": int(item.get("year") or 0),
                 "genre": str(item.get("genre") or "Музыка"),
                 "count": int(item.get("tracks") or len(item.get("files") or [])),
@@ -855,12 +875,14 @@ def start_server(
     music_dir: str | Path | None = None,
     data_dir: str | Path | None = None,
     on_file_saved: Callable[[str], None] | None = None,
+    extra_music_dirs: list[Path] | None = None,
 ) -> tuple[_MobileServer, int, MobileBackend]:
     """Starts the mobile HTTP server in a background thread and returns (server, port, backend)."""
     backend = MobileBackend(
         music_dir=Path(music_dir) if music_dir else None,
         data_dir=Path(data_dir) if data_dir else None,
         on_file_saved=on_file_saved,
+        extra_music_dirs=extra_music_dirs,
     )
     server = _MobileServer((host, port), _make_handler(backend))
     actual_port = server.server_address[1]
@@ -880,6 +902,7 @@ def start_android(
     on_file_saved: Callable[[str], None] | None = None,
     ffmpeg_path: str = "",
     ffmpeg_lib_dir: str = "",
+    extra_music_dirs: str = "",
 ) -> int:
     """Entry point invoked from Kotlin via Chaquopy. Returns the bound localhost port."""
     global _ANDROID_SERVER, _ANDROID_PORT
@@ -898,12 +921,14 @@ def start_android(
     ld_parts = [p for p in (ffmpeg_lib_dir, native_lib_dir, os.environ.get("LD_LIBRARY_PATH", "")) if p]
     if ld_parts:
         os.environ["LD_LIBRARY_PATH"] = ":".join(ld_parts)
+    extras = [Path(p) for p in extra_music_dirs.split(os.pathsep) if p.strip()]
     _ANDROID_SERVER, _ANDROID_PORT, _ = start_server(
         host="127.0.0.1",
         port=0,
         music_dir=music_dir,
         data_dir=data_dir,
         on_file_saved=on_file_saved,
+        extra_music_dirs=extras,
     )
     return _ANDROID_PORT
 
