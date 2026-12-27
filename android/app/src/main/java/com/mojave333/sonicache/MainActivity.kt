@@ -21,6 +21,7 @@ import androidx.core.content.ContextCompat
 import com.chaquo.python.PyObject
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
+import com.yausername.ffmpeg.FFmpeg
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.Executors
@@ -174,8 +175,27 @@ class MainActivity : AppCompatActivity() {
         return appMusic
     }
 
+    private fun initFfmpeg(): Pair<String, String> {
+        try {
+            FFmpeg.getInstance().init(applicationContext)
+        } catch (_: Throwable) {
+        }
+        val nativeDir = File(applicationInfo.nativeLibraryDir ?: "")
+        val pkgDir = File(noBackupFilesDir, "youtubedl-android/packages/ffmpeg")
+        val libDir = listOf(File(pkgDir, "usr/lib"), File(pkgDir, "lib"), nativeDir)
+            .firstOrNull { it.isDirectory }?.absolutePath ?: ""
+        val binCandidates = listOf(
+            File(nativeDir, "libffmpeg.so"),
+            File(pkgDir, "usr/bin/ffmpeg"),
+            File(pkgDir, "bin/ffmpeg")
+        )
+        val ffmpegBin = binCandidates.firstOrNull { it.isFile }?.absolutePath ?: ""
+        return Pair(ffmpegBin, libDir)
+    }
+
     private fun bootPythonServer() {
         executor.execute {
+            val (ffmpegPath, ffmpegLibDir) = initFfmpeg()
             if (!Python.isStarted()) {
                 Python.start(AndroidPlatform(this))
             }
@@ -202,7 +222,9 @@ class MainActivity : AppCompatActivity() {
                 musicDir,
                 dataDir,
                 nativeLibDir,
-                scanCallback
+                scanCallback,
+                ffmpegPath,
+                ffmpegLibDir
             ).toInt()
 
             runOnUiThread {

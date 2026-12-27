@@ -506,7 +506,12 @@ class MobileBackend:
             self.scan_library(force=True)
         except Exception as exc:
             if not stop_ev.is_set():
-                self._update_job(job_id, st="warn", note=str(exc) or type(exc).__name__)
+                self._update_job(
+                    job_id,
+                    st="warn",
+                    note_code="",
+                    note=str(exc) or type(exc).__name__,
+                )
 
     # ---------- catalogue ----------
 
@@ -733,6 +738,8 @@ def start_android(
     data_dir: str,
     native_lib_dir: str = "",
     on_file_saved: Callable[[str], None] | None = None,
+    ffmpeg_path: str = "",
+    ffmpeg_lib_dir: str = "",
 ) -> int:
     """Entry point invoked from Kotlin via Chaquopy. Returns the bound localhost port."""
     global _ANDROID_SERVER, _ANDROID_PORT
@@ -743,6 +750,11 @@ def start_android(
     os.environ["SONICACHE_MUSIC_DIR"] = music_dir
     if native_lib_dir:
         os.environ["SONICACHE_NATIVE_LIB_DIR"] = native_lib_dir
+    if ffmpeg_path:
+        os.environ["SONICACHE_FFMPEG"] = ffmpeg_path
+    ld_parts = [p for p in (ffmpeg_lib_dir, native_lib_dir, os.environ.get("LD_LIBRARY_PATH", "")) if p]
+    if ld_parts:
+        os.environ["LD_LIBRARY_PATH"] = ":".join(ld_parts)
     _ANDROID_SERVER, _ANDROID_PORT, _ = start_server(
         host="127.0.0.1",
         port=0,
