@@ -2,6 +2,7 @@ package com.mojave333.sonicache
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -10,6 +11,7 @@ import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.provider.MediaStore
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -165,14 +167,47 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun resolveMusicDir(): File {
-        val publicMusic = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)
-        val preferred = File(publicMusic, "Sonicache")
-        if (preferred.exists() || preferred.mkdirs()) {
-            return preferred
-        }
+        // Use app-owned external Music directory so yt-dlp/ffmpeg/mutagen have full POSIX access
+        // without Android 11+ Scoped Storage EPERM on .part/.json/.lrc files.
         val appMusic = File(getExternalFilesDir(Environment.DIRECTORY_MUSIC) ?: filesDir, "Sonicache")
         appMusic.mkdirs()
         return appMusic
+    }
+
+    private fun exportToMediaStore(path: String) {
+        val file = File(path)
+        if (!file.isFile) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                val ext = file.extension.lowercase()
+                val mime = when (ext) {
+                    "mp3" -> "audio/mpeg"
+                    "m4a" -> "audio/mp4"
+                    "opus" -> "audio/ogg"
+                    "flac" -> "audio/flac"
+                    else -> "audio/*"
+                }
+                val albumFolder = file.parentFile?.name ?: "Sonicache"
+                val relPath = "${Environment.DIRECTORY_MUSIC}/Sonicache/$albumFolder"
+                val values = ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, file.name)
+                    put(MediaStore.MediaColumns.MIME_TYPE, mime)
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, relPath)
+                    put(MediaStore.MediaColumns.IS_PENDING, 1)
+                }
+                val resolver = applicationContext.contentResolver
+                val uri = resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values) ?: return
+                resolver.openOutputStream(uri)?.use { out ->
+                    file.inputStream().use { it.copyTo(out) }
+                }
+                values.clear()
+                values.put(MediaStore.MediaColumns.IS_PENDING, 0)
+                resolver.update(uri, values, null, null)
+            } catch (_: Throwable) {
+            }
+        } else {
+            MediaScannerConnection.scanFile(applicationContext, arrayOf(path), null, null)
+        }
     }
 
     private fun initFfmpeg(): Pair<String, String> {
@@ -208,12 +243,7 @@ class MainActivity : AppCompatActivity() {
             val scanCallback = PyObject.fromJava(object {
                 @Suppress("unused")
                 fun __call__(path: String) {
-                    MediaScannerConnection.scanFile(
-                        applicationContext,
-                        arrayOf(path),
-                        null,
-                        null
-                    )
+                    exportToMediaStore(path)
                 }
             })
 
