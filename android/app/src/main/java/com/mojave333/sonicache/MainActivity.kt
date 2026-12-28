@@ -26,6 +26,7 @@ import com.chaquo.python.PyObject
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
 import com.yausername.ffmpeg.FFmpeg
+import com.yausername.youtubedl_android.YoutubeDL
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.Executors
@@ -239,20 +240,31 @@ class MainActivity : AppCompatActivity() {
 
     private fun initFfmpeg(): Pair<String, String> {
         try {
+            YoutubeDL.getInstance().init(applicationContext)
+        } catch (_: Throwable) {
+        }
+        try {
             FFmpeg.getInstance().init(applicationContext)
         } catch (_: Throwable) {
         }
         val nativeDir = File(applicationInfo.nativeLibraryDir ?: "")
-        val pkgDir = File(noBackupFilesDir, "youtubedl-android/packages/ffmpeg")
-        val libDir = listOf(File(pkgDir, "usr/lib"), File(pkgDir, "lib"), nativeDir)
-            .firstOrNull { it.isDirectory }?.absolutePath ?: ""
+        val pkgsRoot = File(noBackupFilesDir, "youtubedl-android/packages")
+        val ffmpegPkg = File(pkgsRoot, "ffmpeg")
+        val pythonPkg = File(pkgsRoot, "python")
+        val libDirs = listOf(
+            File(ffmpegPkg, "usr/lib"),
+            File(pythonPkg, "usr/lib"),
+            File(ffmpegPkg, "lib"),
+            nativeDir
+        ).filter { it.isDirectory }.map { it.absolutePath }.distinct()
+        val libPath = libDirs.joinToString(":")
         val binCandidates = listOf(
             File(nativeDir, "libffmpeg.so"),
-            File(pkgDir, "usr/bin/ffmpeg"),
-            File(pkgDir, "bin/ffmpeg")
+            File(ffmpegPkg, "usr/bin/ffmpeg"),
+            File(ffmpegPkg, "bin/ffmpeg")
         )
         val ffmpegBin = binCandidates.firstOrNull { it.isFile }?.absolutePath ?: ""
-        return Pair(ffmpegBin, libDir)
+        return Pair(ffmpegBin, libPath)
     }
 
     private fun bootPythonServer() {
