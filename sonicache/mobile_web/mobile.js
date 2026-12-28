@@ -213,7 +213,7 @@ class AudioPlayer {
     this.rep = 0;
     this.shf = false;
     this.subs = new Set();
-    this.el.volume = 0.85;
+    this.el.volume = window.AndroidAudio ? 1.0 : 0.85;
 
     this.el.addEventListener("timeupdate", () => this.emit("tick"));
     this.el.addEventListener("play", () => this.emit("state"));
@@ -234,8 +234,21 @@ class AudioPlayer {
   get playing() { return !this.el.paused && !this.el.ended; }
   get pos() { return this.el.currentTime || 0; }
   get dur() { return (isFinite(this.el.duration) && this.el.duration > 0) ? this.el.duration : (this.cur?.duration || 1); }
-  get vol() { return this.el.volume; }
-  set vol(v) { this.el.volume = clamp(v); }
+  get vol() {
+    if (window.AndroidAudio) {
+      try { return clamp(Number(window.AndroidAudio.getVolume())); } catch (_) {}
+    }
+    return this.el.volume;
+  }
+  set vol(v) {
+    const c = clamp(v);
+    if (window.AndroidAudio) {
+      this.el.volume = 1.0;
+      try { window.AndroidAudio.setVolume(c); } catch (_) {}
+    } else {
+      this.el.volume = c;
+    }
+  }
   on(f) { this.subs.add(f); }
   emit(t) { this.subs.forEach(f => f(t)); }
 
@@ -426,7 +439,7 @@ class SonicacheMobileApp {
   }
 
   npBtn() {
-    return this.p.cur ? `<button class="bb fwd r" data-np><span>${this.tr("now_playing_btn")}</span></button>` : "";
+    return `<button class="bb fwd r" data-np${this.p.cur ? "" : ' style="display:none"'}><span>${this.tr("now_playing_btn")}</span></button>`;
   }
 
   swHtml(k, on) {
@@ -660,7 +673,7 @@ class SonicacheMobileApp {
     const letters = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "#"];
     const albums = this.lib.albums || [];
     const body = albums.length
-      ? `<div class="sbar" style="padding-right:24px"><div class="field">${ic("mag")}<input placeholder="${esc(this.tr("search"))}" data-filter></div></div>${albums.map(a => this.albumRow(a)).join("")}<div class="afoot">${this.tr("albums_count", albums.length)}</div>`
+      ? `<div class="sbar" style="padding-right:24px"><div class="field">${ic("mag")}<input placeholder="${esc(this.tr("search"))}" data-filter></div></div><div class="prow shuf" data-act="shufall" style="padding-right:30px"><span class="nm">${this.tr("shuffle")}</span>${ic("shf")}</div>${albums.map(a => this.albumRow(a)).join("")}<div class="afoot">${this.tr("albums_count", albums.length)}</div>`
       : `<div class="empty-box"><b>${this.tr("empty_lib_title")}</b><p>${this.tr("empty_lib_desc")}</p><button class="cta" data-tab="downloads">${this.tr("go_downloads")}</button></div>`;
     return {
       title: this.tr("tab_albums"),
@@ -936,7 +949,7 @@ class SonicacheMobileApp {
     const auPct = Math.max(st.audio > 0 ? 3 : 0, (st.audio / tot) * 100);
     const otPct = Math.min(100 - auPct, (st.other / tot) * 100);
     this.push({
-      title: this.tr("more_storage"), grouped: true,
+      title: this.tr("more_storage"), grouped: true, right: this.npBtn(),
       body: `<div class="gh">${this.tr("on_device")}</div>
         <div class="grp">
           <div class="gc"><span class="lb">${this.tr("albums_lbl")}</span><span class="val">${st.albums}</span></div>
@@ -956,7 +969,7 @@ class SonicacheMobileApp {
     const sw = (k, l) => `<div class="gc"><span class="lb">${l}</span>${this.swHtml(k, s[k])}</div>`;
     const ch = (k, l) => `<div class="gc" data-push="choice:${k}"><span class="lb">${l}</span><span class="val" data-val="${k}">${esc(this.choiceLabel(k, s[k]))}</span><i class="chev"></i></div>`;
     return {
-      title: this.tr("more_settings"), grouped: true,
+      title: this.tr("more_settings"), grouped: true, right: this.npBtn(),
       body: `<div class="gh">${this.tr("sec_app")}</div><div class="grp">${ch("lang", this.tr("language"))}</div>
         <div class="gh">${this.tr("sec_playback")}</div><div class="grp">${sw("gapless", this.tr("gapless"))}${sw("crossfade", this.tr("crossfade"))}${sw("replaygain", this.tr("replaygain"))}${ch("eq", this.tr("eq"))}</div>
         <div class="gh">${this.tr("sec_downloads")}</div><div class="grp">${ch("bitrate_label", this.tr("format"))}${sw("art_lyrics", this.tr("art_lyrics"))}${sw("wifi_only", this.tr("wifi_only"))}<div class="gc in"><input data-proxy value="${esc(s.proxy || "")}" placeholder="${esc(this.tr("proxy_ph"))}"></div></div>
@@ -1005,11 +1018,22 @@ class SonicacheMobileApp {
     };
   }
 
+  paintVolume(v) {
+    const pct = clamp(v !== undefined ? v : this.p.vol) * 100;
+    $$(".vsl", this.scr).forEach(el => {
+      const f = el.querySelector(".f"), k = el.querySelector(".k");
+      if (f) f.style.width = pct + "%";
+      if (k) k.style.left = pct + "%";
+    });
+  }
+
   /* ---------- Player Paint ---------- */
   paintPlayer(full) {
     const t = this.p.cur;
+    $$("[data-np]", this.scr).forEach(b => { b.style.display = t ? "" : "none"; });
     if (!t) return;
     if (full) {
+      this.paintVolume();
       const set = (k, v) => $$(`[data-b="${k}"]`, this.scr).forEach(e => e.textContent = v);
       set("title", t.title);
       set("artist", t.artist);
@@ -1127,6 +1151,19 @@ class SonicacheMobileApp {
     if (a === "shf") { this.p.shf = !this.p.shf; this.p.emit("state"); }
     if (a === "clr") { const i = $("[data-q]", view); if (i) { i.value = ""; i.focus(); } }
     if (a === "cf") { this.cfDismissedInLandscape = false; this.openCoverFlow(); }
+    if (a === "shufall") {
+      let songs = this.trackLists["all:songs"];
+      if (!songs || !songs.length) {
+        const data = await apiGet("/api/songs").catch(() => ({ songs: [] }));
+        songs = data.songs || [];
+        this.trackLists["all:songs"] = songs;
+      }
+      if (!songs.length) return;
+      this.p.shf = true;
+      this.p.load(songs, Math.floor(Math.random() * songs.length), "all:songs");
+      this.push(this.viewNowPlaying());
+      return;
+    }
     if (a === "dlx") {
       await apiPost("/api/downloads/cancel", { id: t.dataset.id }).catch(() => {});
       this.pollDownloads();
@@ -1355,4 +1392,8 @@ window.sonicacheIncomingLink = url => {
   const inp = $("[data-dlin]", mobileApp.scr);
   if (inp) inp.value = url;
   mobileApp.startDownload(url);
+};
+
+window.sonicacheVolumeChanged = v => {
+  mobileApp.paintVolume(v);
 };

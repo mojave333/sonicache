@@ -3,10 +3,12 @@ package com.mojave333.sonicache
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
+import android.media.AudioManager
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
@@ -14,6 +16,8 @@ import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.Settings
+import android.view.KeyEvent
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -56,6 +60,8 @@ class MainActivity : AppCompatActivity() {
             allowFileAccess = true
             mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
         }
+        volumeControlStream = AudioManager.STREAM_MUSIC
+        webView.addJavascriptInterface(AndroidAudioBridge(), "AndroidAudio")
         webView.webChromeClient = WebChromeClient()
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
@@ -111,6 +117,47 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         extractShareIntent(intent)
         deliverPendingShare()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        notifyVolumeChanged()
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        val handled = super.onKeyDown(keyCode, event)
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
+            webView.postDelayed({ notifyVolumeChanged() }, 60)
+        }
+        return handled
+    }
+
+    private fun currentMediaVolume(): Float {
+        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return 0.85f
+        val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+        val cur = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+        return (cur.toFloat() / max.toFloat()).coerceIn(0f, 1f)
+    }
+
+    private fun notifyVolumeChanged() {
+        if (!serverReady) return
+        val v = currentMediaVolume()
+        webView.post {
+            webView.evaluateJavascript("window.sonicacheVolumeChanged && window.sonicacheVolumeChanged($v)", null)
+        }
+    }
+
+    private inner class AndroidAudioBridge {
+        @JavascriptInterface
+        fun getVolume(): Float = currentMediaVolume()
+
+        @JavascriptInterface
+        fun setVolume(value: Float) {
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+            val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+            val target = Math.round(value.coerceIn(0f, 1f) * max).coerceIn(0, max)
+            am.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
