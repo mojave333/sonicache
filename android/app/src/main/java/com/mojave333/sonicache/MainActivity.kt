@@ -158,6 +158,17 @@ class MainActivity : AppCompatActivity() {
             val target = Math.round(value.coerceIn(0f, 1f) * max).coerceIn(0, max)
             am.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
         }
+
+        @JavascriptInterface
+        fun setBackgroundActive(active: Boolean, status: String) {
+            runOnUiThread {
+                if (active) {
+                    SonicacheService.start(applicationContext, status)
+                } else {
+                    SonicacheService.stop(applicationContext)
+                }
+            }
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

@@ -526,9 +526,30 @@ class SonicacheMobileApp {
     this.downloads = res.items;
     const nowPending = this.downloads.filter(x => x.st === "act" || x.st === "q" || x.st === "find").length;
     this.renderDownloads(nowPending > prevPending);
+    this.syncBackgroundService();
     if (prevPending > 0 && nowPending < prevPending) {
       this.refreshLibrary();
     }
+  }
+
+  syncBackgroundService() {
+    if (!window.AndroidAudio || typeof window.AndroidAudio.setBackgroundActive !== "function") return;
+    const activeDl = this.downloads.find(x => x.st === "act" || x.st === "find" || x.st === "q");
+    const playing = this.p && this.p.playing && this.p.cur;
+    let status = "";
+    if (activeDl) {
+      const note = this.dlNote(activeDl);
+      status = `${activeDl.t || ""}${note ? " · " + note : ""}`.trim();
+    } else if (playing) {
+      status = `${this.p.cur.artist} — ${this.p.cur.title}`;
+    }
+    const want = Boolean(activeDl || playing);
+    if (this._bgWant === want && this._bgStatus === status) return;
+    this._bgWant = want;
+    this._bgStatus = status;
+    try {
+      window.AndroidAudio.setBackgroundActive(want, status);
+    } catch (_) {}
   }
 
   top() {
@@ -1031,6 +1052,7 @@ class SonicacheMobileApp {
   paintPlayer(full) {
     const t = this.p.cur;
     $$("[data-np]", this.scr).forEach(b => { b.style.display = t ? "" : "none"; });
+    this.syncBackgroundService();
     if (!t) return;
     if (full) {
       this.paintVolume();
