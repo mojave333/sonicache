@@ -255,9 +255,7 @@ class MobileBackend:
                 continue
             seen_albums.add(dedupe_key)
             aid = _album_id(path_str)
-            cover_path = str(item.get("cover_file") or "")
-            if not cover_path and item.get("files"):
-                cover_path = str(item["files"][0])
+            cover_path = str(item.get("cover_file") or path_str)
             cover_url = self._cover_url(cover_path) if cover_path else ""
             alb = {
                 "id": aid,
