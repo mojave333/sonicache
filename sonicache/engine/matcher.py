@@ -81,11 +81,11 @@ def _make_fallback_session():
             use_www = False  # shared by all threads once detected
 
             def request(self, method, url, *args, **kwargs):
-                kwargs.setdefault("timeout", 30)
+                kwargs.setdefault("timeout", 15)
                 if not _FallbackSession.use_www:
                     try:
                         return super().request(method, url, *args, **kwargs)
-                    except requests.ConnectionError:
+                    except (requests.ConnectionError, requests.Timeout):
                         if not _MUSIC_HOST_RE.match(url):
                             raise
                         _FallbackSession.use_www = True
@@ -113,9 +113,10 @@ class Matcher:
     # its retries before SoundCloud had a turn; after the rest it is asked again.
     REST = 300  # seconds
 
-    def __init__(self):
+    def __init__(self, *, ytdlp_fallback: bool = False):
         self._lock = threading.Lock()
         self._resting: dict[str, tuple[float, SearchError]] = {}  # source → (until, why)
+        self._ytdlp_fallback = ytdlp_fallback
 
     def find_all(self, track: Track, album: Album, exhaustive: bool = False) -> list[Match]:
         """Every candidate good enough to be this track, best first. The next one
@@ -131,8 +132,14 @@ class Matcher:
                 return [exact]
             best[exact.url] = exact
         # Songs and videos both come through the YouTube Music API, so they rest together
-        for search, source in ((self._youtube_music_songs, "YouTube Music"), (self._soundcloud, "SoundCloud"),
-                               (self._youtube_videos, "YouTube Music")):
+        chain = [
+            (self._youtube_music_songs, "YouTube Music"),
+            (self._soundcloud, "SoundCloud"),
+            (self._youtube_videos, "YouTube Music"),
+        ]
+        if self._ytdlp_fallback:
+            chain.append((self._youtube_ytdlp, "YouTube"))
+        for search, source in chain:
             resting = self._resting_error(source)
             if resting:
                 errors.append(resting)
@@ -233,6 +240,35 @@ class Matcher:
             "album": "",
             "explicit": None,
         } for entry in _retry(search, "SoundCloud") if entry.get("url") and entry.get("title")]
+
+    def _youtube_ytdlp(self, query: str) -> list[dict]:
+        opts = {"quiet": True, "no_warnings": True, "extract_flat": "in_playlist",
+                "logger": YtdlpLogger("youtube")}
+
+        def search() -> list[dict]:
+            import yt_dlp
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                return ydl.extract_info(f"ytsearch5:{query}", download=False).get("entries") or []
+
+        candidates = []
+        for entry in _retry(search, "YouTube", attempts=2):
+            vid = entry.get("id") or ""
+            url = entry.get("url") or (f"https://www.youtube.com/watch?v={vid}" if vid else "")
+            if not url or not entry.get("title"):
+                continue
+            if not url.startswith("http"):
+                url = f"https://www.youtube.com/watch?v={url}"
+            candidates.append({
+                "source": "video",
+                "url": url,
+                "page_url": url,
+                "title": entry["title"],
+                "artists": entry.get("channel") or entry.get("uploader") or "",
+                "duration": entry.get("duration") or 0,
+                "album": "",
+                "explicit": None,
+            })
+        return candidates
 
 
 def _retry(func, source: str, attempts: int = 3):

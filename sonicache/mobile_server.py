@@ -45,6 +45,7 @@ DEFAULT_MOBILE_SETTINGS: dict = {
     "eq": "Выкл.",
     "art_lyrics": True,
     "wifi_only": False,
+    "proxy": "",
 }
 
 FORMAT_LABELS = {
@@ -135,7 +136,10 @@ class MobileBackend:
             "covers": 0,
             "lyrics": 0,
             "missed": 0,
+            "errors": 0,
+            "lastError": "",
         }
+        self._apply_proxy_env(self._settings.get("proxy", ""))
         self._job_queue: queue.Queue[str] = queue.Queue()
         self._worker = threading.Thread(target=self._download_loop, name="sonicache-mobile-dl", daemon=True)
         self._worker.start()
@@ -159,6 +163,15 @@ class MobileBackend:
         with self._lock:
             return dict(self._settings)
 
+    def _apply_proxy_env(self, proxy: str) -> None:
+        p = (proxy or "").strip()
+        if p:
+            os.environ["HTTP_PROXY"] = p
+            os.environ["HTTPS_PROXY"] = p
+        else:
+            os.environ.pop("HTTP_PROXY", None)
+            os.environ.pop("HTTPS_PROXY", None)
+
     def update_settings(self, patch: dict) -> dict:
         with self._lock:
             for k, v in (patch or {}).items():
@@ -166,6 +179,8 @@ class MobileBackend:
                     self._settings[k] = v
             if "bitrate_label" in patch and patch["bitrate_label"] in FORMAT_LABELS:
                 self._settings["format"] = FORMAT_LABELS[patch["bitrate_label"]]
+            if "proxy" in patch:
+                self._apply_proxy_env(str(patch.get("proxy") or ""))
             if "lang" in patch and patch["lang"] in ("ru", "en"):
                 try:
                     i18n.set_language(patch["lang"])
@@ -233,7 +248,8 @@ class MobileBackend:
             if not path_str:
                 continue
             title_s = str(item.get("title") or Path(path_str).name)
-            artist_s = str(item.get("artist") or "Неизвестный артист")
+            raw_artist = str(item.get("artist") or "")
+            artist_s = raw_artist or "Неизвестный артист"
             dedupe_key = (title_s.casefold(), artist_s.casefold())
             if dedupe_key in seen_albums:
                 continue
@@ -247,6 +263,7 @@ class MobileBackend:
                 "id": aid,
                 "title": title_s,
                 "artist": artist_s,
+                "raw_artist": raw_artist,
                 "year": int(item.get("year") or 0),
                 "genre": str(item.get("genre") or "Музыка"),
                 "count": int(item.get("tracks") or len(item.get("files") or [])),
@@ -269,7 +286,7 @@ class MobileBackend:
 
     def _build_library_payload(self) -> dict:
         albums = [
-            {k: v for k, v in a.items() if k not in ("path", "files")}
+            {k: v for k, v in a.items() if k not in ("path", "files", "raw_artist")}
             for a in self._albums_cache
         ]
         artists_map: dict[str, list[str]] = {}
@@ -508,6 +525,7 @@ class MobileBackend:
                 threads=2,
                 replaygain=bool(settings.get("replaygain", True)),
                 lyrics=bool(settings.get("art_lyrics", True)),
+                proxy=str(settings.get("proxy") or "").strip(),
             )
             dl = Downloader(
                 options=opts,
@@ -516,6 +534,7 @@ class MobileBackend:
                 stop_event=stop_ev,
                 events=on_event,
             )
+            dl.matcher._ytdlp_fallback = True
             report = dl.download_release(resolved, link=query)
 
             if stop_ev.is_set():
@@ -613,7 +632,7 @@ class MobileBackend:
             else:
                 targets = list(self._albums_cache)
             wanted = [
-                (Path(a["path"]), str(a.get("artist") or ""), str(a.get("title") or ""))
+                (Path(a["path"]), str(a.get("raw_artist") or ""), str(a.get("title") or ""))
                 for a in targets
                 if a and a.get("path")
             ]
@@ -630,6 +649,8 @@ class MobileBackend:
                 "covers": 0,
                 "lyrics": 0,
                 "missed": 0,
+                "errors": 0,
+                "lastError": "",
             }
         with_lyrics = bool(self.get_settings().get("art_lyrics", True))
         threading.Thread(
@@ -651,6 +672,8 @@ class MobileBackend:
         covers_n = 0
         lyrics_n = 0
         missed_n = 0
+        errors_n = 0
+        last_err = ""
         try:
             for idx, (path, artist, title) in enumerate(wanted):
                 if stop.is_set():
@@ -659,15 +682,20 @@ class MobileBackend:
                 with self._lock:
                     self._tidy_state.update(done=idx, current=name)
                 try:
-                    outcome = tidy_up(path, artist, title, with_lyrics=with_lyrics, stop=stop)
-                except Exception:
+                    outcome = tidy_up(path, artist, title, with_lyrics=with_lyrics, stop=stop, prefer_deezer=True)
+                except Exception as exc:
                     outcome = None
+                    errors_n += 1
+                    last_err = str(exc) or type(exc).__name__
                 if outcome is None or not outcome.found:
                     missed_n += 1
                 else:
                     files_n += int(outcome.files or 0)
                     covers_n += int(outcome.cover or 0)
                     lyrics_n += int(outcome.lyrics or 0)
+                    if getattr(outcome, "errors", 0):
+                        errors_n += int(outcome.errors)
+                        last_err = str(getattr(outcome, "last_error", "") or last_err)
                 with self._lock:
                     self._tidy_state.update(
                         done=idx + 1,
@@ -675,6 +703,8 @@ class MobileBackend:
                         covers=covers_n,
                         lyrics=lyrics_n,
                         missed=missed_n,
+                        errors=errors_n,
+                        lastError=last_err,
                     )
         finally:
             with self._lock:

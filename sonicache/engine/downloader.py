@@ -579,6 +579,9 @@ class Downloader:
         # is done, and for mp3 that is most of a track's time
         if self.js_runtimes:
             opts["js_runtimes"] = self.js_runtimes
+        else:
+            # Mobile/embedded environments without Deno or Node.js rely on mobile YouTube clients
+            opts["extractor_args"] = {"youtube": {"player_client": ["android_vr", "android", "ios", "web"]}}
         if self.options.rate_limit:
             # Shared between threads, so the limit is what the program uses in total
             opts["ratelimit"] = self.options.rate_limit / max(1, self.options.threads)

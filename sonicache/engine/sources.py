@@ -853,50 +853,88 @@ def _try(func):
         return None
 
 
-def find_album(artist: str, title: str, service: str) -> Release | None:
+def find_album(artist: str, title: str, service: str, *, deezer: bool = False) -> Release | None:
     """The album on YouTube Music (with audio) or Apple Music (tags only).
 
     None also covers the case where a catalogue matched the name but then
     refused to hand over the release: every caller has a fallback of its own,
     and letting the refusal through as an exception would skip it.
     """
-    return _try(lambda: _find_album(artist, title, service))
+    return _try(lambda: _find_album(artist, title, service, deezer=deezer))
 
 
-def _find_album(artist: str, title: str, service: str) -> Release | None:
-    query = f"{artist} {title}"
+_ytmusic_down_until = 0.0
+
+
+def _ytmusic_search(query: str, search_filter: str, limit: int = 10) -> list[dict]:
+    global _ytmusic_down_until
+    if time.monotonic() < _ytmusic_down_until:
+        return []
     try:
-        results = ytmusic().search(query, filter="albums", limit=10)
+        return ytmusic().search(query, filter=search_filter, limit=limit)
     except Exception:
-        results = []
-    best = _best(results, title, artist, lambda r: (r.get("title", ""), _names(r.get("artists"))))
-    if best:
-        release = _youtube_album(best["browseId"])
-    else:
-        for term in (query, title):  # the catalogue search sometimes misses "artist + title"
-            try:
-                results = _itunes("search", term=term, entity="album", limit=25)
-            except SourceError:
-                results = []
-            best = _best(results, title, artist,
-                         lambda r: (_split_kind(r.get("collectionName", ""))[0], r.get("artistName", "")))
-            if best:
-                break
-        if not best:
-            return None
-        release = _apple_album(best["collectionId"])
+        _ytmusic_down_until = time.monotonic() + 300
+        return []
+
+
+def _deezer_search(endpoint: str, query: str, limit: int = 15) -> list[dict]:
+    q = urllib.parse.urlencode({"q": query, "limit": limit})
+    try:
+        return fetch_json(f"https://api.deezer.com/search/{endpoint}?{q}", service="Deezer").get("data") or []
+    except SourceError:
+        return []
+
+
+def _find_album(artist: str, title: str, service: str, *, deezer: bool = False) -> Release | None:
+    query = f"{artist} {title}".strip()
+    release = None
+    if deezer:
+        for term in ([query, title] if artist else [title]):
+            dz = _deezer_search("album", term, limit=15)
+            best = _best(dz, title, artist,
+                         lambda r: (r.get("title", ""), (r.get("artist") or {}).get("name", "")))
+            if best and best.get("id"):
+                release = _try(lambda: _deezer_album(str(best["id"])))
+                if release:
+                    break
+    if release is None:
+        results = _ytmusic_search(query, "albums", limit=10)
+        best = _best(results, title, artist, lambda r: (r.get("title", ""), _names(r.get("artists"))))
+        if best:
+            release = _youtube_album(best["browseId"])
+        else:
+            for term in ([query, title] if artist else [title]):  # the catalogue search sometimes misses "artist + title"
+                try:
+                    results = _itunes("search", term=term, entity="album", limit=25)
+                except SourceError:
+                    results = []
+                best = _best(results, title, artist,
+                             lambda r: (_split_kind(r.get("collectionName", ""))[0], r.get("artistName", "")))
+                if best:
+                    release = _try(lambda: _apple_album(best["collectionId"]))
+                    if release:
+                        break
+    if release is None:
+        return None
     release.album.service = service
     return release
 
 
-def find_track(artist: str, title: str, service: str, album: str = "") -> Release:
+def find_track(artist: str, title: str, service: str, album: str = "", *, deezer: bool = False) -> Release:
     if not title:
         raise SourceError.of("no_title", "В ссылке нет названия трека")
-    query = f"{artist} {title}"
-    try:
-        songs = ytmusic().search(query, filter="songs", limit=10)
-    except Exception:
-        songs = []
+    query = f"{artist} {title}".strip()
+    if deezer:
+        dz_songs = _deezer_search("track", query, limit=15)
+        best = _best(dz_songs, title, artist,
+                     lambda r: (r.get("title", ""), (r.get("artist") or {}).get("name", "")))
+        if best and best.get("id"):
+            release = _try(lambda: _deezer_track(str(best["id"])))
+            if release:
+                release.album.service = service
+                return release
+
+    songs = _ytmusic_search(query, "songs", limit=10)
     best = _best(songs, title, artist, lambda r: (r.get("title", ""), _names(r.get("artists"))))
     if best and best.get("videoId"):
         # A catalogue that matched the name but will not open the release is
@@ -918,7 +956,7 @@ def find_track(artist: str, title: str, service: str, album: str = "") -> Releas
             release.album.service = service
             return Release(release.album, [track], single=True)
 
-    # Unknown to both catalogues: the audio is searched by name alone
+    # Unknown to all catalogues: the audio is searched by name alone
     track = Track(id="1", title=title, artists=artist, duration=0, track_number=1)
     found = Album(id=title, name=album or title, artist=artist, kind="single", tracks=[track], service=service)
     return Release(found, [track], single=True)

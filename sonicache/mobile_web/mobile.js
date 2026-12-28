@@ -59,10 +59,11 @@ const I18N = {
     tidy_btn: "Дописать теги и обложки", tidy_album_btn: "Дописать теги и обложку",
     tidy_running: (d, t) => `Дописываем теги (${d}/${t})…`,
     tidy_empty: "В медиатеке нет альбомов для обработки.",
-    tidy_done: (f, c, l) => `Обновлено файлов: ${f}, обложек: ${c}, текстов: ${l}.`,
+    tidy_done: (f, c, l, m, e) => `Обновлено файлов: ${f}, обложек: ${c}, текстов: ${l}.` + (m ? ` Не найдено: ${m}.` : "") + (e ? ` Ошибка: ${e}` : ""),
     sec_playback: "Воспроизведение", gapless: "Без пауз", crossfade: "Плавный переход",
     replaygain: "Ровная громкость", eq: "Эквалайзер",
     sec_downloads: "Загрузки", art_lyrics: "Обложки, тексты", wifi_only: "Только Wi‑Fi",
+    proxy_lbl: "Прокси", proxy_ph: "socks5://127.0.0.1:1080 (необязательно)",
     sec_app: "Приложение", language: "Язык", lang_auto: "Системный",
     fmt_hint: "320 кбит/с — по умолчанию. Opus сохраняется так, как его отдаёт YouTube.",
     settings_footer: "Sonicache Mobile для Android<br>Python + yt-dlp + FFmpeg",
@@ -112,10 +113,11 @@ const I18N = {
     tidy_btn: "Fill in tags & covers", tidy_album_btn: "Fill in tags & cover",
     tidy_running: (d, t) => `Filling tags (${d}/${t})…`,
     tidy_empty: "No albums in library to process.",
-    tidy_done: (f, c, l) => `Files updated: ${f}, covers: ${c}, lyrics: ${l}.`,
+    tidy_done: (f, c, l, m, e) => `Files updated: ${f}, covers: ${c}, lyrics: ${l}.` + (m ? ` Not found: ${m}.` : "") + (e ? ` Error: ${e}` : ""),
     sec_playback: "Playback", gapless: "Gapless", crossfade: "Crossfade",
     replaygain: "Sound Check", eq: "Equalizer",
     sec_downloads: "Downloads", art_lyrics: "Artwork & Lyrics", wifi_only: "Wi‑Fi Only",
+    proxy_lbl: "Proxy", proxy_ph: "socks5://127.0.0.1:1080 (optional)",
     sec_app: "App", language: "Language", lang_auto: "System",
     fmt_hint: "320 kbps is the default. Opus is saved as YouTube streams it.",
     settings_footer: "Sonicache Mobile for Android<br>Python + yt-dlp + FFmpeg",
@@ -957,8 +959,22 @@ class SonicacheMobileApp {
       title: this.tr("more_settings"), grouped: true,
       body: `<div class="gh">${this.tr("sec_app")}</div><div class="grp">${ch("lang", this.tr("language"))}</div>
         <div class="gh">${this.tr("sec_playback")}</div><div class="grp">${sw("gapless", this.tr("gapless"))}${sw("crossfade", this.tr("crossfade"))}${sw("replaygain", this.tr("replaygain"))}${ch("eq", this.tr("eq"))}</div>
-        <div class="gh">${this.tr("sec_downloads")}</div><div class="grp">${ch("bitrate_label", this.tr("format"))}${sw("art_lyrics", this.tr("art_lyrics"))}${sw("wifi_only", this.tr("wifi_only"))}</div>
-        <div class="gf">${this.tr("settings_footer")}</div>`
+        <div class="gh">${this.tr("sec_downloads")}</div><div class="grp">${ch("bitrate_label", this.tr("format"))}${sw("art_lyrics", this.tr("art_lyrics"))}${sw("wifi_only", this.tr("wifi_only"))}<div class="gc in"><input data-proxy value="${esc(s.proxy || "")}" placeholder="${esc(this.tr("proxy_ph"))}"></div></div>
+        <div class="gf">${this.tr("settings_footer")}</div>`,
+      mount(el, app) {
+        const pinp = $("[data-proxy]", el);
+        if (pinp) {
+          const save = () => {
+            const val = pinp.value.trim();
+            if (val !== (app.set.proxy || "")) {
+              app.set.proxy = val;
+              apiPost("/api/settings", { proxy: val }).catch(() => {});
+            }
+          };
+          pinp.addEventListener("change", save);
+          pinp.addEventListener("blur", save);
+        }
+      }
     };
   }
 
@@ -1180,7 +1196,7 @@ class SonicacheMobileApp {
         }
         t.textContent = origLabel;
         await this.refreshLibrary();
-        this.alert(this.tr("done"), this.tr("tidy_done", st.files || 0, st.covers || 0, st.lyrics || 0));
+        this.alert(this.tr("done"), this.tr("tidy_done", st.files || 0, st.covers || 0, st.lyrics || 0, st.missed || 0, st.lastError || ""));
       };
       setTimeout(waitDone, 700);
     }

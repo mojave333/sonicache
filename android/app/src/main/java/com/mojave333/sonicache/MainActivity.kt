@@ -262,6 +262,16 @@ class MainActivity : AppCompatActivity() {
                 Python.start(AndroidPlatform(this))
             }
             val py = Python.getInstance()
+            // Forward Android system Wi-Fi HTTP proxy to Python if configured
+            val proxyHost = System.getProperty("http.proxyHost")?.trim()
+            val proxyPort = System.getProperty("http.proxyPort")?.trim()
+            if (!proxyHost.isNullOrEmpty()) {
+                val proxyUrl = if (!proxyPort.isNullOrEmpty()) "http://$proxyHost:$proxyPort" else "http://$proxyHost"
+                val osMod = py.getModule("os")
+                val env = osMod["environ"]
+                env?.callAttr("setdefault", "HTTP_PROXY", proxyUrl)
+                env?.callAttr("setdefault", "HTTPS_PROXY", proxyUrl)
+            }
             val mod = py.getModule("sonicache.mobile_server")
             val musicDir = resolveMusicDir().absolutePath
             val dataDir = filesDir.absolutePath
