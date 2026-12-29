@@ -2,8 +2,8 @@ cask "sonicache" do
   arch arm: "arm64", intel: "x64"
 
   version "1.0.0"
-  sha256 arm:   "73e9ff6965afe13afdde953208d9b8cf57f518a5029473a3bd7375d84d90914f",
-         intel: "8c00734ac7a7b9ddc4f5da226a0996a0f4198d2d38324a378afec3adae8a5ade"
+  sha256 arm:   "bf823d94992bb8f64f704d17f890205763b1753530c2d79532c448c8ce11d3d0",
+         intel: "85eb296a869ebd469bfd1fa8cc625b6814ba359842e8ba199f51e3b13ea5568d"
 
   url "https://github.com/mojave333/sonicache/releases/download/v#{version}/Sonicache-v#{version}-macos-#{arch}.dmg"
   name "Sonicache"
