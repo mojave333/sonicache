@@ -7,6 +7,7 @@ on:
       - "android"
     tags:
       - "v*"
+      - "android-v*"
     paths:
       - "android/**"
       - "sonicache/mobile_server.py"
@@ -60,7 +61,7 @@ jobs:
           path: Sonicache-android.apk
 
       - name: Attach APK to GitHub Release (on tags)
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/android-v')
         uses: softprops/action-gh-release@v2
         with:
           files: Sonicache-android.apk
